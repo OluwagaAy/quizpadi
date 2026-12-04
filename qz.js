@@ -161,7 +161,7 @@ const REACT = (() => {
   return { float, bar, bind };
 })();
 
-const LOGO = `<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#06130f"/><circle cx="30" cy="30" r="15" fill="none" stroke="#fff" stroke-width="7"/><path d="M38 38 L50 50" stroke="#19c37d" stroke-width="8" stroke-linecap="round"/><circle cx="30" cy="30" r="4.5" fill="#ffd43b"/></svg>`;
+const LOGO = `<svg class="pd-logo" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="24" fill="#06130f"/><g transform="translate(4 4) scale(.92)"><circle cx="48" cy="48" r="28" fill="none" stroke="#fff" stroke-width="10"/><g class="pd-eyes"><circle cx="39" cy="42" r="4.5" fill="#19c37d"/><circle cx="57" cy="42" r="4.5" fill="#19c37d"/></g><path class="pd-smile" d="M38 56 Q48 65 58 56 L82 82" fill="none" stroke="#19c37d" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g></svg>`;
 
 const TYPE_LABEL = { mcq:"Multiple choice", msq:"Checkbox (more than one)", blank:"Type the answer", open:"Open-ended", poll:"Poll" };
 
