@@ -224,7 +224,7 @@ function renderRace(){
     ${!ended?`<p class="note" style="color:#7f978d;margin-top:6px">${R.finished} of ${R.players} finished. Your rank updates as others finish.</p>`:""}
     ${R.show_lb && R.leaders ? `<div class="panel" style="text-align:left;max-width:420px;margin:18px auto 0"><ol class="lb">${R.leaders.map((l,i)=>`<li class="${l.name===R.me.name?"me":""}"><b>${i+1}</b>${QZ.avatar(l.name,28)}<span>${esc(l.name)}</span><em>${l.score}</em></li>`).join("")}</ol></div>`:""}
     <div class="row" style="justify-content:center;gap:10px;margin-top:22px"><button class="btn" id="smr">📋 See my answers</button></div>
-    <p class="foot">Made with <a href="/">QuizPadi</a> · <a href="/host.html">Host your own quiz</a></p></div>`;
+    <p class="foot">Made with <a href="/">QuizPadi</a> · <a href="/host.html">Host your own quiz</a> · <a href="mailto:hello@quizpadi.com?subject=QuizPadi%20help">Help</a></p></div>`;
   if(!ended){ $("smr").parentElement.insertAdjacentHTML("afterend", QZ.react.bar()); QZ.react.bind(app, R.me.name, sendReact); }
   const me = { p: ME.player, t: ME.token };
   $("smr").onclick = () => { stopLive(); openResult(me.p, me.t); };
@@ -316,7 +316,7 @@ function renderLive(){
     app.innerHTML = hud() + `<div class="centre" style="margin-top:6vh"><div class="big pop">That's a wrap!</div>
       ${s.show_lb?`<p style="font:800 22px Sora;margin-top:14px">You finished #${s.me.rank} of ${s.players}</p>`:""}<p style="color:#a9c2b7">${s.me.score} points</p>
       ${s.show_lb && s.leaders ? `<div class="panel" style="text-align:left;max-width:420px;margin:20px auto 0"><ol class="lb">${s.leaders.map((l,i)=>`<li class="${l.name===s.me.name?"me":""}"><b>${i+1}</b>${QZ.avatar(l.name,28)}<span>${esc(l.name)}</span><em>${l.score}</em></li>`).join("")}</ol></div>`:""}
-      <p class="foot">Made with <a href="/">QuizPadi</a> · <a href="/host.html">Host your own quiz</a></p></div>`;
+      <p class="foot">Made with <a href="/">QuizPadi</a> · <a href="/host.html">Host your own quiz</a> · <a href="mailto:hello@quizpadi.com?subject=QuizPadi%20help">Help</a></p></div>`;
     store.del(ME.code); stopLive();
   }
 }
