@@ -142,22 +142,39 @@ async function verify(ref, packId){
 }
 
 /* ---------- pages ---------- */
+const BANDS = ["linear-gradient(135deg,#0b7a4f,#19c37d)","linear-gradient(135deg,#1c4fd8,#4dabf7)","linear-gradient(135deg,#8a2be2,#c77dff)","linear-gradient(135deg,#d9480f,#ffa94d)","linear-gradient(135deg,#0b3954,#2b7a8a)"];
+const packCard = (p,i) => `<div class="card pk"><div class="band" style="background:${BANDS[i%BANDS.length]}"><span class="em">${esc(p.emoji||"📘")}</span><span>${!p.published?`<span class="pill warn">Draft (only you)</span>`:""}${p.is_free?`<span class="pill">FREE</span>`:""}${p.my_until?`<span class="pill">✓ Unlocked</span>`:""}</span></div>
+      <div class="body"><h3>${esc(p.title)}</h3><p class="note">${esc(p.description||"")}</p>
+      <div class="chips"><span>📝 ${p.questions} questions</span>${p.is_free?`<span>🔓 Free with sign-in</span>`:`<span>🎁 ${p.free_count} free</span>`}<span>⏱ ${Math.min(p.mock_size, p.questions)}-question mock</span>${p.best_mock!=null?`<span>🏆 Best ${p.best_mock}%</span>`:""}</div>
+      <div class="row" style="margin-top:auto;padding-top:6px"><span class="price grow">${p.is_free ? "Free" : p.my_until ? `<span class="note">Until ${fmtDate(p.my_until)}</span>` : `${naira(p.price_ngn)} <span class="note" style="font:500 13px Inter">/ ${p.access_days} days</span>`}</span>
+        <a class="btn" href="#/p/${p.id}">${p.is_free ? "Start →" : p.my_until ? "Practise →" : "Try free →"}</a></div></div></div>`;
+const MASCOT = `<svg class="mascot" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="26" fill="#0b1f19" stroke="#ffffff22"/><g transform="translate(4 4) scale(.92)"><circle cx="48" cy="48" r="28" fill="none" stroke="#fff" stroke-width="10"/><g class="eyes"><g class="lids"><circle cx="39" cy="42" r="4.5" fill="#19c37d"/><circle cx="57" cy="42" r="4.5" fill="#19c37d"/></g></g><path class="tail" d="M38 56 Q48 65 58 56 L82 82" fill="none" stroke="#19c37d" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g></svg>`;
 async function list(){
   app.innerHTML = `<p class="note">Loading…</p>`;
   let packs = []; try{ packs = await rpc("qz_packs_list"); }catch(e){ app.innerHTML = `<p class="err">${esc(e.message)}</p>`; return; }
-  const bands = ["linear-gradient(135deg,#0b7a4f,#19c37d)","linear-gradient(135deg,#1c4fd8,#4dabf7)","linear-gradient(135deg,#8a2be2,#c77dff)","linear-gradient(135deg,#d9480f,#ffa94d)","linear-gradient(135deg,#0b3954,#2b7a8a)"];
-  app.innerHTML = `<div class="shero"><svg class="mascot" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="26" fill="#0b1f19" stroke="#ffffff22"/><g transform="translate(4 4) scale(.92)"><circle cx="48" cy="48" r="28" fill="none" stroke="#fff" stroke-width="10"/><g class="eyes"><g class="lids"><circle cx="39" cy="42" r="4.5" fill="#19c37d"/><circle cx="57" cy="42" r="4.5" fill="#19c37d"/></g></g><path class="tail" d="M38 56 Q48 65 58 56 L82 82" fill="none" stroke="#19c37d" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g></svg><div class="grow" style="min-width:260px"><h2>Pass your certification <em>with confidence</em>.</h2>
+  const free = packs.filter(p => p.is_free), paid = packs.filter(p => !p.is_free);
+  app.innerHTML = `<div class="shero">${MASCOT}<div class="grow" style="min-width:260px"><h2>Pass your certification <em>with confidence</em>.</h2>
       <p style="color:#cfe3da;margin-top:8px;font-size:17px">Practise with original questions, learn from every explanation, then sit timed mocks until you're ready.</p>
       <div class="badges"><span>✅ Original questions</span><span>💡 Every answer explained</span><span>⏱ Timed mock exams</span><span>📈 Progress tracking</span></div></div></div>
+    ${free.length ? `<h3 style="margin:22px 0 10px">Free practice <span class="note" style="font:500 14px Inter">· sign in free to unlock every question</span></h3><div class="packs">${free.map(packCard).join("")}</div>` : ""}
+    <h3 style="margin:22px 0 10px">Full practice packs</h3>
     <div class="steps"><div><b class="n">1</b><span><b>Try it free</b><br><span class="note">Answer the free sample questions</span></span></div>
       <div><b class="n">2</b><span><b>Unlock the pack</b><br><span class="note">Card, transfer or USSD by Paystack</span></span></div>
       <div><b class="n">3</b><span><b>Practise, then mock</b><br><span class="note">Aim for 80%+ before exam day</span></span></div></div>
-    <h3 style="margin:18px 0 10px">Practice packs</h3>
-    <div class="packs">${packs.length ? packs.map((p,i) => `<div class="card pk"><div class="band" style="background:${bands[i%bands.length]}"><span class="em">${esc(p.emoji||"📘")}</span><span>${!p.published?`<span class="pill warn">Draft (only you)</span>`:""}${p.my_until?`<span class="pill">✓ Unlocked</span>`:""}</span></div>
-      <div class="body"><h3>${esc(p.title)}</h3><p class="note">${esc(p.description||"")}</p>
-      <div class="chips"><span>📝 ${p.questions} questions</span><span>🎁 ${p.free_count} free</span><span>⏱ ${Math.min(p.mock_size, p.questions)}-question mock</span>${p.best_mock!=null?`<span>🏆 Best ${p.best_mock}%</span>`:""}</div>
-      <div class="row" style="margin-top:auto;padding-top:6px"><span class="price grow">${p.my_until ? `<span class="note">Until ${fmtDate(p.my_until)}</span>` : `${naira(p.price_ngn)} <span class="note" style="font:500 13px Inter">/ ${p.access_days} days</span>`}</span>
-        <a class="btn" href="#/p/${p.id}">${p.my_until ? "Practise →" : "Try free →"}</a></div></div></div>`).join("") : `<div class="card"><p>New practice packs are coming soon. 🚀</p></div>`}</div>`;
+    <div class="packs">${paid.length ? paid.map((p,i) => packCard(p, i + free.length)).join("") : `<div class="card"><p>New practice packs are coming soon. 🚀</p></div>`}</div>`;
+}
+async function listFree(){
+  app.innerHTML = `<p class="note">Loading…</p>`;
+  let packs = []; try{ packs = await rpc("qz_packs_list"); }catch(e){ app.innerHTML = `<p class="err">${esc(e.message)}</p>`; return; }
+  const free = packs.filter(p => p.is_free), tracks = [...new Set(free.map(p => p.track || "Practice"))];
+  const paid = packs.filter(p => !p.is_free && p.published);
+  let i = 0;
+  app.innerHTML = `<div class="shero">${MASCOT}<div class="grow" style="min-width:260px"><h2>Practice questions <em>from our training classes</em>.</h2>
+      <p style="color:#cfe3da;margin-top:8px;font-size:17px">The same style of questions we use to prepare students in our live cybersecurity and Azure classes. Free for the community: try 3 questions now, then sign in to finish and see your score.</p>
+      <div class="badges"><span>🛡️ Cybersecurity</span><span>☁️ Azure</span><span>💡 Every answer explained</span><span>📈 Track your scores</span></div></div></div>
+    ${tracks.map(t => `<h3 style="margin:22px 0 10px">${esc(t)}</h3><div class="packs">${free.filter(p => (p.track||"Practice") === t).map(p => packCard(p, i++)).join("")}</div>`).join("")}
+    ${paid.length ? `<h3 style="margin:22px 0 10px">Want more? Full exam packs</h3><div class="packs">${paid.map(p => packCard(p, i++)).join("")}</div>` : ""}
+    <div class="card" style="margin-top:22px;display:flex;gap:14px;align-items:center;flex-wrap:wrap"><span style="font-size:30px">🎯</span><div class="grow"><b>Teach a class or run a team?</b><br><span class="note">Run quizzes like these as a live game for your students or staff, with leaderboards, teams and boss battles.</span></div><a class="btn line" href="trainers">See QuizPadi for trainers</a></div>`;
 }
 async function packHome(id){
   if(stopClock){ stopClock(); stopClock = null; }
@@ -172,7 +189,8 @@ async function packHome(id){
   app.innerHTML = `<a href="#/" class="note">← All packs</a>
     <div class="hero" style="margin-top:10px"><div class="row"><span style="font-size:40px">${esc(PACK.emoji||"📘")}</span><div class="grow"><h2>${esc(PACK.title)}</h2>
       <p style="color:#cfe3da;margin-top:4px">${esc(PACK.description||"")}</p></div></div>
-      <div style="margin-top:12px">${FULL ? `<span class="pill">Full access${PACK.until?` until ${fmtDate(PACK.until)}`:""}</span>`
+      <div style="margin-top:12px">${PACK.is_free ? (USER ? `<span class="pill">🔓 Free full access</span>` : `<div class="lock" style="color:var(--txt);margin-top:4px"><div class="row"><span class="grow"><b>Free practice.</b> Try ${QS.length} questions now, then sign in free to unlock all ${PACK.total}, see your score and track your progress.</span><button class="btn" id="fsi">Sign in free</button></div></div>`)
+        : FULL ? `<span class="pill">Full access${PACK.until?` until ${fmtDate(PACK.until)}`:""}</span>`
         : `<div class="lock" style="color:var(--txt);margin-top:4px"><b>You're using the free sample: ${QS.length} of ${PACK.total} questions.</b>
           <div class="row" style="margin-top:10px"><span class="grow">Unlock all ${PACK.total} questions, timed mock exams and progress tracking for <b>${naira(PACK.price_ngn)}</b> (${PACK.access_days} days). <a href="refunds" target="_blank" style="font-size:13px">No refunds once unlocked</a>.</span>
           <button class="btn" id="buy">Unlock · ${naira(PACK.price_ngn)}</button></div></div>`}</div></div>
@@ -184,13 +202,14 @@ async function packHome(id){
     <div class="tiles">
       <button class="tile" id="pAll"><i>📝</i><b>Practise ${unseen && unseen < QS.length ? "new questions" : "all questions"}</b><span>See the answer and explanation after each question.</span></button>
       ${wrong ? `<button class="tile" id="pWrong"><i>🔁</i><b>Retry ${wrong} I got wrong</b><span>Turn your weak spots into strengths.</span></button>` : ""}
-      <button class="tile" id="mock" ${FULL ? "" : "disabled title='Unlock the pack for timed mocks'"}><i>⏱</i><b>Timed mock exam${FULL?"":" 🔒"}</b><span>${Math.min(PACK.mock_size, PACK.total)} random questions in ${PACK.mock_minutes} minutes, scored like the real exam.</span></button></div>
+      <button class="tile" id="mock" ${FULL ? "" : `disabled title='${PACK.is_free ? "Sign in free for timed mocks" : "Unlock the pack for timed mocks"}'`}><i>⏱</i><b>Timed mock exam${FULL?"":" 🔒"}</b><span>${Math.min(PACK.mock_size, PACK.total)} random questions in ${PACK.mock_minutes} minutes, scored like the real exam.</span></button></div>
     ${PROG.attempts.length ? `<div class="card" style="margin-top:16px"><h3 style="margin-bottom:8px">Recent attempts</h3><table class="t"><tr><th>Date</th><th>Mode</th><th>Score</th><th>Time</th></tr>
       ${PROG.attempts.slice(0,10).map(a => `<tr><td>${new Date(a.at).toLocaleString([], {dateStyle:"medium", timeStyle:"short"})}</td><td>${a.mode==="mock"?"⏱ Mock":"📝 Practice"}</td><td><b>${Math.round(100*a.score/a.total)}%</b> <span class="note">(${a.score}/${a.total})</span></td><td>${a.duration_sec?Math.round(a.duration_sec/60)+" min":"–"}</td></tr>`).join("")}</table></div>` : ""}
-    ${PACK && !FULL && USER && USER.email === "oluwagaayomide1@gmail.com" ? `<p class="note" style="margin-top:12px"><a href="#" id="tbuy">🧪 Test checkout (admin, no real money)</a></p>` : ""}`;
+    ${PACK && !FULL && !PACK.is_free && USER && USER.email === "oluwagaayomide1@gmail.com" ? `<p class="note" style="margin-top:12px"><a href="#" id="tbuy">🧪 Test checkout (admin, no real money)</a></p>` : ""}`;
   if($("buy")) $("buy").onclick = () => buy(PACK);
   if($("tbuy")) $("tbuy").onclick = e => { e.preventDefault(); buy(PACK, true); };
   if($("si2")) $("si2").onclick = e => { e.preventDefault(); signInDialog(); };
+  if($("fsi")) $("fsi").onclick = () => signInDialog(`Sign in free to unlock all ${PACK.total} ${PACK.title.replace(/ \(Free Practice\)/,"")} questions and track your scores.`);
   const pool = unseen && unseen < QS.length ? QS.filter(q => latest[q.id] === undefined) : QS;
   $("pAll").onclick = () => practice(shuffle(pool, Date.now()));
   if($("pWrong")) $("pWrong").onclick = () => practice(shuffle(QS.filter(q => latest[q.id] === false), Date.now()));
@@ -230,7 +249,19 @@ function practice(list){
     bindOpts(q, () => resp, (r, typing) => { resp = r; if(!typing) draw(); });
     if($("ck")) $("ck").onclick = () => { if(resp == null || (Array.isArray(resp) && !resp.length) || resp === "") return toast("Pick an answer first.");
       checked = true; const ok = isRight(q, resp); res.push({ q: q.id, ok }); streak = ok ? streak + 1 : 0; QZ.sfx && QZ.sfx.play(ok ? "correct" : "wrong"); draw(); if(ok) party(); };
-    if($("nx")) $("nx").onclick = () => { if(i+1 < list.length){ i++; resp = null; checked = false; draw(); } else finish(); };
+    if($("nx")) $("nx").onclick = () => { if(i+1 < list.length){ i++; resp = null; checked = false; draw(); } else if(PACK.is_free && !USER) gate(); else finish(); };
+  };
+  const gate = () => {
+    try{ sessionStorage.setItem("qz_free_pending", JSON.stringify({ pack: PACK.id, res, dur: Math.round((Date.now()-t0)/1000) })); }catch(e){}
+    app.innerHTML = `<div class="q"><div class="hero" style="text-align:center"><div style="font-size:44px">🔓</div><h2 style="margin-top:6px">Nice work. ${PACK.total - list.length} more questions are waiting.</h2>
+      <p style="color:#cfe3da;margin-top:8px">Sign in free to finish the rest, see your score and keep track of your progress. It takes 10 seconds.</p>
+      <div style="max-width:360px;margin:16px auto 0"><button class="btn big" id="g2" style="width:100%">Continue with Google</button>
+      <button class="btn big line" id="m2" style="width:100%;margin-top:10px;background:transparent;color:#fff">Continue with Microsoft</button></div>
+      <p class="note" style="margin-top:12px;color:#9fb8ad">Free. No payment needed.</p></div></div>`;
+    const back = location.href.split("#")[0] + "#/p/" + PACK.id;
+    $("g2").onclick = () => sb.auth.signInWithOAuth({ provider:"google", options:{ redirectTo: back } });
+    $("m2").onclick = () => sb.auth.signInWithOAuth({ provider:"azure", options:{ redirectTo: back, scopes:"email openid profile" } });
+    window.scrollTo(0,0);
   };
   const finish = async () => { const s = res.filter(r => r.ok).length, dur = Math.round((Date.now()-t0)/1000);
     if(USER) try{ await rpc("qz_pack_save", { p_pack: PACK.id, p_mode: "practice", p_results: res, p_duration: dur }); }catch(e){}
@@ -282,7 +313,11 @@ function summary(title, s, n, list, resp){
       <div style="font-size:44px;margin-top:6px">${pct >= 80 ? "🏆" : pass ? "🎉" : pct >= 50 ? "💪" : "📚"}</div>
       <div style="font:800 56px Sora;color:${pass?"var(--em)":"#ffb4b6"}">${pct}%</div><div>${s} of ${n} correct</div>
       ${resp ? `<p style="margin-top:8px;color:#cfe3da">${pass ? "🎉 Above the 70% mark. Keep it up until you're scoring 80%+ consistently." : "Below 70%. Review the explanations below, then retry the ones you missed."}</p>` : ""}
-      <div class="row" style="justify-content:center;margin-top:14px"><a class="btn" href="#/p/${PACK.id}">Back to pack</a>${USER?"":`<button class="btn line" id="si3" style="background:transparent;color:#fff">Sign in to save scores</button>`}</div></div>
+      <div class="row" style="justify-content:center;margin-top:14px"><a class="btn" href="#/p/${PACK.id}">Back to pack</a>${USER?"":`<button class="btn line" id="si3" style="background:transparent;color:#fff">Sign in to save scores</button>`}</div>
+      ${PACK.is_free ? `<div class="row" style="justify-content:center;margin-top:12px;gap:8px"><a class="btn sm line" style="background:transparent;color:#fff" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(`I scored ${pct}% on the free ${PACK.title.replace(/ \(Free Practice\)/,"")} practice quiz. Try it: https://quizpadi.com/free`)}">📲 Share my score</a><a class="btn sm line" style="background:transparent;color:#fff" href="free">More free practice</a></div>` : ""}</div>
+    ${PACK.is_free ? `<div class="row" style="margin-top:14px;gap:12px;align-items:stretch;flex-wrap:wrap">
+      <div class="card grow" style="min-width:240px"><b>📄 Getting ready to apply?</b><p class="note" style="margin-top:4px">Tailor your CV to the exact job you want with CV Tailor.</p><a class="btn sm line" style="margin-top:8px" target="_blank" rel="noopener" href="https://coachay.ng/cv/">Open CV Tailor</a></div>
+      <div class="card grow" style="min-width:240px"><b>🎯 Teach a class?</b><p class="note" style="margin-top:4px">Run quizzes like this as a live game for your students or team.</p><a class="btn sm line" style="margin-top:8px" href="trainers">QuizPadi for trainers</a></div></div>` : ""}
     ${resp ? `<h3 style="margin:18px 0 8px">Review</h3>${list.map((q,k) => { const ok = isRight(q, resp[q.id]);
       return `<div class="card" style="margin-top:10px;border-left:5px solid ${ok?"var(--em)":"var(--bad)"}"><div class="note">${k+1}. ${ok?"✅ Correct":"❌ Wrong"}</div><div style="font-weight:700;margin-top:4px">${esc(q.text)}</div>
         ${optsHtml(q, resp[q.id], true)}<div class="explain">${esc(q.explain||"")}</div></div>`; }).join("")}` : ""}</div>`;
@@ -290,11 +325,31 @@ function summary(title, s, n, list, resp){
   window.scrollTo(0,0);
 }
 
+/* ---------- free practice: pending answers + lead details ---------- */
+async function afterSignIn(){
+  if(!USER) return;
+  let pend = null; try{ pend = JSON.parse(sessionStorage.getItem("qz_free_pending") || "null"); }catch(e){}
+  if(pend && pend.pack){ sessionStorage.removeItem("qz_free_pending");
+    try{ await rpc("qz_pack_save", { p_pack: pend.pack, p_mode: "practice", p_results: pend.res, p_duration: pend.dur }); }catch(e){} }
+  if(!pend && !/^#\/(p\/|free)/.test(location.hash) && location.pathname.indexOf("free") < 0) return;
+  let me = null; try{ me = await rpc("qz_lead_me"); }catch(e){ return; }
+  if(me) return;
+  const nm = (USER.user_metadata && (USER.user_metadata.full_name || USER.user_metadata.name)) || "";
+  modal(`<h3>Welcome! One quick thing 👋</h3><p style="margin-top:6px">This helps us send you the right practice questions.</p>
+    <label style="display:block;margin-top:12px">Your name<input id="ln" value="${esc(nm)}" style="margin-top:4px"></label>
+    <label style="display:block;margin-top:10px">I am a…<select id="lr" style="margin-top:4px"><option value="student">Student or learner</option><option value="professional">Working professional</option><option value="trainer">Trainer, teacher or lecturer</option></select></label>
+    <label style="display:flex;gap:10px;align-items:flex-start;margin-top:12px;font-size:14px"><input type="checkbox" id="lo" style="width:auto;margin-top:3px"><span>Email me new free practice quizzes and study tips. Unsubscribe any time.</span></label>
+    <button class="btn big" id="lgo" style="width:100%;margin-top:14px">Continue</button>`);
+  $("lgo").onclick = async () => { try{ await rpc("qz_lead_save", { p_name: $("ln").value, p_role: $("lr").value, p_opt_in: $("lo").checked, p_source: "free-practice", p_pack: pend ? pend.pack : null }); }catch(e){}
+    closeModal(); if(pend) toast("Your first answers are saved. Keep going! 💪"); };
+}
+
 /* ---------- router ---------- */
 async function route(){
   if(stopClock){ stopClock(); stopClock = null; }
   const m = location.hash.match(/^#\/p\/([0-9a-f-]{36})/);
   if(m) return packHome(m[1]);
+  if(/^#\/free/.test(location.hash)) return listFree();
   return list();
 }
 (async () => {
@@ -303,7 +358,7 @@ async function route(){
   const qs = new URLSearchParams(location.search), ref = qs.get("reference") || qs.get("trxref"), pk = qs.get("pack");
   if(pk && !location.hash) location.hash = "#/p/" + pk;
   if(ref && pk){ history.replaceState(null, "", location.pathname + "#/p/" + pk); await verify(ref, pk); }
-  window.addEventListener("hashchange", route); route();
+  window.addEventListener("hashchange", route); await afterSignIn(); route();
 })();
 </script>
 </body>

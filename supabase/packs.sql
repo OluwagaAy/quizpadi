@@ -184,3 +184,6 @@ revoke execute on function public.qz_pack_save(uuid,text,jsonb,int), public.qz_p
 grant execute on function public.qz_packs_list(), public.qz_pack_questions(uuid) to anon, authenticated;
 grant execute on function public.qz_pack_save(uuid,text,jsonb,int), public.qz_pack_progress(uuid), public.qz_admin_packs(),
   public.qz_admin_pack_save(jsonb), public.qz_admin_pack_grant(text,uuid,int), public.qz_pack_has(uuid) to authenticated;
+
+-- Free practice packs (Dec 2026): qz_packs.is_free + track; anon gets free_count (3) questions, signed-in users get all.
+-- qz_leads(email, name, role, opt_in, source, first_pack) captured after sign-in via qz_lead_save; admins read via qz_admin_leads().
