@@ -274,7 +274,7 @@ async function packHome(id){
       <button class="tile" id="mock" ${FULL ? "" : `disabled title='${PACK.is_free ? "Sign in free for timed mocks" : "Unlock the pack for timed mocks"}'`}><i>⏱</i><b>Timed mock exam${FULL?"":" 🔒"}</b><span>${Math.min(PACK.mock_size, PACK.total)} random questions in ${PACK.mock_minutes} minutes. A quick timed warm-up${PACK.has_test ? " before the star test" : ""}.</span></button></div>
     ${PROG.attempts.length ? `<div class="card" style="margin-top:16px"><h3 style="margin-bottom:8px">Recent attempts</h3><table class="t"><tr><th>Date</th><th>Mode</th><th>Score</th><th>Time</th></tr>
       ${PROG.attempts.slice(0,10).map(a => `<tr><td>${new Date(a.at).toLocaleString([], {dateStyle:"medium", timeStyle:"short"})}</td><td>${a.mode==="mock"?"⏱ Mock":"📝 Practice"}</td><td><b>${Math.round(100*a.score/a.total)}%</b> <span class="note">(${a.score}/${a.total})</span></td><td>${a.duration_sec?Math.round(a.duration_sec/60)+" min":"–"}</td></tr>`).join("")}</table></div>` : ""}
-    ${PACK && !FULL && !PACK.is_free && USER && USER.email === "oluwagaayomide1@gmail.com" ? `<p class="note" style="margin-top:12px"><a href="#" id="tbuy">🧪 Test checkout (admin, no real money)</a></p>` : ""}`;
+    ${PACK && !PACK.is_free && USER && USER.email === "oluwagaayomide1@gmail.com" ? `<p class="note" style="margin-top:12px"><a href="#" id="tbuy">🧪 Test checkout (admin, no real money)</a></p>` : ""}`;
   if($("buy")) $("buy").onclick = () => buy(PACK);
   if($("tbuy")) $("tbuy").onclick = e => { e.preventDefault(); buy(PACK, true); };
   if($("si2")) $("si2").onclick = e => { e.preventDefault(); signInDialog(); };
