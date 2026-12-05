@@ -162,6 +162,7 @@ async function list(){
       <div><b class="n">3</b><span><b>Practise, then mock</b><br><span class="note">Aim for 80%+ before exam day</span></span></div></div>
     <div class="packs">${paid.length ? paid.map((p,i) => packCard(p, i)).join("") : `<div class="card"><p>New practice packs are coming soon. 🚀</p></div>`}</div>`;
 }
+const GNAME = { csean: "CSEAN", tekgurus: "Tekgurus" };
 const groupCode = () => { const g = new URLSearchParams(location.search).get("g"); if(g) try{ sessionStorage.setItem("qz_group", g.toLowerCase()); }catch(e){}
   try{ return (g || sessionStorage.getItem("qz_group") || "").toLowerCase(); }catch(e){ return (g||"").toLowerCase(); } };
 async function listFree(){
@@ -399,7 +400,10 @@ async function scoreCard(pct, s, n, mock){
     <img src="${url}" alt="Score card" style="width:100%;border-radius:14px;margin-top:10px;box-shadow:0 12px 30px rgba(0,0,0,.25)">
     <div class="row" style="margin-top:12px;gap:8px"><button class="btn grow" id="shr">📲 Share</button><a class="btn line grow" id="dl" download="quizpadi-score.png" href="${url}">⬇ Download</a></div>
     <a class="btn line" style="width:100%;margin-top:8px" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(text)}">Send on WhatsApp (text)</a>
-    <p class="note" style="margin-top:8px">Tip: download the card, then post it on your WhatsApp status, LinkedIn or Instagram.</p>`);
+    ${pct >= 60 ? `<div style="margin-top:12px;padding:12px 14px;border-radius:12px;background:#e9fbf2;border:1px solid #b6efd3;color:#0b3d2a;font-size:15px;line-height:1.45">
+      <b>🎉 You passed! Show it off.</b><br>${GNAME[gc] ? `Download your card and post it in the <b>${GNAME[gc]}</b> WhatsApp group so others can see it and try too.` : `Download your card and post it in your study group so others can see it and try too.`}
+      Then add it to your LinkedIn, WhatsApp status or Instagram.</div>`
+    : `<p class="note" style="margin-top:8px">Tip: score 60% or more and you'll get a card worth posting in your group. Have another go!</p>`}`);
   $("shr").onclick = async () => {
     try{ const blob = await new Promise(r => cv.toBlob(r, "image/png")); const file = new File([blob], "quizpadi-score.png", { type: "image/png" });
       if(navigator.canShare && navigator.canShare({ files: [file] })){ await navigator.share({ files: [file], text }); return; }
