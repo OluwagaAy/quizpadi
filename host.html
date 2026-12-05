@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-title" content="QuizPadi">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" href="icons/apple-180.png">
-<link rel="stylesheet" href="qz.css?v=13">
+<link rel="stylesheet" href="qz.css?v=14">
 <style>
 .lfoot{text-align:center;font-size:13px;padding:18px 12px 28px;color:#7f978d}.lfoot a{color:inherit}
 .tabsx{display:flex;gap:4px}
@@ -143,7 +143,8 @@ body.live .wrap{max-width:1400px}
 
 /* right/wrong bars and streak badges */
 .rwbar{display:flex;height:10px;border-radius:99px;overflow:hidden;background:#ffffff1a}
-.rwbar i{display:block;height:100%;transition:width .6s}.rwbar .r{background:#19c37d}.rwbar .w{background:#f0465a}
+.rwbar i{display:block;height:100%;transition:width .6s,background .6s}.rwbar .r{background:#19c37d}.rwbar .w{background:#f0465a}
+.rwbar .r.s1{background:linear-gradient(90deg,#19c37d,#ffa94d)}.rwbar .r.s2{background:linear-gradient(90deg,#19c37d,#ff6b6b)}.rwbar .r.s3{background:linear-gradient(90deg,#19c37d,#9775fa);box-shadow:0 0 10px #9775fa99}.rwbar .r.s4{background:linear-gradient(90deg,#19c37d,#ffd43b);box-shadow:0 0 12px #ffd43bcc}
 .rwtxt{font-size:13px;color:#9fb8ad}.rwtxt .ok{color:#3ee59a;font-weight:700}.rwtxt .no{color:#ff7a8a;font-weight:700}
 .hstreak{display:inline-flex;align-items:center;gap:2px;border-radius:99px;padding:1px 9px;font:800 13px Sora;color:#fff;vertical-align:middle;margin-left:6px;white-space:nowrap}
 .hstreak.s0{background:#ffffff1f;color:#ffb3bd}.hstreak.s1{background:linear-gradient(135deg,#ffa94d,#f76707)}
@@ -193,7 +194,7 @@ body.live .wrap{max-width:1400px}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="qz.js?v=13"></script>
+<script src="qz.js?v=14"></script>
 <script>
 (function(){
 "use strict";
@@ -1646,7 +1647,8 @@ async function race(sid){
           <b style="font:800 22px Sora;color:${["#f5c542","#cfd8dc","#e0a46b"][i]||"#9fb8ad"}">${i+1}</b>
           <span style="font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;align-items:center;gap:10px">${QZ.avatar(p.name,34)}${esc(p.name)}${fire(p)}${p.finished_at?` <span class="pill" style="font-size:12px">done</span>`:""}</span>
           ${(() => { const r = Math.min(p.correct_count || 0, done), w = Math.max(0, done - r), n = NQ || 1;
-            return `<span><span class="rwbar"><i class="r" style="width:${100*r/n}%"></i><i class="w" style="width:${100*w/n}%"></i></span><span class="rwtxt">${done}/${NQ} answered · <span class="ok">✅ ${r} right</span> · <span class="no">❌ ${w} wrong</span></span></span>`; })()}
+            const k = p.streak || 0, sc = k >= 10 ? " s4" : k >= 8 ? " s3" : k >= 5 ? " s2" : k >= 3 ? " s1" : "";
+            return `<span><span class="rwbar"><i class="r${sc}" style="width:${100*r/n}%"></i><i class="w" style="width:${100*w/n}%"></i></span><span class="rwtxt">${done}/${NQ} answered · <span class="ok">✅ ${r} right</span> · <span class="no">❌ ${w} wrong</span></span></span>`; })()}
           <b style="font:800 22px Sora;text-align:right;color:var(--em)">${p.score}</b></li>`; }).join("");
       players.forEach((p,i) => prevRank[p.id] = i);
       if(players.length && fin === players.length && !S._auto){ S._auto = true; stopFinale = finishFinale(players, () => act("end")); }
