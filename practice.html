@@ -470,10 +470,10 @@ function examResult(r, lv, sc){
   const card = r.card ? { id: r.card.id, name: r.card.name, level: lv, pct: r.pct, scale: sc, score: r.score, total: r.total, ladder_title: PACK.ladder_title, pack: PACK.title, issued_at: r.card.issued_at } : null;
   app.innerHTML = `<div class="q"><div class="hero" style="text-align:center;${r.passed ? `background:linear-gradient(135deg,#06130f,#0f3b2a);box-shadow:inset 0 0 0 3px ${m.c1}` : ""}">
       <div style="font-size:15px;color:#cfe3da">${stars(lv)} ${m.title} star test · ${esc(PACK.ladder_title || PACK.title)}</div>
-      <div style="font-size:44px;margin-top:6px">${r.passed ? "🏅" : "📚"}</div>
+      <div style="font-size:44px;margin-top:6px">${r.passed ? (r.pct >= 90 ? "👑" : "🏅") : "📚"}</div>
       ${sc ? `<div style="font:800 56px Sora;color:${r.passed ? m.c1 : "#ffb4b6"}">${ss}<small style="font-size:22px;color:#cfe3da"> / ${sc.max}</small></div><div>Scaled score · pass mark ${sc.pass} · ${r.pct}% (${(+r.score).toFixed(1).replace(/\.0$/,"")} of ${r.total} marks)</div>`
         : `<div style="font:800 56px Sora;color:${r.passed ? m.c1 : "#ffb4b6"}">${r.pct}%</div><div>${(+r.score).toFixed(1).replace(/\.0$/,"")} of ${r.total} marks · pass mark ${r.pass_pct}%</div>`}
-      <p style="margin-top:10px;color:#cfe3da">${r.passed ? `You passed! You've earned the <b style="color:${m.c1}">${stars(lv)} ${m.title}</b> level in ${m.metal.toLowerCase()}.` : `Not this time. Go through the review below, practise the topics you missed, then try again.${r.attempts_left != null ? ` Attempts left: <b>${r.attempts_left}</b>.` : ""}`}</p>
+      <p style="margin-top:10px;color:#cfe3da">${r.passed ? `You passed! You've earned the <b style="color:${m.c1}">${stars(lv)} ${m.title}</b> level in ${m.metal.toLowerCase()}.${r.pct >= 90 ? ` And you scored 90%+, so your certificate gets the <b style="color:#f7d774">👑 crown, with distinction</b>.` : ` Score 90% or more for a 👑 crown on your certificate.`}` : `Not this time. Go through the review below, practise the topics you missed, then try again.${r.attempts_left != null ? ` Attempts left: <b>${r.attempts_left}</b>.` : ""}`}</p>
       <div class="row" style="justify-content:center;margin-top:14px;gap:8px">${card ? `<button class="btn big" id="gc">🏅 Get my certificate</button>` : ""}<a class="btn line" style="background:transparent;color:#fff" href="#/p/${PACK.id}">Back to level</a>
         ${!r.passed && r.attempts_left === 0 && !PACK.is_free ? `<button class="btn" id="rt2">Add 1 attempt · ${naira(PACK.retake_ngn || 1000)}</button>` : ""}</div></div>
     <h3 style="margin:18px 0 8px">Review</h3>${list.map((q,k) => { const f = +q.ok;
@@ -542,11 +542,21 @@ function drawCard(o){
     g.fillStyle = "#cfe3da"; g.font = "700 22px Inter, sans-serif"; g.fillText("of " + o.scale.max + " · pass " + o.scale.pass, cx, cy + 56); }
   else { g.fillStyle = L.c1; g.font = "800 100px Sora, sans-serif"; g.fillText(o.pct + "%", cx, cy + 26);
     g.fillStyle = "#cfe3da"; g.font = "700 19px Inter, sans-serif"; g.fillText(L.metal.toUpperCase() + " · STAR TEST", cx, cy + 62); }
+  // crown for 90%+ (with distinction)
+  if(o.pct >= 90){ const kx = cx, ky = cy - R + 30, kw = 112, kh = 66;
+    g.save(); g.shadowColor = "#ffd43b"; g.shadowBlur = 30;
+    let kg = g.createLinearGradient(kx - kw/2, ky - kh, kx + kw/2, ky); kg.addColorStop(0, "#fff3b0"); kg.addColorStop(.5, "#f7c948"); kg.addColorStop(1, "#c98a12");
+    g.fillStyle = kg; g.beginPath();
+    g.moveTo(kx - kw/2, ky); g.lineTo(kx - kw/2 - 6, ky - kh*0.78); g.lineTo(kx - kw*0.22, ky - kh*0.42); g.lineTo(kx, ky - kh); g.lineTo(kx + kw*0.22, ky - kh*0.42); g.lineTo(kx + kw/2 + 6, ky - kh*0.78); g.lineTo(kx + kw/2, ky); g.closePath(); g.fill(); g.restore();
+    g.fillStyle = "#c98a12"; roundRect(g, kx - kw/2, ky - 4, kw, 16, 6); g.fill();
+    [[-kw/2 - 6, -kh*0.78], [0, -kh], [kw/2 + 6, -kh*0.78]].forEach(([dx, dy]) => { g.fillStyle = "#fff3b0"; g.beginPath(); g.arc(kx + dx, ky + dy, 9, 0, Math.PI*2); g.fill(); });
+    [["#ff6b6b", -kw*0.25], ["#4dabf7", 0], ["#19c37d", kw*0.25]].forEach(([c, dx]) => { g.fillStyle = c; g.beginPath(); g.arc(kx + dx, ky + 4, 5, 0, Math.PI*2); g.fill(); }); }
   // ribbon
   const rw = 600, rh = 82, ry = cy + R + 26;
   let rbg = g.createLinearGradient(cx-rw/2, 0, cx+rw/2, 0); rbg.addColorStop(0, L.c2); rbg.addColorStop(.5, L.c1); rbg.addColorStop(1, L.c2);
   g.fillStyle = rbg; roundRect(g, cx-rw/2, ry, rw, rh, 41); g.fill();
   g.fillStyle = L.ink; g.font = "800 38px Sora, sans-serif"; g.fillText("★".repeat(o.level) + "  " + L.name, cx, ry + 54);
+  if(o.pct >= 90){ g.fillStyle = "#f7d774"; g.font = "800 24px Inter, sans-serif"; g.fillText("👑  WITH DISTINCTION · 90%+", cx, ry + rh + 36); }
   // footer: QR + check link
   g.fillStyle = "#ffffff1f"; g.fillRect(110, H-262, W-220, 2);
   const qs = 132, qx = 110, qy = H-238; drawQR(g, CHECK_URL(o.id), qx, qy, qs);
@@ -570,8 +580,8 @@ async function certModal(c){
   const L = MEDAL[c.level] || MEDAL[1], track = (c.ladder_title || c.pack || "").replace(/ \(Free Practice\)/, "") + " practice";
   const cv = drawCard({ id: c.id, name: c.name, level: c.level, pct: c.pct, scale: c.scale, track, date: new Date(c.issued_at || Date.now()).toLocaleDateString([], { day:"numeric", month:"short", year:"numeric" }) });
   const url = cv.toDataURL("image/png"), gc = groupCode(), gname = GNAME[gc];
-  const text = `I passed the ${stars(c.level)} ${L.title} level of ${track} on @quizpadi with ${c.scale ? scaled(c.scale, c.pct) + "/" + c.scale.max : c.pct + "%"} 🏅 Check it: ${CHECK_URL(c.id)}`;
-  modal(`<h3>${stars(c.level)} ${L.title} certificate</h3>
+  const text = `I passed${c.pct >= 90 ? " with distinction 👑" : ""} the ${stars(c.level)} ${L.title} level of ${track} on @quizpadi with ${c.scale ? scaled(c.scale, c.pct) + "/" + c.scale.max : c.pct + "%"} 🏅 Check it: ${CHECK_URL(c.id)}`;
+  modal(`<h3>${c.pct >= 90 ? "👑 " : ""}${stars(c.level)} ${L.title} certificate${c.pct >= 90 ? " · with distinction" : ""}</h3>
     <img src="${url}" alt="Your certificate" style="width:100%;border-radius:14px;margin-top:10px;box-shadow:0 12px 30px rgba(0,0,0,.25)">
     <div class="row" style="margin-top:12px;gap:8px"><button class="btn grow" id="shr">📲 Share</button><a class="btn line grow" id="dl" download="quizpadi-${L.metal.toLowerCase()}-certificate.png" href="${url}">⬇ Download</a></div>
     <a class="btn line" style="width:100%;margin-top:8px" target="_blank" rel="noopener" href="https://www.linkedin.com/feed/?shareActive=true&text=${encodeURIComponent(text)}">Post on LinkedIn</a>

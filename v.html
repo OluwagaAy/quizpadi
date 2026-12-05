@@ -47,7 +47,7 @@ async function check(id){
   $("out").innerHTML = `<div class="vcard" style="--c1:${m.c1};--c2:${m.c2};--ink:${m.ink}"><span class="ok">✓ Genuine QuizPadi certificate</span>
     <div class="st" style="margin-top:16px">${"⭐".repeat(c.level)}</div><h1>${esc(c.name)}</h1>
     <p style="color:#cfe3da;margin-top:6px">passed the ${m.t} level (${c.level} of 3) in</p><p style="font:800 20px Sora;margin-top:4px">${esc(track)} practice</p>
-    <span class="lv">${"★".repeat(c.level)} ${m.t.toUpperCase()} · ${m.m}</span>
+    <span class="lv">${"★".repeat(c.level)} ${m.t.toUpperCase()} · ${m.m}</span>${c.pct >= 90 ? `<div style="margin-top:10px;color:#f7d774;font:800 16px Sora">👑 With distinction (90%+)</div>` : ""}
     <dl><dt>Score</dt><dd>${c.scale && c.scaled != null ? `${c.scaled} / ${c.scale.max} (pass ${c.scale.pass})` : c.pct + "%"}</dd><dt>Issued</dt><dd>${new Date(c.issued_at).toLocaleDateString([], { day:"numeric", month:"long", year:"numeric" })}</dd><dt>Account</dt><dd>${esc(c.email)}</dd><dt>ID</dt><dd>${esc(c.id)}</dd></dl></div>
     <p style="margin-top:16px;text-align:center"><a href="practice#/">Try the free ⭐ Foundation level yourself →</a></p>`;
 }
