@@ -629,7 +629,9 @@ async function route(){
   const qs = new URLSearchParams(location.search), ref = qs.get("reference") || qs.get("trxref"), pk = qs.get("pack");
   if(pk && !location.hash) location.hash = "#/p/" + pk;
   if(ref && pk){ history.replaceState(null, "", location.pathname + "#/p/" + pk); await verify(ref, pk); }
-  groupCode(); window.addEventListener("hashchange", route); await afterSignIn(); route();
+  groupCode(); window.addEventListener("hashchange", route);
+  // Links back to the page we're already on (Stop, Back) don't fire hashchange, so route them by hand.
+  document.addEventListener("click", e => { const a = e.target.closest && e.target.closest('a[href^="#/"]'); if(a && a.getAttribute("href") === location.hash){ e.preventDefault(); route(); } }); await afterSignIn(); route();
 })();
 </script>
 </body>
