@@ -121,12 +121,31 @@ body.live .wrap{max-width:1400px}
 .tour-card b.t{font:800 18px Sora;display:block}.tour-card p{margin-top:4px;font-size:15px;color:#3d5249}
 .tour .mascot{width:54px;height:54px;flex:none}
 .tour-dots{display:flex;gap:5px}.tour-dots i{width:7px;height:7px;border-radius:50%;background:#dfe8e3}.tour-dots i.on{background:#19c37d;width:18px;border-radius:9px}
+
+/* Padi's tips */
+.ptip{position:fixed;right:18px;bottom:18px;z-index:60;width:min(370px,calc(100vw - 24px));background:#fff;color:#10201a;border-radius:20px;padding:16px 16px 14px;box-shadow:0 22px 50px -12px #06130f66,0 0 0 1px #06130f14;
+  transform:translateY(24px) scale(.96);opacity:0;transition:transform .35s cubic-bezier(.2,1.4,.4,1),opacity .25s}
+.ptip.on{transform:none;opacity:1}
+.ptip .mascot{width:46px;height:46px;flex:none;animation:ptBob 2.8s ease-in-out infinite}
+@keyframes ptBob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-4px) rotate(-4deg)}}
+.ptip .k{font:700 12px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#0b7a4f;display:flex;gap:6px;align-items:center}
+.ptip .k em{font-style:normal;background:#e6f7ef;border-radius:999px;padding:1px 8px;color:#0b7a4f;letter-spacing:0;text-transform:none;font-weight:600}
+.ptip h4{margin:3px 0 4px;font:700 17px Sora,sans-serif;line-height:1.25}
+.ptip p{margin:0;font-size:14.5px;line-height:1.5;color:#3d5249}
+.ptip .x{position:absolute;top:8px;right:10px;border:0;background:none;font-size:20px;line-height:1;color:#7a8c84;cursor:pointer;padding:4px}
+.ptip .pbar{display:flex;gap:8px;align-items:center;margin-top:12px}
+.ptip .pbar .off{margin-right:auto;font-size:12.5px;color:#7a8c84;background:none;border:0;cursor:pointer;padding:0;text-decoration:underline}
+.ptip .btn.sm{padding:6px 12px}
+.tipflash{animation:tipFlash 1.6s ease}
+@keyframes tipFlash{0%,100%{box-shadow:0 0 0 0 #19c37d00}30%,70%{box-shadow:0 0 0 6px #19c37d88}}
+@media(max-width:600px){.ptip{right:12px;left:12px;bottom:12px;width:auto}}
+@media(prefers-reduced-motion:reduce){.ptip,.ptip .mascot{transition:none;animation:none}}
 </style>
 </head>
 <body>
 <header class="top"><div class="in"><a class="brand" href="host#library"><span id="logo"></span><b style="font:inherit;color:#fff">Quiz<span>Padi</span></b><small>Host</small></a>
   <nav class="tabsx" id="nav"><a href="#library" data-v="library">My quizzes</a><a href="#reports" data-v="reports">Reports</a></nav>
-  <a href="#" id="tourBtn" class="note" style="color:#9fd8bd;margin-right:12px;white-space:nowrap">🧭<span class="lbl"> Tour</span></a><a href="#" id="helpBtn" class="note" style="color:#9fd8bd;margin-right:12px;white-space:nowrap">❓<span class="lbl"> Help</span></a><span id="acct" class="note" style="color:#9fb8ad"></span></div></header>
+  <a href="#" id="tipBtn" class="note" style="color:#9fd8bd;margin-right:12px;white-space:nowrap" title="A quick tip from Padi">💡<span class="lbl"> Tips</span></a><a href="#" id="tourBtn" class="note" style="color:#9fd8bd;margin-right:12px;white-space:nowrap">🧭<span class="lbl"> Tour</span></a><a href="#" id="helpBtn" class="note" style="color:#9fd8bd;margin-right:12px;white-space:nowrap">❓<span class="lbl"> Help</span></a><span id="acct" class="note" style="color:#9fb8ad"></span></div></header>
 <div id="planbar"></div>
 <main class="wrap" id="app"><p class="note">Loading…</p></main>
 <footer class="lfoot"><a href="terms">Terms</a> · <a href="privacy">Privacy</a> · <a href="refunds">Refunds</a> · <a href="mailto:hello@quizpadi.com">hello@quizpadi.com</a></footer>
@@ -607,12 +626,79 @@ let cleanup = null;
 async function fetchAll(mk){ let out = [], i = 0;
   for(;;){ const { data, error } = await mk().range(i, i + 999); if(error) return { data: out, error }; out = out.concat(data || []); if(!data || data.length < 1000) return { data: out }; i += 1000; } }
 
+// ---- Padi's tips: friendly one-at-a-time hints about features teachers may not know ----
+const TIPS = {
+  library: [
+    { t:"👾 Boss battle", d:"In <b>▶ Play live</b> or <b>Race</b>, keep Boss battle on: the whole class teams up to beat a hacker boss with right answers. Students love it.", go:"play" },
+    { t:"🏁 Race mode", d:"Choose <b>Race</b> so everyone starts together but moves at their own speed. Your screen shows avatars running along a track.", go:"race" },
+    { t:"🔴🔵 Teams", d:"Split the class into 2, 3 or 4 teams when you start a live game. Great for friendly rivalry between rows or groups.", go:"play" },
+    { t:"⚡ Power-ups", d:"Students earn 50/50, Hint, Double points, Freeze and Shield as they answer. Turn on <b>Steal</b> if you're feeling spicy 🌶️.", go:"play" },
+    { t:"🏅 The Masters list", d:"At the end of a game, everyone who scored above your mark dances across the screen. Pick 70%, 80% or 90% before you start.", go:"play" },
+    { t:"📝 Homework with a deadline", d:"Press <b>Assign</b> to send a quiz as homework. Students use a link or the code, and you set the deadline.", go:"homework" },
+    { t:"🎓 Exam mode", d:"<b>Exam</b> gives one attempt, a time limit and a pass mark. Students must sign in, and tab switches are recorded.", go:"exam" },
+    { t:"✨ Let AI write it", d:"Paste your slides or notes into <b>Create with AI</b> and get a full quiz in seconds. Check it, edit, play.", go:"#ai" },
+    { t:"🎉 Start class with an icebreaker", d:"One tap makes a ready poll, word cloud, rating and Q&amp;A. Perfect for the first 5 minutes.", go:"#ice" },
+    { t:"📥 Moving from Wayground?", d:"<b>Import</b> takes your Wayground or Excel spreadsheet and brings every question in.", go:"#imp" },
+    { t:"📁 Tidy with folders", d:"Use the 📁 button on any quiz to move it into a folder, like one folder per class or course." },
+    { t:"🔀 No copying", d:"In Race, Homework and Exam you can shuffle the question order and the answer options for each student." },
+    { t:"⌨️ Students need no app", d:`They just open <b>${typeof JOIN_URL!=="undefined"?esc(JOIN_URL):"the join page"}</b> on their phone and type your game code. No account needed.` },
+  ],
+  edit: [
+    { t:"☁️ Word clouds and polls", d:"Add a <b>live activity</b> (poll, word cloud, rating or Q&amp;A) between questions. No right answer, results appear live on screen." },
+    { t:"💬 Explain the answer", d:"Fill in <b>Explanation</b> and students see why an answer is right straight after answering. That's where the learning sticks." },
+    { t:"⧉ Duplicate a question", d:"Use ⧉ to copy a question, then change one detail. Fast way to make variations." },
+    { t:"🖼️ Add an image", d:"Paste an image link on any question: a network diagram, a screenshot, a log extract." },
+    { t:"✍️ Fill in the blank", d:"Use a fill-in-the-blank question and list every accepted spelling, one per line. Capital letters don't matter." },
+    { t:"⏱️ Right time, right points", d:"Give quick recall 20s and scenarios 60s or more. Raise the points on the hard ones to reward the thinkers." },
+  ],
+  reports: [
+    { t:"📊 Find the hardest question", d:"Open a report to see the questions most students missed. Re-teach those first next class." },
+    { t:"⬇️ Download to Excel", d:"Every report downloads to Excel, ready for your records or to share with the school." },
+  ],
+};
+let tipEl = null;
+function hideTip(){ if(!tipEl) return; const el = tipEl; tipEl = null; el.classList.remove("on"); setTimeout(() => el.remove(), 300); }
+function showTip(view, manual){
+  const list = TIPS[view] || TIPS.library;
+  if(!manual){
+    try{ if(localStorage.getItem("qz_tips_off") === "1") return; }catch(e){}
+    if(document.querySelector(".tour") || document.getElementById("qzModal")) return;
+    const k = "qz_tip_seen_" + view; try{ if(sessionStorage.getItem(k)) return; sessionStorage.setItem(k, "1"); }catch(e){}
+  }
+  let i = 0; try{ i = (parseInt(localStorage.getItem("qz_tip_i_" + view)) || 0) % list.length; }catch(e){}
+  hideTip();
+  const el = document.createElement("div"); el.className = "ptip"; el.setAttribute("role", "status"); document.body.appendChild(el); tipEl = el;
+  const draw = () => {
+    const tp = list[i];
+    el.innerHTML = `<button class="x" aria-label="Close tip">×</button>
+      <div class="row" style="gap:12px;align-items:flex-start">${MASCOT_SVG}<div class="grow"><div class="k">💡 Padi's tip <em>${i+1} of ${list.length}</em></div><h4>${tp.t}</h4><p>${tp.d}</p></div></div>
+      <div class="pbar"><button class="off">Don't show tips</button><button class="btn sm line" data-n>Next tip</button>${tp.go ? `<button class="btn sm" data-g>Show me</button>` : ""}</div>`;
+    el.querySelector(".x").onclick = hideTip;
+    el.querySelector(".off").onclick = () => { try{ localStorage.setItem("qz_tips_off", "1"); }catch(e){} hideTip(); toast("Tips are off. Tap 💡 Tips at the top any time."); };
+    el.querySelector("[data-n]").onclick = () => { i = (i + 1) % list.length; save(); draw(); };
+    const g = el.querySelector("[data-g]"); if(g) g.onclick = () => { hideTip(); tipGo(tp.go); };
+  };
+  const save = () => { try{ localStorage.setItem("qz_tip_i_" + view, String((i + 1) % list.length)); }catch(e){} };
+  save(); draw(); requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add("on")));
+}
+function tipGo(go){
+  if(go.startsWith("#")){ const b = document.querySelector(go); if(b){ b.scrollIntoView({ block:"center" }); b.classList.add("tipflash"); setTimeout(() => b.classList.remove("tipflash"), 1600); b.click(); } return; }
+  const btn = document.querySelector(`#lib [data-a="${go === "play" ? "race" : go}"]`) || document.querySelector(`#lib [data-a="race"]`);
+  if(!btn) return toast("Make a quiz first, then try this from its card.");
+  const card = btn.closest(".qcard") || btn; card.scrollIntoView({ block:"center" }); card.classList.add("tipflash"); setTimeout(() => card.classList.remove("tipflash"), 1800);
+}
+QZ.showTip = showTip;
+function scheduleTip(view){ const at = location.hash; setTimeout(() => { if(location.hash === at && TIPS[view]) showTip(view); }, view === "library" ? 3500 : 6000); }
+document.getElementById("tipBtn").onclick = e => { e.preventDefault(); if(!USER) return toast("Sign in first."); const v = (location.hash.slice(1) || "library").split("/")[0]; showTip(TIPS[v] ? v : v === "report" ? "reports" : "library", true); };
+
 function route(){
   if(cleanup){ cleanup(); cleanup = null; }
+  hideTip();
   document.body.classList.remove("live", "libpage"); $("nav").classList.remove("hide");
   const [v, id] = (location.hash.slice(1) || "library").split("/");
   document.querySelectorAll("#nav a").forEach(a => a.classList.toggle("on", a.dataset.v === v || (v==="report"&&a.dataset.v==="reports")));
   window.scrollTo(0,0);
+  if(["library","edit","reports","report",""].includes(v)) scheduleTip(v === "report" ? "reports" : v || "library");
   if(v === "edit") return editor(id);
   if(v === "live") return live(id);
   if(v === "race") return race(id);
