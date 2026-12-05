@@ -266,12 +266,12 @@ async function packHome(id){
       ${PACK.has_test ? (() => { const canPay = !PACK.is_free, need = !USER ? "Sign in to take it" : PACK.level > 1 && !PACK.prereq_ok ? `Pass ${stars(PACK.level-1)} first` : canPay && !FULL ? "Unlock this level first" : canPay && !PACK.attempts_left ? "No attempts left" : "";
         const m = MEDAL[PACK.level];
         return `<button class="tile startile" id="stest" style="border-color:${m.c2};background:linear-gradient(160deg,#fff 55%,${m.soft})" ${need && need !== "Sign in to take it" && need !== "No attempts left" ? "disabled" : ""}><i>${stars(PACK.level)}</i><b>${PACK.card ? "Retake" : "Take"} the star test</b>
-          <span>${PACK.exam_size} questions in ${PACK.exam_minutes} min, marked by us. Pass ${PACK.pass_pct}% for your ${m.metal.toLowerCase()} certificate.${canPay && FULL ? ` <strong style="font:700 14px Inter;color:var(--txt)">${PACK.attempts_left || 0} attempt(s) left.</strong>` : PACK.is_free ? " Free, unlimited tries." : ""}</span>
+          <span>${PACK.scale ? `Real exam format: ${PACK.exam_size} questions in ${PACK.exam_minutes} minutes, scored ${PACK.scale.min}–${PACK.scale.max} with ${PACK.scale.pass} to pass, for your gold certificate.` : `${PACK.exam_size} questions in ${PACK.exam_minutes} min, marked by us. Pass ${PACK.pass_pct}% for your ${m.metal.toLowerCase()} certificate.`}${canPay && FULL ? ` <strong style="font:700 14px Inter;color:var(--txt)">${PACK.attempts_left || 0} attempt(s) left.</strong>` : PACK.is_free ? " Free, unlimited tries." : ""}</span>
           ${need ? `<span style="color:var(--bad);font-weight:600">${need === "No attempts left" ? `No attempts left · add one for ${naira(PACK.retake_ngn || 1000)}` : need}</span>` : ""}</button>`; })() : ""}
       ${PACK.card ? `<button class="tile" id="mycert" style="border-color:${MEDAL[PACK.level].c2}"><i>🏅</i><b>My certificate</b><span>Passed with ${PACK.card.pct}%. Download it, share it, and tag @quizpadi.</span></button>` : ""}
       <button class="tile" id="pAll"><i>📝</i><b>Practise ${unseen && unseen < QS.length ? "new questions" : "all questions"}</b><span>See the answer and explanation after each question.</span></button>
       ${wrong ? `<button class="tile" id="pWrong"><i>🔁</i><b>Retry ${wrong} I got wrong</b><span>Turn your weak spots into strengths.</span></button>` : ""}
-      <button class="tile" id="mock" ${FULL ? "" : `disabled title='${PACK.is_free ? "Sign in free for timed mocks" : "Unlock the pack for timed mocks"}'`}><i>⏱</i><b>Timed mock exam${FULL?"":" 🔒"}</b><span>${Math.min(PACK.mock_size, PACK.total)} random questions in ${PACK.mock_minutes} minutes, scored like the real exam.</span></button></div>
+      <button class="tile" id="mock" ${FULL ? "" : `disabled title='${PACK.is_free ? "Sign in free for timed mocks" : "Unlock the pack for timed mocks"}'`}><i>⏱</i><b>Timed mock exam${FULL?"":" 🔒"}</b><span>${Math.min(PACK.mock_size, PACK.total)} random questions in ${PACK.mock_minutes} minutes. A quick timed warm-up${PACK.has_test ? " before the star test" : ""}.</span></button></div>
     ${PROG.attempts.length ? `<div class="card" style="margin-top:16px"><h3 style="margin-bottom:8px">Recent attempts</h3><table class="t"><tr><th>Date</th><th>Mode</th><th>Score</th><th>Time</th></tr>
       ${PROG.attempts.slice(0,10).map(a => `<tr><td>${new Date(a.at).toLocaleString([], {dateStyle:"medium", timeStyle:"short"})}</td><td>${a.mode==="mock"?"⏱ Mock":"📝 Practice"}</td><td><b>${Math.round(100*a.score/a.total)}%</b> <span class="note">(${a.score}/${a.total})</span></td><td>${a.duration_sec?Math.round(a.duration_sec/60)+" min":"–"}</td></tr>`).join("")}</table></div>` : ""}
     ${PACK && !FULL && !PACK.is_free && USER && USER.email === "oluwagaayomide1@gmail.com" ? `<p class="note" style="margin-top:12px"><a href="#" id="tbuy">🧪 Test checkout (admin, no real money)</a></p>` : ""}`;
@@ -284,7 +284,7 @@ async function packHome(id){
   if($("pWrong")) $("pWrong").onclick = () => practice(shuffle(QS.filter(q => latest[q.id] === false), Date.now()));
   $("mock").onclick = () => mock();
   if($("stest")) $("stest").onclick = () => !USER ? signInDialog(`Sign in to take the ${stars(PACK.level)} star test.`) : (!PACK.is_free && FULL && !PACK.attempts_left) ? retakeDialog() : starTest();
-  if($("mycert")) $("mycert").onclick = () => certModal({ ...PACK.card, level: PACK.level, ladder_title: PACK.ladder_title, pack: PACK.title });
+  if($("mycert")) $("mycert").onclick = () => certModal({ ...PACK.card, level: PACK.level, scale: PACK.scale, ladder_title: PACK.ladder_title, pack: PACK.title });
 }
 
 /* ---------- marking ---------- */
@@ -362,6 +362,7 @@ const MEDAL = {
   2: { name:"PRACTITIONER", title:"Practitioner", metal:"Silver", c1:"#f4f7fa", c2:"#8e9aa6", ink:"#16202a", glow:"#d5dee8", soft:"#eef2f6" },
   3: { name:"EXAM-READY", title:"Exam-ready", metal:"Gold", c1:"#f7d774", c2:"#c9932b", ink:"#2a1d00", glow:"#ffd43b", soft:"#fdf5dc" } };
 const stars = n => "⭐".repeat(n || 1);
+const scaled = (sc, pct) => sc ? Math.round(sc.min + (sc.max - sc.min) * pct / 100) : null;
 const lvlTag = (lv, big) => { const m = MEDAL[lv] || MEDAL[1]; return `<span class="lvtag" style="background:linear-gradient(135deg,${m.c1},${m.c2});color:${m.ink}${big?";font-size:15px;padding:5px 12px":""}">${stars(lv)} ${m.title}</span>`; };
 
 /* ---------- practice mode ---------- */
@@ -455,7 +456,7 @@ async function starTest(){
   timed({ list: d.questions, endsAt: new Date(d.ends_at).getTime(), label: `${stars(lv)} Star test`, key: "qz_exam_" + d.exam, onSubmit: async resp => {
     let r; try{ r = await rpc("qz_exam_submit", { p_exam: d.exam, p_answers: resp }); }
     catch(e){ helpDialog("Star test not marked", `Test: ${d.exam}\nError: ${QZ.friendly(e)}`); return packHome(PACK.id); }
-    examResult(r, lv); } });
+    examResult(r, lv, d.scale || PACK.scale); } });
 }
 function retakeDialog(){
   modal(`<h3>You've used your test attempts</h3><p style="margin-top:8px">Your practice questions are still open until ${fmtDate(PACK.until)}. When you're ready, add one more attempt at the ${stars(PACK.level)} test.</p>
@@ -464,13 +465,14 @@ function retakeDialog(){
   $("rt").onclick = () => buy(PACK, false, "retake");
   if($("trt")) $("trt").onclick = e => { e.preventDefault(); buy(PACK, true, "retake"); };
 }
-function examResult(r, lv){
-  const m = MEDAL[lv] || MEDAL[1], list = r.results || [];
-  const card = r.card ? { id: r.card.id, name: r.card.name, level: lv, pct: r.pct, score: r.score, total: r.total, ladder_title: PACK.ladder_title, pack: PACK.title, issued_at: r.card.issued_at } : null;
+function examResult(r, lv, sc){
+  const m = MEDAL[lv] || MEDAL[1], list = r.results || [], ss = scaled(sc, r.pct);
+  const card = r.card ? { id: r.card.id, name: r.card.name, level: lv, pct: r.pct, scale: sc, score: r.score, total: r.total, ladder_title: PACK.ladder_title, pack: PACK.title, issued_at: r.card.issued_at } : null;
   app.innerHTML = `<div class="q"><div class="hero" style="text-align:center;${r.passed ? `background:linear-gradient(135deg,#06130f,#0f3b2a);box-shadow:inset 0 0 0 3px ${m.c1}` : ""}">
       <div style="font-size:15px;color:#cfe3da">${stars(lv)} ${m.title} star test · ${esc(PACK.ladder_title || PACK.title)}</div>
       <div style="font-size:44px;margin-top:6px">${r.passed ? "🏅" : "📚"}</div>
-      <div style="font:800 56px Sora;color:${r.passed ? m.c1 : "#ffb4b6"}">${r.pct}%</div><div>${(+r.score).toFixed(1).replace(/\.0$/,"")} of ${r.total} marks · pass mark ${r.pass_pct}%</div>
+      ${sc ? `<div style="font:800 56px Sora;color:${r.passed ? m.c1 : "#ffb4b6"}">${ss}<small style="font-size:22px;color:#cfe3da"> / ${sc.max}</small></div><div>Scaled score · pass mark ${sc.pass} · ${r.pct}% (${(+r.score).toFixed(1).replace(/\.0$/,"")} of ${r.total} marks)</div>`
+        : `<div style="font:800 56px Sora;color:${r.passed ? m.c1 : "#ffb4b6"}">${r.pct}%</div><div>${(+r.score).toFixed(1).replace(/\.0$/,"")} of ${r.total} marks · pass mark ${r.pass_pct}%</div>`}
       <p style="margin-top:10px;color:#cfe3da">${r.passed ? `You passed! You've earned the <b style="color:${m.c1}">${stars(lv)} ${m.title}</b> level in ${m.metal.toLowerCase()}.` : `Not this time. Go through the review below, practise the topics you missed, then try again.${r.attempts_left != null ? ` Attempts left: <b>${r.attempts_left}</b>.` : ""}`}</p>
       <div class="row" style="justify-content:center;margin-top:14px;gap:8px">${card ? `<button class="btn big" id="gc">🏅 Get my certificate</button>` : ""}<a class="btn line" style="background:transparent;color:#fff" href="#/p/${PACK.id}">Back to level</a>
         ${!r.passed && r.attempts_left === 0 && !PACK.is_free ? `<button class="btn" id="rt2">Add 1 attempt · ${naira(PACK.retake_ngn || 1000)}</button>` : ""}</div></div>
@@ -535,8 +537,11 @@ function drawCard(o){
   g.fillStyle = mg; g.beginPath(); for(let k=0;k<24;k++){ const a = k*Math.PI/12, r = k%2 ? R : R*0.93; g.lineTo(cx + r*Math.cos(a), cy + r*Math.sin(a)); } g.closePath(); g.fill(); g.restore();
   g.fillStyle = "#06130fe6"; g.beginPath(); g.arc(cx, cy, R*0.74, 0, Math.PI*2); g.fill();
   g.strokeStyle = L.c1; g.lineWidth = 4; g.beginPath(); g.arc(cx, cy, R*0.74, 0, Math.PI*2); g.stroke();
-  g.fillStyle = L.c1; g.font = "800 100px Sora, sans-serif"; g.fillText(o.pct + "%", cx, cy + 26);
-  g.fillStyle = "#cfe3da"; g.font = "700 19px Inter, sans-serif"; g.fillText(L.metal.toUpperCase() + " · STAR TEST", cx, cy + 62);
+  if(o.scale){ const sv = scaled(o.scale, o.pct);
+    g.fillStyle = L.c1; g.font = "800 92px Sora, sans-serif"; g.fillText(String(sv), cx, cy + 18);
+    g.fillStyle = "#cfe3da"; g.font = "700 22px Inter, sans-serif"; g.fillText("of " + o.scale.max + " · pass " + o.scale.pass, cx, cy + 56); }
+  else { g.fillStyle = L.c1; g.font = "800 100px Sora, sans-serif"; g.fillText(o.pct + "%", cx, cy + 26);
+    g.fillStyle = "#cfe3da"; g.font = "700 19px Inter, sans-serif"; g.fillText(L.metal.toUpperCase() + " · STAR TEST", cx, cy + 62); }
   // ribbon
   const rw = 600, rh = 82, ry = cy + R + 26;
   let rbg = g.createLinearGradient(cx-rw/2, 0, cx+rw/2, 0); rbg.addColorStop(0, L.c2); rbg.addColorStop(.5, L.c1); rbg.addColorStop(1, L.c2);
@@ -563,9 +568,9 @@ function wrapCenter(g, t, x, y, max, lh){ const words = t.split(" "); let line =
 async function certModal(c){
   try{ await document.fonts.ready; }catch(e){}
   const L = MEDAL[c.level] || MEDAL[1], track = (c.ladder_title || c.pack || "").replace(/ \(Free Practice\)/, "") + " practice";
-  const cv = drawCard({ id: c.id, name: c.name, level: c.level, pct: c.pct, track, date: new Date(c.issued_at || Date.now()).toLocaleDateString([], { day:"numeric", month:"short", year:"numeric" }) });
+  const cv = drawCard({ id: c.id, name: c.name, level: c.level, pct: c.pct, scale: c.scale, track, date: new Date(c.issued_at || Date.now()).toLocaleDateString([], { day:"numeric", month:"short", year:"numeric" }) });
   const url = cv.toDataURL("image/png"), gc = groupCode(), gname = GNAME[gc];
-  const text = `I passed the ${stars(c.level)} ${L.title} level of ${track} on @quizpadi with ${c.pct}% 🏅 Check it: ${CHECK_URL(c.id)}`;
+  const text = `I passed the ${stars(c.level)} ${L.title} level of ${track} on @quizpadi with ${c.scale ? scaled(c.scale, c.pct) + "/" + c.scale.max : c.pct + "%"} 🏅 Check it: ${CHECK_URL(c.id)}`;
   modal(`<h3>${stars(c.level)} ${L.title} certificate</h3>
     <img src="${url}" alt="Your certificate" style="width:100%;border-radius:14px;margin-top:10px;box-shadow:0 12px 30px rgba(0,0,0,.25)">
     <div class="row" style="margin-top:12px;gap:8px"><button class="btn grow" id="shr">📲 Share</button><a class="btn line grow" id="dl" download="quizpadi-${L.metal.toLowerCase()}-certificate.png" href="${url}">⬇ Download</a></div>
