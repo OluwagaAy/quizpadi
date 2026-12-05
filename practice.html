@@ -179,7 +179,7 @@ const MASCOT = `<svg class="mascot" viewBox="0 0 100 100" aria-hidden="true"><re
 const SOON = { Cybersecurity: [{ e:"🤖", t:"AI security & AI fundamentals", d:"A new AI track is on the way." }],
   Azure: [{ e:"☁️", t:"AZ-104 ⭐⭐ and ⭐⭐⭐ levels", d:"Azure Administrator, levels 2 and 3." }, { e:"🆕", t:"The newest Microsoft exams", d:"Practice for Microsoft's newest certifications." }, { e:"🤖", t:"AI track", d:"AI fundamentals and AI on Azure." }] };
 function ladderHtml(ladders, tracks){
-  const ls = ladders.filter(l => !tracks || tracks.includes(l.track));
+  const ls = ladders.filter(l => !tracks || tracks.includes(l.track)).sort((a, b) => (b.levels||[]).length - (a.levels||[]).length);
   if(!ls.length) return "";
   const rung = (l, lv) => { const x = (l.levels || []).find(v => v.level === lv), m = MEDAL[lv];
     if(!x) return `<div class="rung soon" style="--c1:${m.c1};--c2:${m.c2}"><div class="rs">${stars(lv)}</div><b>${m.title}</b><span class="note">Coming soon</span></div>`;
