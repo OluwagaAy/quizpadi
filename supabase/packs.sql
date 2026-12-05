@@ -187,3 +187,4 @@ grant execute on function public.qz_pack_save(uuid,text,jsonb,int), public.qz_pa
 
 -- Free practice packs (Dec 2026): qz_packs.is_free + track; anon gets free_count (3) questions, signed-in users get all.
 -- qz_leads(email, name, role, opt_in, source, first_pack) captured after sign-in via qz_lead_save; admins read via qz_admin_leads().
+-- Group links (Dec 2026): qz_groups(code, name, welcome, tracks[]); /free?g=<code> shows only that group's tracks; qz_group_get(code).

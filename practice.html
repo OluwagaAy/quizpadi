@@ -156,25 +156,34 @@ async function list(){
   app.innerHTML = `<div class="shero">${MASCOT}<div class="grow" style="min-width:260px"><h2>Pass your certification <em>with confidence</em>.</h2>
       <p style="color:#cfe3da;margin-top:8px;font-size:17px">Practise with original questions, learn from every explanation, then sit timed mocks until you're ready.</p>
       <div class="badges"><span>✅ Original questions</span><span>💡 Every answer explained</span><span>⏱ Timed mock exams</span><span>📈 Progress tracking</span></div></div></div>
-    ${free.length ? `<h3 style="margin:22px 0 10px">Free practice <span class="note" style="font:500 14px Inter">· sign in free to unlock every question</span></h3><div class="packs">${free.map(packCard).join("")}</div>` : ""}
     <h3 style="margin:22px 0 10px">Full practice packs</h3>
     <div class="steps"><div><b class="n">1</b><span><b>Try it free</b><br><span class="note">Answer the free sample questions</span></span></div>
       <div><b class="n">2</b><span><b>Unlock the pack</b><br><span class="note">Card, transfer or USSD by Paystack</span></span></div>
       <div><b class="n">3</b><span><b>Practise, then mock</b><br><span class="note">Aim for 80%+ before exam day</span></span></div></div>
-    <div class="packs">${paid.length ? paid.map((p,i) => packCard(p, i + free.length)).join("") : `<div class="card"><p>New practice packs are coming soon. 🚀</p></div>`}</div>`;
+    <div class="packs">${paid.length ? paid.map((p,i) => packCard(p, i)).join("") : `<div class="card"><p>New practice packs are coming soon. 🚀</p></div>`}</div>`;
 }
+const groupCode = () => { const g = new URLSearchParams(location.search).get("g"); if(g) try{ sessionStorage.setItem("qz_group", g.toLowerCase()); }catch(e){}
+  try{ return (g || sessionStorage.getItem("qz_group") || "").toLowerCase(); }catch(e){ return (g||"").toLowerCase(); } };
 async function listFree(){
   app.innerHTML = `<p class="note">Loading…</p>`;
-  let packs = []; try{ packs = await rpc("qz_packs_list"); }catch(e){ app.innerHTML = `<p class="err">${esc(e.message)}</p>`; return; }
-  const free = packs.filter(p => p.is_free), tracks = [...new Set(free.map(p => p.track || "Practice"))];
-  const paid = packs.filter(p => !p.is_free && p.published);
+  let packs = [], grp = null; const code = groupCode();
+  try{ [packs, grp] = await Promise.all([rpc("qz_packs_list"), code ? rpc("qz_group_get", { p_code: code }) : Promise.resolve(null)]); }catch(e){ app.innerHTML = `<p class="err">${esc(e.message)}</p>`; return; }
+  const trainerCta = `<div class="card" style="margin-top:22px;display:flex;gap:14px;align-items:center;flex-wrap:wrap"><span style="font-size:30px">🎯</span><div class="grow"><b>Teach a class or run a team?</b><br><span class="note">Run quizzes like these as a live game for your students or staff, with leaderboards, teams and boss battles.</span></div><a class="btn line" href="trainers">See QuizPadi for trainers</a></div>`;
+  if(!grp){
+    const paid = packs.filter(p => !p.is_free && p.published);
+    app.innerHTML = `<div class="shero">${MASCOT}<div class="grow" style="min-width:260px"><h2>Free practice is shared <em>inside our communities</em>.</h2>
+        <p style="color:#cfe3da;margin-top:8px;font-size:17px">Our free practice sets are given to members of partner groups. If you're in one, use the link your group admin shared.</p></div></div>
+      ${paid.length ? `<h3 style="margin:22px 0 10px">Full exam practice packs</h3><div class="packs">${paid.map(packCard).join("")}</div>` : ""}${trainerCta}`;
+    return;
+  }
+  const tracks = grp.tracks || [], inT = p => tracks.includes(p.track);
+  const free = packs.filter(p => p.is_free && inT(p)), paid = packs.filter(p => !p.is_free && p.published && inT(p));
   let i = 0;
-  app.innerHTML = `<div class="shero">${MASCOT}<div class="grow" style="min-width:260px"><h2>Practice questions <em>from our training classes</em>.</h2>
-      <p style="color:#cfe3da;margin-top:8px;font-size:17px">The same style of questions we use to prepare students in our live cybersecurity and Azure classes. Free for the community: try 3 questions now, then sign in to finish and see your score.</p>
-      <div class="badges"><span>🛡️ Cybersecurity</span><span>☁️ Azure</span><span>💡 Every answer explained</span><span>📈 Track your scores</span></div></div></div>
-    ${tracks.map(t => `<h3 style="margin:22px 0 10px">${esc(t)}</h3><div class="packs">${free.filter(p => (p.track||"Practice") === t).map(p => packCard(p, i++)).join("")}</div>`).join("")}
-    ${paid.length ? `<h3 style="margin:22px 0 10px">Want more? Full exam packs</h3><div class="packs">${paid.map(p => packCard(p, i++)).join("")}</div>` : ""}
-    <div class="card" style="margin-top:22px;display:flex;gap:14px;align-items:center;flex-wrap:wrap"><span style="font-size:30px">🎯</span><div class="grow"><b>Teach a class or run a team?</b><br><span class="note">Run quizzes like these as a live game for your students or staff, with leaderboards, teams and boss battles.</span></div><a class="btn line" href="trainers">See QuizPadi for trainers</a></div>`;
+  app.innerHTML = `<div class="shero">${MASCOT}<div class="grow" style="min-width:260px"><h2>Welcome, <em>${esc(grp.name)}</em> members 👋</h2>
+      <p style="color:#cfe3da;margin-top:8px;font-size:17px">${esc(grp.welcome || "Practice questions from our training classes.")} Try 3 questions now, then sign in free to finish and see your score.</p>
+      <div class="badges">${tracks.map(t => `<span>${t === "Azure" ? "☁️" : "🛡️"} ${esc(t)}</span>`).join("")}<span>💡 Every answer explained</span><span>🏅 Shareable score card</span></div></div></div>
+    ${tracks.map(t => { const f = free.filter(p => p.track === t); return f.length ? `<h3 style="margin:22px 0 10px">${esc(t)}</h3><div class="packs">${f.map(p => packCard(p, i++)).join("")}</div>` : ""; }).join("")}
+    ${paid.length ? `<h3 style="margin:22px 0 10px">Want more? Full exam packs</h3><div class="packs">${paid.map(p => packCard(p, i++)).join("")}</div>` : ""}${trainerCta}`;
 }
 async function packHome(id){
   if(stopClock){ stopClock(); stopClock = null; }
@@ -314,7 +323,7 @@ function summary(title, s, n, list, resp){
       <div style="font:800 56px Sora;color:${pass?"var(--em)":"#ffb4b6"}">${pct}%</div><div>${s} of ${n} correct</div>
       ${resp ? `<p style="margin-top:8px;color:#cfe3da">${pass ? "🎉 Above the 70% mark. Keep it up until you're scoring 80%+ consistently." : "Below 70%. Review the explanations below, then retry the ones you missed."}</p>` : ""}
       <div class="row" style="justify-content:center;margin-top:14px"><a class="btn" href="#/p/${PACK.id}">Back to pack</a>${USER?"":`<button class="btn line" id="si3" style="background:transparent;color:#fff">Sign in to save scores</button>`}</div>
-      ${PACK.is_free ? `<div class="row" style="justify-content:center;margin-top:12px;gap:8px"><button class="btn sm" id="card">🏅 Get my score card</button><a class="btn sm line" style="background:transparent;color:#fff" href="free">More free practice</a></div>` : ""}</div>
+      ${PACK.is_free ? `<div class="row" style="justify-content:center;margin-top:12px;gap:8px"><button class="btn sm" id="card">🏅 Get my score card</button><a class="btn sm line" style="background:transparent;color:#fff" href="#/free">More free practice</a></div>` : ""}</div>
     ${PACK.is_free ? `<div class="row" style="margin-top:14px;gap:12px;align-items:stretch;flex-wrap:wrap">
       <div class="card grow" style="min-width:240px"><b>📄 Getting ready to apply?</b><p class="note" style="margin-top:4px">Tailor your CV to the exact job you want with CV Tailor.</p><a class="btn sm line" style="margin-top:8px" target="_blank" rel="noopener" href="https://coachay.ng/cv/">Open CV Tailor</a></div>
       <div class="card grow" style="min-width:240px"><b>🎯 Teach a class?</b><p class="note" style="margin-top:4px">Run quizzes like this as a live game for your students or team.</p><a class="btn sm line" style="margin-top:8px" href="trainers">QuizPadi for trainers</a></div></div>` : ""}
@@ -383,9 +392,9 @@ async function scoreCard(pct, s, n, mock){
   const id = (Date.now().toString(36) + Math.random().toString(36).slice(2,5)).toUpperCase().slice(-8);
   const cv = drawCard({ name, pack, pct, s, n, mock, id, date: new Date().toLocaleDateString([], { day:"numeric", month:"short", year:"numeric" }) });
   const url = cv.toDataURL("image/png");
-  const L = LEVELS.find(l => pct >= l.min);
-  const text = pct >= 80 ? `I reached ${L.name.toLowerCase()} level (${pct}%) on ${pack} 🏆 Try the free practice: https://quizpadi.com/free`
-    : `I scored ${pct}% on ${pack} 💪 Try the free practice: https://quizpadi.com/free`;
+  const L = LEVELS.find(l => pct >= l.min), gc = groupCode(), shareUrl = "https://quizpadi.com/free" + (gc ? "?g=" + encodeURIComponent(gc) : "");
+  const text = pct >= 80 ? `I reached ${L.name.toLowerCase()} level (${pct}%) on ${pack} 🏆 Try the free practice: ${shareUrl}`
+    : `I scored ${pct}% on ${pack} 💪 Try the free practice: ${shareUrl}`;
   modal(`<h3>${pct >= 80 ? "🏆 You've earned Mastery!" : "Your score card"}</h3>
     <img src="${url}" alt="Score card" style="width:100%;border-radius:14px;margin-top:10px;box-shadow:0 12px 30px rgba(0,0,0,.25)">
     <div class="row" style="margin-top:12px;gap:8px"><button class="btn grow" id="shr">📲 Share</button><a class="btn line grow" id="dl" download="quizpadi-score.png" href="${url}">⬇ Download</a></div>
@@ -394,7 +403,7 @@ async function scoreCard(pct, s, n, mock){
   $("shr").onclick = async () => {
     try{ const blob = await new Promise(r => cv.toBlob(r, "image/png")); const file = new File([blob], "quizpadi-score.png", { type: "image/png" });
       if(navigator.canShare && navigator.canShare({ files: [file] })){ await navigator.share({ files: [file], text }); return; }
-      if(navigator.share){ await navigator.share({ text, url: "https://quizpadi.com/free" }); return; } }catch(e){ if(e && e.name === "AbortError") return; }
+      if(navigator.share){ await navigator.share({ text, url: shareUrl }); return; } }catch(e){ if(e && e.name === "AbortError") return; }
     $("dl").click(); toast("Card downloaded. Post it with your score!");
   };
 }
@@ -414,7 +423,7 @@ async function afterSignIn(){
     <label style="display:block;margin-top:10px">I am a…<select id="lr" style="margin-top:4px"><option value="student">Student or learner</option><option value="professional">Working professional</option><option value="trainer">Trainer, teacher or lecturer</option></select></label>
     <label style="display:flex;gap:10px;align-items:flex-start;margin-top:12px;font-size:14px"><input type="checkbox" id="lo" style="width:auto;margin-top:3px"><span>Email me new free practice quizzes and study tips. Unsubscribe any time.</span></label>
     <button class="btn big" id="lgo" style="width:100%;margin-top:14px">Continue</button>`);
-  $("lgo").onclick = async () => { try{ await rpc("qz_lead_save", { p_name: $("ln").value, p_role: $("lr").value, p_opt_in: $("lo").checked, p_source: "free-practice", p_pack: pend ? pend.pack : null }); }catch(e){}
+  $("lgo").onclick = async () => { try{ await rpc("qz_lead_save", { p_name: $("ln").value, p_role: $("lr").value, p_opt_in: $("lo").checked, p_source: groupCode() || "free-practice", p_pack: pend ? pend.pack : null }); }catch(e){}
     closeModal(); if(pend) toast("Your first answers are saved. Keep going! 💪"); };
 }
 
@@ -432,7 +441,7 @@ async function route(){
   const qs = new URLSearchParams(location.search), ref = qs.get("reference") || qs.get("trxref"), pk = qs.get("pack");
   if(pk && !location.hash) location.hash = "#/p/" + pk;
   if(ref && pk){ history.replaceState(null, "", location.pathname + "#/p/" + pk); await verify(ref, pk); }
-  window.addEventListener("hashchange", route); await afterSignIn(); route();
+  groupCode(); window.addEventListener("hashchange", route); await afterSignIn(); route();
 })();
 </script>
 </body>
