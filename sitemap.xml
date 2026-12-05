@@ -3,4 +3,5 @@
   <url><loc>https://quizpadi.com/terms</loc></url>
   <url><loc>https://quizpadi.com/privacy</loc></url>
   <url><loc>https://quizpadi.com/refunds</loc></url>
+  <url><loc>https://quizpadi.com/trainers</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
 </urlset>

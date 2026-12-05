@@ -2,8 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script>/* Until quizpadi.com has its security certificate, send http visitors to the secure copy on coachay.ng */
-if(location.protocol==="http:"&&/quizpadi\.com$/.test(location.hostname)){var p=location.pathname.replace(/^\//,"");location.replace("https://coachay.ng/quiz/"+p+location.search+location.hash);}</script>
+<script>if(location.protocol==="http:"&&/quizpadi\.com$/.test(location.hostname))location.replace("https://"+location.host+location.pathname+location.search+location.hash);</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>QuizPadi · Join a quiz</title>
 <link rel="canonical" href="https://quizpadi.com/">
@@ -129,7 +128,7 @@ function showJoin(err){
       <div class="err" id="je">${esc(err||"")}</div>
     </form>
     <div class="jlinks"><a href="practice"><i>📚</i><span><b>Practice for exams</b>Certification questions with explanations</span></a>
-      <a href="host"><i>🧑‍🏫</i><span><b>Are you a teacher?</b>Host your own quiz, free trial</span></a></div>
+      <a href="trainers"><i>🧑‍🏫</i><span><b>Teacher or trainer?</b>See QuizPadi and try it free</span></a></div>
     <p class="foot">No account needed to join a game.</p></div>`;
   $(code ? "jn" : "jc").focus();
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches, E = ["🎉","🔥","👏","💯","🧠","⭐","🏆","✅","🎯","😄"];
