@@ -19,7 +19,7 @@
 <meta name="apple-mobile-web-app-title" content="QuizPadi">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" href="icons/apple-180.png">
-<link rel="stylesheet" href="qz.css?v=12">
+<link rel="stylesheet" href="qz.css?v=13">
 <style>
 .lfoot{text-align:center;font-size:13px;padding:18px 12px 28px;color:#6f877d}.lfoot a{color:inherit}
 body{background:var(--ink);color:#fff;min-height:100vh}
@@ -93,7 +93,7 @@ body{background:var(--ink);color:#fff;min-height:100vh}
 <footer class="lfoot"><a href="terms">Terms</a> · <a href="privacy">Privacy</a> · <a href="refunds">Refunds</a> · <a href="mailto:hello@quizpadi.com">hello@quizpadi.com</a></footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="qz.js?v=12"></script>
+<script src="qz.js?v=13"></script>
 <script>
 (function(){
 "use strict";
@@ -215,6 +215,7 @@ function startRace(){
   chan = sb.channel("qz-"+ME.code, { config:{ broadcast:{ self:false } } }).on("broadcast", { event:"sync" }, () => { if(!R || R.status !== "play") raceNext(); })
     .on("broadcast", { event:"react" }, m => rxFloat(m.payload, R && R.status === "play"))
     .on("broadcast", { event:"rx" }, m => applyRx((m.payload||{}).on))
+    .on("broadcast", { event:"hol" }, m => { HOLON = (m.payload||{}).on !== false; holTheme(HOLFALL); })
     .on("broadcast", { event:"time" }, m => { const p = m.payload || {}; if(R){ if("total_min" in p) R.total_min = p.total_min; if("extra" in p) R.extra = p.extra; } toast(p.msg || "Your teacher added more time ⏱"); }).subscribe();
   LG.attach(chan); PW.load();
   poll = setInterval(() => { if(!R || R.status !== "play") raceNext(); }, 3500);
@@ -233,18 +234,24 @@ async function raceNext(){
 function raceHud(){ return `<div class="hud"><span>${esc(R.title)}</span>${R.status==="play"?`<span>· ${R.index+1}/${R.total}</span>`:""}
   ${R.total_min&&R.status==="play"?`<span class="clock" id="rcl"></span>`:""}${QZ.sfx.button()}${rxBtn()}${teamChip(R.me.team)}${streakChip(R.me.streak||0)}<span class="sc">${QZ.avatar(R.me.name,22)} ${esc(R.me.name)} · ${R.me.score||0} pts${R.show_lb&&R.me.rank?` · #${R.me.rank}`:""}</span></div>`; }
 let rKey = "";
+/* holiday theme on fun screens; the teacher can switch it off for everyone */
+let HOLON = true, HOLFALL = false;
+function holTheme(fall){ HOLFALL = fall; const t = QZ.holiday.apply({ fall, few:true, on: HOLON }); document.querySelectorAll(".hol-greet").forEach(g => g.style.display = t ? "" : "none"); return t; }
+const holLine = () => QZ.holiday.active ? `<div class="hol-greet">${QZ.holiday.greet()}</div>` : "";
 function renderRace(){
   const k = R.status + "|" + (R.index ?? "") + "|" + (R.status!=="play" ? (R.players+"|"+(R.finished||"")+"|"+R.me.rank) : "");
   if(k === rKey) return; rKey = k;
   if(R.status !== "lobby") LG.clear();
   if(R.status === "lobby"){
-    app.innerHTML = raceHud() + `<div class="centre"><div class="pop">${QZ.avatar(R.me.name,110)}</div><div class="big pop">You're in, ${esc(R.me.name)}!</div>${R.me.team && TEAMS[R.me.team] ? `<div class="tbanner" style="--tc:${TEAMS[R.me.team][1]}">${TEAMS[R.me.team][2]} You're on the ${TEAMS[R.me.team][0]} team!</div>` : ""}
+    holTheme(true);
+    app.innerHTML = raceHud() + `<div class="centre">${holLine()}<div class="pop">${QZ.avatar(R.me.name,110)}</div><div class="big pop">You're in, ${esc(R.me.name)}!</div>${R.me.team && TEAMS[R.me.team] ? `<div class="tbanner" style="--tc:${TEAMS[R.me.team][1]}">${TEAMS[R.me.team][2]} You're on the ${TEAMS[R.me.team][0]} team!</div>` : ""}
       <p style="color:#a9c2b7;margin-top:10px">Look for your name on the screen. The game starts when your teacher presses Start.</p>
       <p class="note" style="color:#7f978d">${R.players} player(s) in · ${R.total} questions</p>
       ${LG.panel()}<p class="rx-say" style="color:#a9c2b7;margin-top:18px;font-size:14px">Say hi to the class 👇</p>${QZ.react.bar()}</div>`;
     QZ.react.bind(app, R.me.name, sendReact); LG.mount(); return;
   }
   if(R.status === "play"){
+    holTheme(false);
     const q = R.q;
     const ord = R.shuffle_opts && q.type!=="poll" ? shuffle(q.options.map((_,i)=>i), ME.player+q.id) : null;
     app.innerHTML = raceHud() + (R.total_min ? "" : `<div class="timer" id="tm"><i></i></div>`) + `${PW.bar(q)}<div class="panel" style="margin-top:12px" id="qp">${qBody(q, ord)}</div>`;
@@ -280,7 +287,7 @@ function renderRace(){
     raceTimer(); return;
   }
   // done / ended
-  const ended = R.status === "ended";
+  const ended = R.status === "ended"; holTheme(true);
   if(!R._fan){ R._fan = 1; if(!window._qzFan){ window._qzFan = 1; QZ.sfx.play("fanfare"); } }
   app.innerHTML = raceHud() + `<div class="centre" style="margin-top:5vh"><div class="big pop">${R.timeup?"Time's up!":ended?"That's a wrap!":"You finished!"}</div>
     ${R.show_lb?`<p style="font:800 22px Sora;margin-top:12px">You're #${R.me.rank} of ${R.players}</p>`:""}
@@ -450,6 +457,7 @@ function startLive(){
   chan = sb.channel("qz-"+ME.code, { config:{ broadcast:{ self:false } } })
     .on("broadcast", { event:"react" }, m => rxFloat(m.payload, ST && ST.status === "question"))
     .on("broadcast", { event:"rx" }, m => applyRx((m.payload||{}).on))
+    .on("broadcast", { event:"hol" }, m => { HOLON = (m.payload||{}).on !== false; holTheme(HOLFALL); })
     .on("broadcast", { event:"sync" }, () => refresh())
     .subscribe();
   LG.attach(chan); PW.load();
@@ -517,9 +525,11 @@ function renderAct(s){
 function renderLive(){
   const s = ST;
   if(s.status !== "lobby") LG.clear();
+  if(s.status === "question" || s.status === "reveal") holTheme(false);
   if((s.status === "question" || s.status === "reveal") && s.q && QZ.act.is(s.q.type)) return renderAct(s);
   if(s.status === "lobby"){
-    app.innerHTML = hud() + `<div class="centre"><div class="pop"><button id="meav" class="alive" title="Tap me!" style="background:none;border:0;cursor:pointer;padding:0">${QZ.avatar(s.me.name,110)}</button></div><div class="big pop">You're in, ${esc(s.me.name.split(" ")[0])}!</div>${s.me.team && TEAMS[s.me.team] ? `<div class="tbanner" style="--tc:${TEAMS[s.me.team][1]}">${TEAMS[s.me.team][2]} You're on the ${TEAMS[s.me.team][0]} team!</div>` : ""}
+    holTheme(true);
+    app.innerHTML = hud() + `<div class="centre">${holLine()}<div class="pop"><button id="meav" class="alive" title="Tap me!" style="background:none;border:0;cursor:pointer;padding:0">${QZ.avatar(s.me.name,110)}</button></div><div class="big pop">You're in, ${esc(s.me.name.split(" ")[0])}!</div>${s.me.team && TEAMS[s.me.team] ? `<div class="tbanner" style="--tc:${TEAMS[s.me.team][1]}">${TEAMS[s.me.team][2]} You're on the ${TEAMS[s.me.team][0]} team!</div>` : ""}
       <p style="color:#a9c2b7;margin-top:10px">See your name on the screen? Wait for your teacher to start.</p>
       <p class="note" style="color:#7f978d"><span id="pc">${s.players}</span> player(s) in</p>
       ${LG.panel()}<p class="rx-say" style="color:#a9c2b7;margin-top:18px;font-size:14px">Say hi to the class 👇</p>${QZ.react.bar()}</div>`;
@@ -551,6 +561,7 @@ function renderLive(){
     return;
   }
   if(s.status === "ended"){
+    holTheme(true);
     const M = s.masters, inM = M && M.list && M.list.find(m => m.name === s.me.name), onlyAct = M && M.graded === 0;
     const mBox = M && M.graded && M.threshold ? (inM
         ? `<div class="masters"><div class="dance" style="display:inline-block">${QZ.avatar(s.me.name,80)}</div><h2 style="margin-top:6px">🏅 You made the Masters list!</h2><p style="color:#cfe3da">You scored ${inM.pct}%. Brilliant work!</p></div>`

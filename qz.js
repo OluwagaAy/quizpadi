@@ -299,19 +299,43 @@ const PLAY = (() => {
     const prop = (kind, x, y, cls, ms) => { const e = document.createElement("div"); e.className = "pg-prop " + cls; e.innerHTML = PROPS[kind]; e.style.left = x + "px"; e.style.top = y + "px"; stage.appendChild(e); setTimeout(() => e.remove(), ms || 1400); return e; };
     const say = (p, txt) => { const b = document.createElement("div"); b.className = "pet-say"; b.textContent = txt; p.el.appendChild(b); setTimeout(() => b.remove(), 1900); };
     const trick = (p, cls, ms) => trickEl(p.el.querySelector(".pet-av"), cls, ms);
+    /* Each avatar has a home spot; homes are spread over the whole stage and keep clear of the Lobby champs box. */
+    const boardBox = () => { const b = stage.querySelector(".pg-board"); return b ? { x: b.offsetLeft - 90, y: b.offsetTop - 70, w: b.offsetWidth + 100, h: b.offsetHeight + 70 } : null; };
+    const inBox = (x, y, bx) => bx && x > bx.x && x < bx.x + bx.w && y > bx.y && y < bx.y + bx.h;
+    function layout(){
+      const list = [...pets.values()], n = list.length; if(!n) return;
+      const w = W(), h = H(), cols = Math.max(1, Math.min(n, Math.round(Math.sqrt(n * (w + 86) / Math.max(h + 100, 1))))), rows = Math.ceil(n / cols), bx = boardBox();
+      list.sort((a, b) => (a.slot ?? 1e9) - (b.slot ?? 1e9)).forEach((p, i) => {
+        p.slot = i; const c = i % cols, r = Math.floor(i / cols);
+        let x = (c + .5) * w / cols + (Math.random() - .5) * (w / cols) * .35, y = (r + .5) * h / rows + (Math.random() - .5) * (h / rows) * .35;
+        if(inBox(x, y, bx)) y = Math.min(h, bx.y + bx.h + Math.random() * 30);
+        if(inBox(x, y, bx)) x = Math.max(0, bx.x - 10 - Math.random() * 60);
+        p.hx = clamp(x, 0, w); p.hy = clamp(y, 0, h);
+      });
+    }
+    const goHome = (p, ms) => { clearTimeout(p.ht); p.ht = setTimeout(() => { if(p.hx == null) return; p.dir = p.hx >= p.x ? 1 : -1; place(p, p.hx + (Math.random() - .5) * 40, p.hy + (Math.random() - .5) * 24); }, ms || 0); };
+    function spread(){ /* personal space: nudge apart avatars that stand on each other */
+      const list = [...pets.values()];
+      for(let i = 0; i < list.length; i++) for(let j = i + 1; j < list.length; j++){
+        const a = list[i], b = list[j], dx = (b.x - a.x) || (Math.random() - .5), dy = (b.y - a.y) || (Math.random() - .5), d = Math.hypot(dx, dy);
+        if(d < 74){ const push = (74 - d) / 2 + 6, ux = dx / (d || 1), uy = dy / (d || 1);
+          place(a, a.x - ux * push, a.y - uy * push * .6); place(b, b.x + ux * push, b.y + uy * push * .6); } }
+    }
     function sync(players){
       const ids = new Set(players.map(p => p.id));
       for(const [id, p] of pets) if(!ids.has(id)){ p.el.classList.add("leave"); setTimeout(() => p.el.remove(), 500); pets.delete(id); }
+      const before = pets.size; let added = 0;
       players.slice(0, 60).forEach(pl => {
-        if(pets.has(pl.id)) return;
+        if(pets.has(pl.id)) return; added++;
         const el = document.createElement("div"); el.className = "pet";
         el.innerHTML = `<div class="pet-av enter"><div class="pet-body"><i class="leg ll"></i><i class="leg lr"></i><i class="arm al"></i><i class="arm ar"></i>${avatar(pl.name, opts.size || 66)}</div></div><div class="pet-name">${esc(pl.name)}</div>`;
         stage.appendChild(el);
         const p = { el, name: pl.name, dir: 1 }; pets.set(pl.id, p);
-        place(p, Math.random() * W(), Math.random() * H());
+        place(p, Math.random() * W(), H() + 40, true);
         el.onclick = () => { trick(p, rnd(SOLO)[0]); say(p, rnd(["Hehe 😄","Hey! 👋","Wheee 🎉","Boop!"])); };
         setTimeout(() => say(p, rnd(["Hi! 👋","I'm here! 🙌","Let's gooo 🚀","Hello class 😄"])), 400);
       });
+      if(added || pets.size !== before){ layout(); let k = 0; for(const p of pets.values()) goHome(p, 60 + (k++ % 12) * 70); }
     }
     const burst = (p, emo) => { for(let i = 0; i < 7; i++){ const e = document.createElement("span"); e.className = "pg-burst"; e.textContent = emo;
         e.style.left = (p.x + 40) + "px"; e.style.top = (p.y + 30) + "px"; e.style.setProperty("--dx", (Math.random()*140-70) + "px"); e.style.setProperty("--dy", (-40-Math.random()*80) + "px");
@@ -323,9 +347,11 @@ const PLAY = (() => {
       place(a, b.x - 64 * a.dir, b.y, true); setTimeout(() => { a.el.style.transitionDuration = ""; a.el.style.zIndex = ""; }, 900);
       say(a, { bonk:"🥊 Here I come!", chomp:"😋 Yum yum…", pillow:"🪶 Pillow fight!", tickle:"🤣 Tickle time!" }[kind] || "👊");
       setTimeout(() => say(b, "😱"), 500);
+      goHome(a, 5000);   /* walk back home even if the move never lands */
     }
     function resolve(fromId, toId, kind, hit){
       const a = pets.get(fromId), b = pets.get(toId); if(!a || !b) return; lastReal = Date.now();
+      goHome(a, hit && kind === "chomp" ? 2600 : 1700); goHome(b, hit && kind === "chomp" ? 3200 : 2400);
       if(!hit){ trick(b, "t-jump"); say(b, "😎 Dodged!"); trick(a, "t-spin"); setTimeout(() => say(a, "😤 Missed!"), 300);
         b.dir = -a.dir; place(b, b.x + 90 * a.dir, b.y + (Math.random() - .5) * 60); return; }
       if(kind === "chomp"){
@@ -350,17 +376,20 @@ const PLAY = (() => {
       setTimeout(() => el.remove(), 900); }
     function starGone(){ if(starEl){ const el = starEl; starEl = null; el.classList.add("gone"); setTimeout(() => el.remove(), 500); } }
     function board(list){ let b = stage.querySelector(".pg-board"); if(!list.length){ if(b) b.remove(); return; }
-      if(!b){ b = document.createElement("div"); b.className = "pg-board"; stage.appendChild(b); }
-      b.innerHTML = `<b>🏆 Lobby champs</b>` + list.map((x, i) => `<div>${["🥇","🥈","🥉"][i]} ${avatar(x.name, 22)} <span>${esc(x.name)}</span> <em>${x.pts}</em></div>`).join(""); }
+      const isNew = !b; if(!b){ b = document.createElement("div"); b.className = "pg-board"; stage.appendChild(b); }
+      b.innerHTML = `<b>🏆 Lobby champs</b>` + list.map((x, i) => `<div>${["🥇","🥈","🥉"][i]} ${avatar(x.name, 22)} <span>${esc(x.name)}</span> <em>${x.pts}</em></div>`).join("");
+      if(isNew){ layout(); for(const p of pets.values()) goHome(p, 200); } }
     function step(){
       const list = [...pets.values()]; if(!list.length) return;
-      if(Date.now() - lastReal < 6000){ list.forEach(p => { if(Math.random() < .25) place(p, p.x + (Math.random() - .5) * 120, p.y + (Math.random() - .5) * 60); }); return; }
-      list.forEach(p => { if(Math.random() < .5){ const dx = (Math.random() - .5) * 260; p.dir = dx < 0 ? -1 : 1; place(p, p.x + dx, p.y + (Math.random() - .5) * 140); } });
+      const hx = p => p.hx ?? p.x, hy = p => p.hy ?? p.y;
+      if(Date.now() - lastReal < 6000) return;   /* real fights in progress: avatars walk home on their own after each move */
+      list.forEach(p => { if(Math.random() < .45){ const nx = hx(p) + (Math.random() - .5) * 220, ny = hy(p) + (Math.random() - .5) * 110; p.dir = nx < p.x ? -1 : 1; place(p, nx, ny); } });
+      spread();
       const a = rnd(list);
       if(list.length >= 2 && Math.random() < .5){
         let b = a; while(b === a) b = rnd(list);
         a.dir = b.x >= a.x ? 1 : -1; place(a, b.x - 64 * a.dir, b.y);
-        const kind = rnd(["bonk","chomp","hug","five","bonk","chomp"]);
+        const kind = rnd(["bonk","chomp","hug","five","bonk","chomp"]); goHome(a, 2900);
         setTimeout(() => {
           if(kind === "bonk"){ trick(a, "t-punch", 700); say(a, "💥 POW!"); trick(b, "t-bonked", 1400); setTimeout(() => say(b, "😵‍💫"), 350); }
           else if(kind === "chomp"){ trick(a, "t-chomp", 1200); say(a, "😋 CHOMP!"); trick(b, "t-eaten", 2000); setTimeout(() => say(b, "😱 Hey!"), 250); }
@@ -393,7 +422,7 @@ const PLAY = (() => {
   function confetti(n){
     if(calm()) return;
     for(let i = 0; i < (n || 120); i++){ const c = document.createElement("i"); c.className = "qz-conf";
-      c.style.left = Math.random() * 100 + "vw"; c.style.background = PAL[i % 8]; c.style.animationDelay = Math.random() * 1.2 + "s";
+      const hp = (window.QZ && QZ.holiday && QZ.holiday.colors()) || PAL; c.style.left = Math.random() * 100 + "vw"; c.style.background = hp[i % hp.length]; c.style.animationDelay = Math.random() * 1.2 + "s";
       c.style.animationDuration = 2.4 + Math.random() * 2 + "s"; c.style.setProperty("--x", (Math.random() * 200 - 100) + "px");
       document.body.appendChild(c); setTimeout(() => c.remove(), 5000); }
   }
@@ -454,7 +483,72 @@ const CD = (() => {
   function reset(){ key = ""; lastN = null; }
   return { update, reset };
 })();
-window.QZ = { sb, $, esc, KEYS, modal, closeModal, toast, friendly, rpc, shuffle, LOGO, TYPE_LABEL, avatar, sfx: SFX, react: REACT, act: ACT, play: PLAY, countdown: CD };
+
+/* ---------- Holiday themes: switch on by date on fun screens (lobby, live games, winners). Never in exams. ---------- */
+const HOL = (() => {
+  const T = {
+    xmas:    { greet: "🎄 Merry Christmas!", fall: ["❄️","❄","❅","❆","🎁"], colors: ["#e03131","#2f9e44","#fcc419","#ffffff"], hat: true },
+    newyear: { greet: "🎆 Happy New Year {Y}!", fall: ["✨","🎉","🎊","❄"], colors: ["#fcc419","#ffffff","#be4bdb","#22b8cf"], hat: true, fireworks: true },
+    val:     { greet: "💘 Happy Valentine's Day!", fall: ["💖","💕","💘","💗"], colors: ["#f06595","#e64980","#ffdeeb","#ffffff"] },
+    easter:  { greet: "🐣 Happy Easter!", fall: ["🥚","🐣","🌸","🌷"], colors: ["#ffd8a8","#b2f2bb","#d0bfff","#fff3bf"] },
+    eid:     { greet: "🌙 Eid Mubarak!", fall: ["🌙","⭐","✨","🏮"], colors: ["#2f9e44","#fcc419","#ffffff","#94d82d"] },
+    kids:    { greet: "🎈 Happy Children's Day!", fall: ["🎈","🎈","🧸","🎉"], colors: ["#ff6b6b","#4dabf7","#ffd43b","#69db7c"] },
+    demo:    { greet: "🇳🇬 Happy Democracy Day!", fall: ["🇳🇬","💚","🤍"], colors: ["#008751","#ffffff"] },
+    indep:   { greet: "🇳🇬 Happy Independence Day!", fall: ["🇳🇬","💚","🤍","🎉"], colors: ["#008751","#ffffff"] },
+  };
+  /* Eid follows the moon, so these are expected dates with a few days either side. */
+  const EID = ["2026-03-20","2026-05-27","2027-03-10","2027-05-16","2028-02-27","2028-05-05","2029-02-14","2029-04-24","2030-02-04","2030-04-13"];
+  const easter = y => { const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3),
+    h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+    const mo = Math.floor((h + l - 7 * m + 114) / 31), da = ((h + l - 7 * m + 114) % 31) + 1; return new Date(y, mo - 1, da); };
+  const days = (a, b) => Math.round((Date.UTC(a.getFullYear(), a.getMonth(), a.getDate()) - Date.UTC(b.getFullYear(), b.getMonth(), b.getDate())) / 864e5);
+  function current(d){
+    d = d || new Date(); const forced = (() => { try{ return new URLSearchParams(location.search).get("holiday"); }catch(e){ return null; } })();
+    if(forced && T[forced]) return forced;
+    const md = (d.getMonth() + 1) * 100 + d.getDate();
+    if(md >= 1231 || md <= 102) return "newyear";
+    if(md >= 1201) return "xmas";
+    if(md >= 213 && md <= 215) return "val";
+    if(md >= 526 && md <= 528) return "kids";
+    if(md === 612) return "demo";
+    if(md >= 930 && md <= 1002) return "indep";
+    const e = days(d, easter(d.getFullYear())); if(e >= -2 && e <= 1) return "easter";
+    if(EID.some(x => { const n = days(d, new Date(x + "T12:00:00")); return n >= -1 && n <= 3; })) return "eid";
+    return null;
+  }
+  let active = null, layer = null;
+  const pref = () => { try{ return localStorage.getItem("qz_holiday") !== "off"; }catch(e){ return true; } };
+  function setPref(on){ try{ localStorage.setItem("qz_holiday", on ? "on" : "off"); }catch(e){} }
+  function greet(id){ const t = T[id || active]; return t ? t.greet.replace("{Y}", new Date().getMonth() === 11 ? new Date().getFullYear() + 1 : new Date().getFullYear()) : ""; }
+  function clear(){ document.body.classList.remove("hol", ...Object.keys(T).map(k => "hol-" + k)); if(layer){ layer.remove(); layer = null; } active = null; }
+  /* apply({ fall:true }) adds the theme; falling decorations are optional (off during questions). */
+  function apply(o){
+    o = o || {}; const id = current();
+    if(!id || o.on === false || (o.on !== true && !pref())){ clear(); return null; }
+    if(active !== id){ clear(); active = id; document.body.classList.add("hol", "hol-" + id); }
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if(o.fall && !calm && !layer){
+      layer = document.createElement("div"); layer.className = "hol-fall"; layer.setAttribute("aria-hidden", "true");
+      const t = T[id], n = o.few ? 14 : 28;
+      for(let i = 0; i < n; i++){ const f = document.createElement("span"); f.textContent = t.fall[i % t.fall.length];
+        f.style.left = Math.random() * 100 + "vw"; f.style.fontSize = (12 + Math.random() * 18) + "px"; f.style.opacity = (.45 + Math.random() * .5).toFixed(2);
+        f.style.animationDuration = (9 + Math.random() * 10) + "s"; f.style.animationDelay = (-Math.random() * 18) + "s"; f.style.setProperty("--sway", (Math.random() * 80 - 40) + "px");
+        layer.appendChild(f); }
+      document.body.appendChild(layer);
+    } else if(!o.fall && layer){ layer.remove(); layer = null; }
+    return T[id];
+  }
+  function fireworks(){
+    if(!active || !T[active].fireworks || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    for(let k = 0; k < 6; k++) setTimeout(() => { const x = 15 + Math.random() * 70, y = 15 + Math.random() * 35;
+      for(let i = 0; i < 18; i++){ const s = document.createElement("i"); s.className = "hol-spark"; const a = i / 18 * Math.PI * 2, r = 70 + Math.random() * 60;
+        s.style.left = x + "vw"; s.style.top = y + "vh"; s.style.background = T[active].colors[i % T[active].colors.length];
+        s.style.setProperty("--dx", Math.cos(a) * r + "px"); s.style.setProperty("--dy", Math.sin(a) * r + "px"); document.body.appendChild(s); setTimeout(() => s.remove(), 1300); } }, k * 650);
+  }
+  return { current, apply, clear, greet, fireworks, pref, setPref, colors: () => active ? T[active].colors : null, get active(){ return active; } };
+})();
+
+window.QZ = { sb, $, esc, KEYS, modal, closeModal, toast, friendly, rpc, shuffle, LOGO, TYPE_LABEL, avatar, sfx: SFX, react: REACT, act: ACT, play: PLAY, countdown: CD, holiday: HOL };
 })();
 
 /* Install as an app (phones and computers) */

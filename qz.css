@@ -366,3 +366,18 @@ body.rx-off .qz-rbar,body.rx-off .rx-say{display:none!important}
 .lane,[data-rk] > li{position:relative;will-change:transform}
 .climb{box-shadow:0 0 0 2px #3ddc97,0 0 24px #3ddc9766!important;border-radius:12px}
 .climb::after{content:"⬆️";position:absolute;right:-8px;top:-10px;font-size:22px;animation:pop .4s cubic-bezier(.2,1.4,.4,1)}
+
+/* ---------- holiday themes ---------- */
+.hol-fall{position:fixed;inset:0;pointer-events:none;z-index:2;overflow:hidden}
+.hol-fall span{position:absolute;top:-40px;animation:holFall linear infinite;will-change:transform;filter:drop-shadow(0 2px 3px #0004)}
+@keyframes holFall{0%{transform:translate(0,-5vh) rotate(0)}50%{transform:translate(var(--sway),50vh) rotate(160deg)}100%{transform:translate(0,108vh) rotate(320deg)}}
+.hol-xmas .pet-body::before,.hol-newyear .pet-body::before{content:"";position:absolute;left:50%;top:-24%;width:62%;aspect-ratio:5/4;transform:translateX(-28%) rotate(14deg);z-index:3;pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 80'%3E%3Cpath d='M12 62 Q30 8 70 10 Q92 12 88 46 L80 44 Q78 26 62 26 Q42 30 40 62 Z' fill='%23e03131'/%3E%3Cpath d='M70 10 Q92 12 88 46 L80 44 Q78 26 62 26Z' fill='%23c92a2a'/%3E%3Crect x='4' y='56' width='60' height='16' rx='8' fill='%23fff'/%3E%3Ccircle cx='86' cy='50' r='10' fill='%23fff'/%3E%3C/svg%3E") no-repeat center/contain}
+.hol-greet{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,#c92a2a,#2b8a3e);color:#fff;border-radius:99px;padding:6px 16px;font:700 15px Sora,sans-serif;box-shadow:0 6px 18px #0005;margin-top:10px}
+.hol-val .hol-greet{background:linear-gradient(135deg,#e64980,#f783ac)}.hol-eid .hol-greet{background:linear-gradient(135deg,#2b8a3e,#e67700)}
+.hol-easter .hol-greet{background:linear-gradient(135deg,#9775fa,#ffa94d)}.hol-kids .hol-greet{background:linear-gradient(135deg,#4dabf7,#ff6b6b)}
+.hol-indep .hol-greet,.hol-demo .hol-greet{background:linear-gradient(90deg,#008751 0 33%,#fff 33% 66%,#008751 66%);color:#06130f}
+.hol-newyear .hol-greet{background:linear-gradient(135deg,#5f3dc4,#e8590c)}
+.hol-spark{position:fixed;width:7px;height:7px;border-radius:50%;z-index:80;pointer-events:none;animation:holSpark 1.2s ease-out forwards}
+@keyframes holSpark{to{transform:translate(var(--dx),var(--dy));opacity:0}}
+@media (prefers-reduced-motion:reduce){.hol-fall{display:none}}
