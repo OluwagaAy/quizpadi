@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Check a QuizPadi certificate</title>
+<meta name="description" content="Check that a QuizPadi practice certificate is real.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="qz.css?v=14">
+<style>
+body{background:#06130f;color:#fff;min-height:100vh;margin:0}
+.box{max-width:560px;margin:8vh auto;padding:0 18px}
+.vcard{border-radius:24px;padding:28px;background:linear-gradient(135deg,#0b2a1f,#0f3b2a);border:3px solid var(--c1,#19c37d);box-shadow:0 30px 60px rgba(0,0,0,.35);text-align:center}
+.vcard .st{font-size:34px;letter-spacing:4px}
+.vcard h1{font:800 clamp(26px,5vw,36px) Sora;margin-top:10px}
+.vcard .lv{display:inline-block;margin-top:14px;border-radius:99px;padding:6px 16px;font:800 16px Sora;background:linear-gradient(135deg,var(--c1),var(--c2));color:var(--ink)}
+.ok{display:inline-flex;gap:8px;align-items:center;background:#19c37d22;color:#3ee59a;border:1px solid #19c37d66;border-radius:99px;padding:6px 14px;font-weight:700}
+.bad{background:#f0465a22;color:#ff9aa6;border-color:#f0465a66}
+dl{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;text-align:left;margin:22px 0 0;font-size:15px}dt{color:#9fb8ad}dd{margin:0;font-weight:600}
+form{display:flex;gap:8px;margin-top:18px}form input{flex:1;text-transform:uppercase;font:700 18px Sora;letter-spacing:2px}
+.fine{color:#7f978d;font-size:13px;margin-top:18px;line-height:1.5}
+a{color:#9fd8bd}
+</style>
+</head>
+<body>
+<div class="box">
+  <a href="practice" style="text-decoration:none;font:800 24px Sora;color:#fff">Quiz<span style="color:#19c37d">Padi</span></a>
+  <div id="out" style="margin-top:18px"><p class="note" style="color:#9fb8ad">Checking…</p></div>
+  <form id="f"><input id="c" placeholder="Certificate ID, e.g. TM44BOJV" maxlength="12" aria-label="Certificate ID"><button class="btn">Check</button></form>
+  <p class="fine">QuizPadi certificates show a learner passed a timed practice test on original questions. They are not official certifications or results from CompTIA, Microsoft, ISC2 or any other exam provider.</p>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="qz.js?v=14"></script>
+<script>
+"use strict";
+const { rpc, esc, $ } = QZ;
+const MEDAL = { 1:{ t:"Foundation", m:"Bronze", c1:"#f3b27e", c2:"#a3562a", ink:"#2b1205" }, 2:{ t:"Practitioner", m:"Silver", c1:"#f4f7fa", c2:"#8e9aa6", ink:"#16202a" }, 3:{ t:"Exam-ready", m:"Gold", c1:"#f7d774", c2:"#c9932b", ink:"#2a1d00" } };
+async function check(id){
+  id = String(id || "").trim().toUpperCase(); if(!id){ $("out").innerHTML = `<p style="color:#cfe3da">Enter the ID printed at the bottom of the certificate.</p>`; return; }
+  $("c").value = id; $("out").innerHTML = `<p style="color:#9fb8ad">Checking ${esc(id)}…</p>`;
+  let c = null; try{ c = await rpc("qz_card_get", { p_id: id }); }catch(e){}
+  if(!c){ $("out").innerHTML = `<div class="vcard" style="--c1:#f0465a"><span class="ok bad">✕ Not found</span><h1>We can't find certificate ${esc(id)}</h1><p style="color:#cfe3da;margin-top:8px">Check the ID and try again. If someone showed you this certificate, it may not be genuine.</p></div>`; return; }
+  const m = MEDAL[c.level] || MEDAL[1], track = String(c.ladder_title || c.pack || "").replace(/ \(Free Practice\)/, "");
+  $("out").innerHTML = `<div class="vcard" style="--c1:${m.c1};--c2:${m.c2};--ink:${m.ink}"><span class="ok">✓ Genuine QuizPadi certificate</span>
+    <div class="st" style="margin-top:16px">${"⭐".repeat(c.level)}</div><h1>${esc(c.name)}</h1>
+    <p style="color:#cfe3da;margin-top:6px">passed the ${m.t} level (${c.level} of 3) in</p><p style="font:800 20px Sora;margin-top:4px">${esc(track)} practice</p>
+    <span class="lv">${"★".repeat(c.level)} ${m.t.toUpperCase()} · ${m.m}</span>
+    <dl><dt>Score</dt><dd>${c.pct}%</dd><dt>Issued</dt><dd>${new Date(c.issued_at).toLocaleDateString([], { day:"numeric", month:"long", year:"numeric" })}</dd><dt>Account</dt><dd>${esc(c.email)}</dd><dt>ID</dt><dd>${esc(c.id)}</dd></dl></div>
+    <p style="margin-top:16px;text-align:center"><a href="practice#/">Try the free ⭐ Foundation level yourself →</a></p>`;
+}
+$("f").onsubmit = e => { e.preventDefault(); history.replaceState(null, "", "?c=" + encodeURIComponent($("c").value.trim().toUpperCase())); check($("c").value); };
+check(new URLSearchParams(location.search).get("c"));
+</script>
+</body>
+</html>
