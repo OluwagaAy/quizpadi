@@ -314,7 +314,7 @@ function summary(title, s, n, list, resp){
       <div style="font:800 56px Sora;color:${pass?"var(--em)":"#ffb4b6"}">${pct}%</div><div>${s} of ${n} correct</div>
       ${resp ? `<p style="margin-top:8px;color:#cfe3da">${pass ? "🎉 Above the 70% mark. Keep it up until you're scoring 80%+ consistently." : "Below 70%. Review the explanations below, then retry the ones you missed."}</p>` : ""}
       <div class="row" style="justify-content:center;margin-top:14px"><a class="btn" href="#/p/${PACK.id}">Back to pack</a>${USER?"":`<button class="btn line" id="si3" style="background:transparent;color:#fff">Sign in to save scores</button>`}</div>
-      ${PACK.is_free ? `<div class="row" style="justify-content:center;margin-top:12px;gap:8px"><a class="btn sm line" style="background:transparent;color:#fff" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(`I scored ${pct}% on the free ${PACK.title.replace(/ \(Free Practice\)/,"")} practice quiz. Try it: https://quizpadi.com/free`)}">📲 Share my score</a><a class="btn sm line" style="background:transparent;color:#fff" href="free">More free practice</a></div>` : ""}</div>
+      ${PACK.is_free ? `<div class="row" style="justify-content:center;margin-top:12px;gap:8px"><button class="btn sm" id="card">🏅 Get my score card</button><a class="btn sm line" style="background:transparent;color:#fff" href="free">More free practice</a></div>` : ""}</div>
     ${PACK.is_free ? `<div class="row" style="margin-top:14px;gap:12px;align-items:stretch;flex-wrap:wrap">
       <div class="card grow" style="min-width:240px"><b>📄 Getting ready to apply?</b><p class="note" style="margin-top:4px">Tailor your CV to the exact job you want with CV Tailor.</p><a class="btn sm line" style="margin-top:8px" target="_blank" rel="noopener" href="https://coachay.ng/cv/">Open CV Tailor</a></div>
       <div class="card grow" style="min-width:240px"><b>🎯 Teach a class?</b><p class="note" style="margin-top:4px">Run quizzes like this as a live game for your students or team.</p><a class="btn sm line" style="margin-top:8px" href="trainers">QuizPadi for trainers</a></div></div>` : ""}
@@ -322,7 +322,81 @@ function summary(title, s, n, list, resp){
       return `<div class="card" style="margin-top:10px;border-left:5px solid ${ok?"var(--em)":"var(--bad)"}"><div class="note">${k+1}. ${ok?"✅ Correct":"❌ Wrong"}</div><div style="font-weight:700;margin-top:4px">${esc(q.text)}</div>
         ${optsHtml(q, resp[q.id], true)}<div class="explain">${esc(q.explain||"")}</div></div>`; }).join("")}` : ""}</div>`;
   if($("si3")) $("si3").onclick = () => signInDialog();
+  if($("card")) $("card").onclick = () => scoreCard(pct, s, n, !!resp);
   window.scrollTo(0,0);
+}
+
+
+/* ---------- shareable score card ---------- */
+const LEVELS = [
+  { min: 80, name: "MASTERY", sub: "Top level", c1: "#f7d774", c2: "#c9932b", ink: "#2a1d00", glow: "#ffd43b" },
+  { min: 60, name: "PROFICIENT", sub: "Strong progress", c1: "#7ee8b6", c2: "#19c37d", ink: "#03140d", glow: "#19c37d" },
+  { min: 0, name: "IN TRAINING", sub: "On the way", c1: "#9cc7ff", c2: "#3a7bff", ink: "#04122b", glow: "#4dabf7" }];
+function drawCard(o){
+  const W = 1080, H = 1350, cv = document.createElement("canvas"); cv.width = W; cv.height = H; const g = cv.getContext("2d");
+  const L = LEVELS.find(l => o.pct >= l.min);
+  // background
+  let bg = g.createLinearGradient(0, 0, W, H); bg.addColorStop(0, "#06130f"); bg.addColorStop(1, "#0f3b2a"); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  let rg = g.createRadialGradient(W*0.85, 120, 10, W*0.85, 120, 700); rg.addColorStop(0, L.glow + "55"); rg.addColorStop(1, "transparent"); g.fillStyle = rg; g.fillRect(0, 0, W, H);
+  // certificate frame
+  g.strokeStyle = L.c1; g.lineWidth = 6; roundRect(g, 40, 40, W-80, H-80, 36); g.stroke();
+  g.strokeStyle = L.c1 + "66"; g.lineWidth = 2; roundRect(g, 62, 62, W-124, H-124, 26); g.stroke();
+  // brand
+  g.fillStyle = "#fff"; g.font = "800 44px Sora, sans-serif"; g.textAlign = "left"; g.fillText("Quiz", 110, 150); const qw = g.measureText("Quiz").width;
+  g.fillStyle = "#19c37d"; g.fillText("Padi", 110 + qw, 150);
+  g.fillStyle = "#cfe3da"; g.font = "600 26px Inter, sans-serif"; g.textAlign = "right"; g.fillText(o.date, W-110, 148);
+  // heading
+  g.textAlign = "center"; g.fillStyle = "#cfe3da"; g.font = "700 28px Inter, sans-serif"; g.fillText("CERTIFICATE OF PRACTICE", W/2, 260);
+  g.fillStyle = "#fff"; g.font = "800 " + fitFont(g, o.name, 760, 76, 44, "Sora") + "px Sora, sans-serif"; g.fillText(o.name, W/2, 350);
+  g.fillStyle = "#cfe3da"; g.font = "500 30px Inter, sans-serif"; g.fillText(o.mock ? "completed a timed mock exam in" : "completed practice in", W/2, 410);
+  g.fillStyle = "#fff"; g.font = "800 " + fitFont(g, o.pack, 860, 46, 30, "Sora") + "px Sora, sans-serif"; wrapCenter(g, o.pack, W/2, 470, 860, 54);
+  // medal
+  const cx = W/2, cy = 790, R = 190;
+  g.save(); g.shadowColor = L.glow; g.shadowBlur = 60;
+  let mg = g.createLinearGradient(cx-R, cy-R, cx+R, cy+R); mg.addColorStop(0, L.c1); mg.addColorStop(1, L.c2);
+  g.fillStyle = mg; g.beginPath(); for(let k=0;k<24;k++){ const a = k*Math.PI/12, r = k%2 ? R : R*0.93; g.lineTo(cx + r*Math.cos(a), cy + r*Math.sin(a)); } g.closePath(); g.fill(); g.restore();
+  g.fillStyle = "#06130fdd"; g.beginPath(); g.arc(cx, cy, R*0.74, 0, Math.PI*2); g.fill();
+  g.strokeStyle = L.c1; g.lineWidth = 4; g.beginPath(); g.arc(cx, cy, R*0.74, 0, Math.PI*2); g.stroke();
+  g.fillStyle = L.c1; g.font = "800 112px Sora, sans-serif"; g.fillText(o.pct + "%", cx, cy + 28);
+  g.fillStyle = "#cfe3da"; g.font = "600 28px Inter, sans-serif"; g.fillText(o.s + " of " + o.n + " correct", cx, cy + 78);
+  // level ribbon
+  const rw = 520, rh = 84, ry = cy + R + 30;
+  let rbg = g.createLinearGradient(cx-rw/2, 0, cx+rw/2, 0); rbg.addColorStop(0, L.c2); rbg.addColorStop(.5, L.c1); rbg.addColorStop(1, L.c2);
+  g.fillStyle = rbg; roundRect(g, cx-rw/2, ry, rw, rh, 42); g.fill();
+  g.fillStyle = L.ink; g.font = "800 40px Sora, sans-serif"; g.fillText((o.pct >= 80 ? "★ " : "") + L.name + (o.pct >= 80 ? " ★" : ""), cx, ry + 56);
+  g.fillStyle = "#cfe3da"; g.font = "600 26px Inter, sans-serif"; g.fillText(L.sub + " · aim for 80%+ before exam day", cx, ry + rh + 46);
+  // footer
+  g.fillStyle = "#ffffff1f"; g.fillRect(110, H-190, W-220, 2);
+  g.fillStyle = "#fff"; g.font = "700 30px Inter, sans-serif"; g.fillText("Free practice: quizpadi.com/free", W/2, H-130);
+  g.fillStyle = "#7f978d"; g.font = "500 20px Inter, sans-serif"; g.fillText("Practice score on original questions. Not an official certification result. ID " + o.id, W/2, H-92);
+  return cv;
+}
+function roundRect(g, x, y, w, h, r){ g.beginPath(); g.moveTo(x+r, y); g.arcTo(x+w, y, x+w, y+h, r); g.arcTo(x+w, y+h, x, y+h, r); g.arcTo(x, y+h, x, y, r); g.arcTo(x, y, x+w, y, r); g.closePath(); }
+function fitFont(g, t, max, big, small, fam){ for(let f = big; f >= small; f -= 2){ g.font = "800 " + f + "px " + fam; if(g.measureText(t).width <= max) return f; } return small; }
+function wrapCenter(g, t, x, y, max, lh){ const words = t.split(" "); let line = "", yy = y; for(const w of words){ const tryL = line ? line + " " + w : w; if(g.measureText(tryL).width > max && line){ g.fillText(line, x, yy); line = w; yy += lh; } else line = tryL; } g.fillText(line, x, yy); }
+async function scoreCard(pct, s, n, mock){
+  const meta = USER && USER.user_metadata || {};
+  let name = meta.full_name || meta.name || ""; try{ const me = await rpc("qz_lead_me"); if(me && me.name) name = me.name; }catch(e){}
+  if(!name) name = (USER && USER.email || "QuizPadi learner").split("@")[0];
+  const pack = PACK.title.replace(/ \(Free Practice\)/, "") + " Practice";
+  try{ await document.fonts.ready; }catch(e){}
+  const id = (Date.now().toString(36) + Math.random().toString(36).slice(2,5)).toUpperCase().slice(-8);
+  const cv = drawCard({ name, pack, pct, s, n, mock, id, date: new Date().toLocaleDateString([], { day:"numeric", month:"short", year:"numeric" }) });
+  const url = cv.toDataURL("image/png");
+  const L = LEVELS.find(l => pct >= l.min);
+  const text = pct >= 80 ? `I reached ${L.name.toLowerCase()} level (${pct}%) on ${pack} 🏆 Try the free practice: https://quizpadi.com/free`
+    : `I scored ${pct}% on ${pack} 💪 Try the free practice: https://quizpadi.com/free`;
+  modal(`<h3>${pct >= 80 ? "🏆 You've earned Mastery!" : "Your score card"}</h3>
+    <img src="${url}" alt="Score card" style="width:100%;border-radius:14px;margin-top:10px;box-shadow:0 12px 30px rgba(0,0,0,.25)">
+    <div class="row" style="margin-top:12px;gap:8px"><button class="btn grow" id="shr">📲 Share</button><a class="btn line grow" id="dl" download="quizpadi-score.png" href="${url}">⬇ Download</a></div>
+    <a class="btn line" style="width:100%;margin-top:8px" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(text)}">Send on WhatsApp (text)</a>
+    <p class="note" style="margin-top:8px">Tip: download the card, then post it on your WhatsApp status, LinkedIn or Instagram.</p>`);
+  $("shr").onclick = async () => {
+    try{ const blob = await new Promise(r => cv.toBlob(r, "image/png")); const file = new File([blob], "quizpadi-score.png", { type: "image/png" });
+      if(navigator.canShare && navigator.canShare({ files: [file] })){ await navigator.share({ files: [file], text }); return; }
+      if(navigator.share){ await navigator.share({ text, url: "https://quizpadi.com/free" }); return; } }catch(e){ if(e && e.name === "AbortError") return; }
+    $("dl").click(); toast("Card downloaded. Post it with your score!");
+  };
 }
 
 /* ---------- free practice: pending answers + lead details ---------- */
