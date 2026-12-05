@@ -1,6 +1,6 @@
 /* QuizPadi app: keeps the app shell on the phone so it opens fast and survives a weak network.
    Always tries the network first, so updates show up straight away. Never caches the database. */
-const CACHE = "quizpadi-v22";
+const CACHE = "quizpadi-v23";
 const SHELL = ["/", "/index.html", "/host.html", "/qz.css?v=5", "/qz.js?v=5", "/icons/icon-192.png",
   "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).catch(() => {})); self.skipWaiting(); });
