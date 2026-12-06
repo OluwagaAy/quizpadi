@@ -1,0 +1,4 @@
+-- Co-trainer sharing (applied live 6 Dec 2026 via migrations qz_quiz_sharing_cotrainers + qz_functions_allow_cotrainers).
+-- qz_shares(quiz_id, email): co-trainers can see/edit shared quizzes (not delete), run sessions (owned by quiz owner, billed to owner),
+-- see players/answers and mark written ('open') answers via qz_mark_answer(answer_id, marks, feedback).
+-- RPCs: qz_share_list, qz_share_add (owner only), qz_share_remove (owner, or co-trainer leaving).
