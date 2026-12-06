@@ -125,13 +125,28 @@ async function loadUser(){
   if(USER) $("so").onclick = async e => { e.preventDefault(); await sb.auth.signOut(); location.reload(); };
   else $("si").onclick = e => { e.preventDefault(); signInDialog(); };
 }
+/* Sign-in must return to a URL with NO #route: Supabase adds "#access_token=..." and a second "#" hides it.
+   So we remember where the person was, send them back to the plain page, and restore the route after. */
+function oauth(provider, after){
+  try{ sessionStorage.setItem("qz_after", after || ""); }catch(e){}
+  const u = new URL(location.href); u.hash = ""; ["error","error_code","error_description"].forEach(k => u.searchParams.delete(k));
+  return sb.auth.signInWithOAuth({ provider, options: { redirectTo: u.toString(), ...(provider === "azure" ? { scopes: "email openid profile" } : {}) } });
+}
+function restoreAfterSignIn(){
+  const qs = new URLSearchParams(location.search), err = qs.get("error_description") || qs.get("error");
+  let after = ""; try{ after = sessionStorage.getItem("qz_after") || ""; sessionStorage.removeItem("qz_after"); }catch(e){}
+  if(err){ ["error","error_code","error_description"].forEach(k => qs.delete(k)); }
+  const h = /access_token|error|^#?$/.test(location.hash) ? (after || "") : location.hash;
+  const clean = location.pathname + (qs.toString() ? "?" + qs : "") + h;
+  if(clean !== location.pathname + location.search + location.hash) history.replaceState(null, "", clean);
+  if(err) setTimeout(() => toast("Sign-in didn't finish. Please tap Continue with Google again."), 600);
+}
 function signInDialog(why){
   modal(`<h3>Sign in</h3><p style="margin-top:6px">${esc(why || "Sign in to save your progress and unlock full practice packs.")}</p>
     <button class="btn big line" id="g" style="width:100%;margin-top:14px">Continue with Google</button>
     <button class="btn big line" id="m" style="width:100%;margin-top:10px">Continue with Microsoft</button>`);
-  const back = location.href.split("#")[0] + location.hash;
-  $("g").onclick = () => sb.auth.signInWithOAuth({ provider:"google", options:{ redirectTo: back } });
-  $("m").onclick = () => sb.auth.signInWithOAuth({ provider:"azure", options:{ redirectTo: back, scopes:"email openid profile" } });
+  $("g").onclick = () => oauth("google", location.hash);
+  $("m").onclick = () => oauth("azure", location.hash);
 }
 function helpDialog(topic, extra){
   const body = `Hi QuizPadi team,\n\n(Tell us what happened here.)\n\n---\nAccount: ${USER ? USER.email : "(not signed in)"}\nPack: ${PACK ? PACK.title : "-"}\nPage: ${location.href}\n${extra ? extra + "\n" : ""}Time: ${new Date().toString()}`;
@@ -405,9 +420,8 @@ function practice(list){
       <div style="max-width:360px;margin:16px auto 0"><button class="btn big" id="g2" style="width:100%">Continue with Google</button>
       <button class="btn big line" id="m2" style="width:100%;margin-top:10px;background:transparent;color:#fff">Continue with Microsoft</button></div>
       <p class="note" style="margin-top:12px;color:#9fb8ad">Free. No payment needed.</p></div></div>`;
-    const back = location.href.split("#")[0] + "#/p/" + PACK.id;
-    $("g2").onclick = () => sb.auth.signInWithOAuth({ provider:"google", options:{ redirectTo: back } });
-    $("m2").onclick = () => sb.auth.signInWithOAuth({ provider:"azure", options:{ redirectTo: back, scopes:"email openid profile" } });
+    $("g2").onclick = () => oauth("google", "#/p/" + PACK.id);
+    $("m2").onclick = () => oauth("azure", "#/p/" + PACK.id);
     window.scrollTo(0,0);
   };
   const finish = async () => { const s = res.filter(r => r.ok).length, dur = Math.round((Date.now()-t0)/1000);
@@ -636,6 +650,7 @@ async function route(){
   return list();
 }
 (async () => {
+  await sb.auth.getSession(); restoreAfterSignIn();
   await loadUser();
   sb.auth.onAuthStateChange((ev) => { if(ev === "SIGNED_IN" || ev === "SIGNED_OUT") loadUser(); });
   const qs = new URLSearchParams(location.search), ref = qs.get("reference") || qs.get("trxref"), pk = qs.get("pack");
