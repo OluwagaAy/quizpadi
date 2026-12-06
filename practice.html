@@ -87,7 +87,11 @@ body{background:#f3f7f5}
 .rung:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(6,19,15,.12)}.rung .rs{font-size:20px;letter-spacing:2px}.rung b{font:800 18px Sora}.rung .rp{font:800 16px Sora;color:var(--em-d)}
 .rung .rmetal{margin-top:auto;align-self:flex-start;font:700 12px Inter;border-radius:99px;padding:3px 10px;background:linear-gradient(135deg,var(--c1),var(--c2));color:var(--ink,#111)}
 .rung.locked{opacity:.75}.rung.soon{border-style:dashed;opacity:.6;background:#fafcfb}.rung.done{box-shadow:0 0 0 3px color-mix(in srgb,var(--c1) 60%,transparent)}
-.rok{color:var(--em-d);font-weight:700;font-size:14px}.rinfo{font-size:13px;font-weight:600;color:#5b6d65}
+.rok{color:var(--em-d);font-weight:700;font-size:14px}
+.lhead{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin-bottom:12px}.lhead h3{flex:1 1 auto}
+.rgo{margin-top:8px;align-self:stretch;text-align:center;background:var(--em,#19c37d);color:#06130f;font:800 15px Sora;border-radius:12px;padding:11px 14px}
+@media (max-width:640px){.lintro{display:none}.ladder{padding:14px}.lhead{flex-direction:column;gap:2px}.rungs{flex-direction:column;flex-wrap:nowrap;gap:8px}.rung{flex:none;width:100%;box-sizing:border-box}
+  .rarrow{transform:rotate(90deg);line-height:1;margin:-2px 0}.rung:not(.soon) .note{font-size:14px}}.rinfo{font-size:13px;font-weight:600;color:#5b6d65}
 .soonrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}.soon.card{display:flex;gap:12px;align-items:center}.soon.card>div{flex:1}
 .startile i{letter-spacing:2px}
 .steps b.medn{width:auto;min-width:44px;padding:0 10px;border-radius:99px;font-size:14px;letter-spacing:1px}
@@ -202,13 +206,13 @@ function ladderHtml(ladders, tracks){
     const st = x.card ? `<span class="rok">✅ Passed ${x.card.pct}%</span>` : x.until ? `<span class="rinfo">Unlocked · ${x.attempts_left || 0} attempt(s)</span>` : locked ? `<span class="rinfo">🔒 Pass ${stars(lv-1)} first</span>` : x.best != null ? `<span class="rinfo">Best ${x.best}% · pass ${x.pass_pct}%</span>` : "";
     return `<a class="rung ${x.card ? "done" : ""} ${locked && !x.until ? "locked" : ""}" href="#/p/${x.id}" style="--c1:${m.c1};--c2:${m.c2};--ink:${m.ink}">
       <div class="rs">${stars(lv)}</div><b>${m.title}</b><span class="rp">${x.is_free ? "Free" : naira(x.price_ngn)}</span>
-      <span class="note">${lv === 1 ? "Learn the basics" : lv === 2 ? "Harder, scenario questions" : "Full timed exam with drag-and-drop"}</span>${st}<span class="rmetal">${m.metal} certificate</span></a>`; };
-  return ls.map(l => `<div class="ladder"><div class="row" style="margin-bottom:10px"><h3 class="grow">${esc(l.title)}</h3><span class="note">Pass each level's star test to unlock the next</span></div>
+      <span class="note">${lv === 1 ? "Learn the basics" : lv === 2 ? "Harder, scenario questions" : "Full timed exam with drag-and-drop"}</span>${st}<span class="rmetal">${m.metal} certificate</span>${x.is_free && !x.card ? `<span class="rgo">Start free test →</span>` : ""}</a>`; };
+  return ls.map(l => `<div class="ladder"><div class="lhead"><h3>${esc(l.title)}</h3><span class="note">Pass each level's star test to unlock the next</span></div>
     <div class="rungs">${[1,2,3].map(lv => rung(l, lv)).join(`<span class="rarrow">→</span>`)}</div></div>`).join("");
 }
 const soonHtml = tracks => { const items = [...new Map((tracks || Object.keys(SOON)).flatMap(t => SOON[t] || []).map(x => [x.t, x])).values()];
   return items.length ? `<h3 style="margin:22px 0 10px">Coming soon</h3><div class="soonrow">${items.map(x => `<div class="soon card"><span style="font-size:28px">${x.e}</span><div><b>${esc(x.t)}</b><br><span class="note">${esc(x.d)}</span></div><span class="pill warn">Soon</span></div>`).join("")}</div>` : ""; };
-const LADDER_INTRO = `<div class="steps" style="margin-top:14px"><div><b class="n medn" style="background:linear-gradient(135deg,#f3b27e,#a3562a);color:#2b1205">★</b><span><b>Foundation · free</b><br><span class="note">Pass the test for a bronze certificate</span></span></div>
+const LADDER_INTRO = `<div class="steps lintro" style="margin-top:14px"><div><b class="n medn" style="background:linear-gradient(135deg,#f3b27e,#a3562a);color:#2b1205">★</b><span><b>Foundation · free</b><br><span class="note">Pass the test for a bronze certificate</span></span></div>
   <div><b class="n medn" style="background:linear-gradient(135deg,#f4f7fa,#8e9aa6);color:#16202a">★★</b><span><b>Practitioner · ₦3,000</b><br><span class="note">Harder questions, silver certificate</span></span></div>
   <div><b class="n medn" style="background:linear-gradient(135deg,#f7d774,#c9932b);color:#2a1d00">★★★</b><span><b>Exam-ready · ₦3,000</b><br><span class="note">Real exam style, gold certificate</span></span></div></div>`;
 async function list(){
@@ -257,7 +261,7 @@ async function listFree(){
       <p style="color:#cfe3da;margin-top:8px;font-size:17px">${esc(grp.welcome || "Practice questions from our training classes.")} Try 3 questions now, then sign in free to finish and see your score.</p>
       <div class="badges">${tracks.map(t => `<span>${t === "Azure" ? "☁️" : "🛡️"} ${esc(t)}</span>`).join("")}<span>💡 Every answer explained</span><span>🏅 Bronze, silver and gold certificates</span></div></div></div>
     ${grp.closes_at ? `<div class="card" id="gclock" style="margin-top:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;border-color:#f5b84a"><span style="font-size:26px">⏳</span><div class="grow"><b>Members-only access closes ${new Date(grp.closes_at).toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"})}.</b><br><span class="note">Earn your free ⭐ certificate before it ends.</span></div><b id="gleft" style="font:700 20px Sora,Inter;font-variant-numeric:tabular-nums"></b></div>` : ""}
-    <h3 style="margin:22px 0 4px">Start free at ⭐ Foundation, then climb the levels</h3>${LADDER_INTRO}${ladderHtml(ladders, tracks)}
+    <h3 style="margin:22px 0 4px">Start with the free ⭐ test</h3><p class="note">Pass ⭐ Foundation for a bronze certificate, then unlock the harder levels when you're ready.</p>${ladderHtml(ladders, tracks)}
     ${tracks.map(t => { const f = free.filter(p => p.track === t); return f.length ? `<h3 style="margin:22px 0 10px">More free ${esc(t)} practice</h3><div class="packs">${f.map(p => packCard(p, i++)).join("")}</div>` : ""; }).join("")}
     ${paid.length ? `<h3 style="margin:22px 0 10px">Want more? Full exam packs</h3><div class="packs">${paid.map(p => packCard(p, i++)).join("")}</div>` : ""}${soonHtml(tracks)}${trainerCta}`;
   if(grp.closes_at){ const end = new Date(grp.closes_at).getTime();
