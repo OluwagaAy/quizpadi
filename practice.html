@@ -652,7 +652,9 @@ async function route(){
 (async () => {
   await sb.auth.getSession(); restoreAfterSignIn();
   await loadUser();
-  sb.auth.onAuthStateChange((ev) => { if(ev === "SIGNED_IN" || ev === "SIGNED_OUT") loadUser(); });
+  // Never await Supabase inside this callback: it runs while the auth lock is held, so getSession() there
+  // deadlocks every later call ("Marking your answers…" / "Loading…" forever). Defer it.
+  sb.auth.onAuthStateChange((ev) => { if(ev === "SIGNED_IN" || ev === "SIGNED_OUT") setTimeout(loadUser, 0); });
   const qs = new URLSearchParams(location.search), ref = qs.get("reference") || qs.get("trxref"), pk = qs.get("pack");
   if(pk && !location.hash) location.hash = "#/p/" + pk;
   if(ref && pk){ history.replaceState(null, "", location.pathname + "#/p/" + pk); await verify(ref, pk); }
