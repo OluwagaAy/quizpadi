@@ -580,7 +580,7 @@ async function certModal(c){
   const L = MEDAL[c.level] || MEDAL[1], track = (c.ladder_title || c.pack || "").replace(/ \(Free Practice\)/, "") + " practice";
   const cv = drawCard({ id: c.id, name: c.name, level: c.level, pct: c.pct, scale: c.scale, track, date: new Date(c.issued_at || Date.now()).toLocaleDateString([], { day:"numeric", month:"short", year:"numeric" }) });
   const url = cv.toDataURL("image/png"), gc = groupCode(), gname = GNAME[gc];
-  const text = `I passed${c.pct >= 90 ? " with distinction 👑" : ""} the ${stars(c.level)} ${L.title} level of ${track} on @quizpadi with ${c.scale ? scaled(c.scale, c.pct) + "/" + c.scale.max : c.pct + "%"} 🏅 Check it: ${CHECK_URL(c.id)}`;
+  const text = `I passed${c.pct >= 90 ? " with distinction 👑" : ""} the ${stars(c.level)} ${L.title} level of ${track} on @quizpadi with ${c.scale ? scaled(c.scale, c.pct) + "/" + c.scale.max : c.pct + "%"} 🏅 Check it: ${CHECK_URL(c.id)} #QuizPadiChallenge`;
   modal(`<h3>${c.pct >= 90 ? "👑 " : ""}${stars(c.level)} ${L.title} certificate${c.pct >= 90 ? " · with distinction" : ""}</h3>
     <img src="${url}" alt="Your certificate" style="width:100%;border-radius:14px;margin-top:10px;box-shadow:0 12px 30px rgba(0,0,0,.25)">
     <div class="row" style="margin-top:12px;gap:8px"><button class="btn grow" id="shr">📲 Share</button><a class="btn line grow" id="dl" download="quizpadi-${L.metal.toLowerCase()}-certificate.png" href="${url}">⬇ Download</a></div>
