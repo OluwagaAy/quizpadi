@@ -866,7 +866,8 @@ li.c{background:#e3f8ee;color:#0b6b43;font-weight:600}li.x{background:#fde8e8;co
 <div class="top">${QZ.avatar(r.name,64)}<div><h1>${esc(r.title)}</h1><p><b>${esc(r.name)}</b> · ${dt}</p><p>${r.marks} of ${r.total} marks${r.correct!=null?` · ${r.correct} correct`:""}${r.show_lb&&r.mode!=="exam"&&r.rank?` · rank #${r.rank} of ${r.players}`:""}${r.passed===true?" · PASSED":r.passed===false?` · pass mark ${r.pass_pct}%`:""}</p></div>
 <div class="big">${r.pct==null?"Done":r.pct+"%"}<small>score</small></div></div>
 ${rv.length?rv.map(row).join(""):"<p>Your teacher will share the full review.</p>"}
-<p class="foot">QuizPadi · quizpadi.com</p><script>setTimeout(function(){window.print()},400)<\/script></body></html>`;
+<p class="foot">QuizPadi · quizpadi.com</p><script>setTimeout(function(){window.print()},400)<\/script>
+</body></html>`;
   const blob = new Blob([doc], { type:"text/html" }), url = URL.createObjectURL(blob);
   const w = window.open(url, "_blank");
   if(!w){ const a = document.createElement("a"); a.href = url; a.download = `${(r.name||"result").replace(/[^\w ]+/g,"")} - ${(r.title||"quiz").replace(/[^\w ]+/g,"")}.html`; document.body.appendChild(a); a.click(); a.remove(); }
@@ -910,5 +911,6 @@ function review(q, i){
 })();
 })();
 </script>
+<script>window.goatcounter={path:function(p){return "quizpadi"+p}}</script><script data-goatcounter="https://coachay.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>

@@ -54,5 +54,6 @@ async function check(id){
 $("f").onsubmit = e => { e.preventDefault(); history.replaceState(null, "", "?c=" + encodeURIComponent($("c").value.trim().toUpperCase())); check($("c").value); };
 check(new URLSearchParams(location.search).get("c"));
 </script>
+<script>window.goatcounter={path:function(p){return "quizpadi"+p}}</script><script data-goatcounter="https://coachay.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
