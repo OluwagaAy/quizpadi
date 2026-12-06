@@ -406,17 +406,34 @@ const coachParse = t => { if(!t || !t.startsWith("✅ ")) return null; const par
   parts.slice(1).forEach(p => { if(p.startsWith("Why it's right:")) o.why = p.replace("Why it's right:", "").trim(); else if(p.startsWith("🎯")) o.tip = p.replace(/^🎯\s*(Exam tip:\s*)?/, "").trim();
     else p.split("\n").forEach(l => { const m = l.match(/^❌ “(.+?)”: (.*)$/); if(m) o.no[m[1]] = m[2]; }); });
   return o; };
+const coachCss = () => { if(document.getElementById("cfbcss")) return; const st = document.createElement("style"); st.id = "cfbcss"; st.textContent = `
+  .cfb{white-space:normal;margin-top:14px;animation:cfbIn .35s ease-out both}
+  .cfb.ok{animation:cfbIn .35s ease-out both,cfbPop .45s .1s ease-out}
+  .cfb.no{background:#fdecec;animation:cfbIn .35s ease-out both,cfbShake .4s .1s ease-in-out}
+  .cfb .sec{opacity:0;animation:cfbUp .4s ease-out forwards;margin-top:10px}
+  .cfb .sec:nth-of-type(1){animation-delay:.15s}.cfb .sec:nth-of-type(2){animation-delay:.35s}.cfb .sec:nth-of-type(3){animation-delay:.55s}.cfb .sec:nth-of-type(4){animation-delay:.75s}
+  .cfb ul{margin:6px 0 0 18px}.cfb li{margin-top:4px}
+  .cfb .tip{background:#fff7d6;border-left:4px solid #ffd43b;border-radius:8px;padding:8px 10px}
+  @keyframes cfbIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  @keyframes cfbUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  @keyframes cfbPop{0%{transform:scale(1)}40%{transform:scale(1.02)}100%{transform:scale(1)}}
+  @keyframes cfbShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+  @media (prefers-reduced-motion: reduce){.cfb,.cfb .sec{animation:none!important;opacity:1!important}}`; document.head.appendChild(st); };
+const lines = t => `<ul>${String(t).split(/(?<=[.!?])\s+/).filter(Boolean).map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;
 const coachBox = (q, resp, f, secs) => { const c = q.type === "mcq" ? coachParse(q.explain) : null;
   if(!c) return `<div class="explain" style="margin-top:14px"><b>${f === 1 ? "✅ Correct." : f > 0 ? `🟡 Partly right (${Math.round(f*partsOf(q))} of ${partsOf(q)}).` : "❌ Not quite."}</b> ${esc(q.explain||"")}</div>`;
-  const right = q.options[(q.answer||[])[0]], pick = q.options[(resp||[])[0]], tip = c.tip ? `<p style="margin-top:10px">🎯 <b>Exam tip:</b> ${esc(c.tip)}</p>` : "";
+  coachCss();
+  const right = q.options[(q.answer||[])[0]], pick = q.options[(resp||[])[0]];
+  const tip = c.tip ? `<div class="sec tip">🎯 <b>Exam tip:</b> ${esc(c.tip)}</div>` : "";
   const others = Object.entries(c.no).filter(([o]) => o !== pick).map(([o, w]) => `<li><b>${esc(o)}</b>: ${esc(w)}</li>`).join("");
-  const full = `<p style="margin-top:10px"><b>Why it's right:</b> ${esc(c.why)}</p>${others ? `<p style="margin-top:10px"><b>Why not the others:</b></p><ul style="margin:6px 0 0 18px">${others}</ul>` : ""}${tip}`;
-  if(f === 1 && secs <= SLOW_SEC) return `<div class="explain" style="margin-top:14px;white-space:normal"><b>✅ Correct.</b> ${esc(c.ok)}
-    <details style="margin-top:8px"><summary class="note" style="cursor:pointer">See the full breakdown</summary>${full}</details></div>`;
-  if(f === 1) return `<div class="explain" style="margin-top:14px;white-space:normal"><b>✅ Correct.</b>
-    <p style="margin-top:6px">⏱ You got it, but it took you ${secs}s. In the real exam you have a little over a minute per question, so let's lock this one in:</p>${full}</div>`;
-  return `<div class="explain" style="margin-top:14px;white-space:normal;background:#fdecec"><b>❌ Not quite.</b> The right answer is <b>${esc(right)}</b>.
-    ${pick && c.no[pick] ? `<p style="margin-top:10px"><b>Why “${esc(pick)}” is wrong:</b> ${esc(c.no[pick])}</p>` : ""}${full}</div>`; };
+  const why = `<div class="sec"><b>Why it's right:</b>${lines(c.why)}</div>`;
+  const oth = others ? `<div class="sec"><b>Why not the others:</b><ul>${others}</ul></div>` : "";
+  if(f === 1 && secs <= SLOW_SEC) return `<div class="explain cfb ok"><b>✅ Correct.</b> ${esc(c.ok)}
+    <details style="margin-top:8px"><summary class="note" style="cursor:pointer">See the full breakdown</summary>${why}${oth}${tip}</details></div>`;
+  if(f === 1) return `<div class="explain cfb ok"><b>✅ Correct.</b>
+    <div class="sec">⏱ You got it, but it took you ${secs}s. In the real exam you have a little over a minute per question, so let's lock this one in:</div>${why}${oth}${tip}</div>`;
+  return `<div class="explain cfb no"><b>❌ Not quite.</b> The right answer is <b>${esc(right)}</b>.
+    ${pick && c.no[pick] ? `<div class="sec"><b>Why “${esc(pick)}” is wrong:</b> ${esc(c.no[pick])}</div>` : ""}${why}${oth}${tip}</div>`; };
 
 /* ---------- practice mode ---------- */
 function practice(list){
