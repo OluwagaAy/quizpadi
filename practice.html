@@ -398,10 +398,30 @@ const stars = n => "⭐".repeat(n || 1);
 const scaled = (sc, pct) => sc ? Math.round(sc.min + (sc.max - sc.min) * pct / 100) : null;
 const lvlTag = (lv, big) => { const m = MEDAL[lv] || MEDAL[1]; return `<span class="lvtag" style="background:linear-gradient(135deg,${m.c1},${m.c2});color:${m.ink}${big?";font-size:15px;padding:5px 12px":""}">${stars(lv)} ${m.title}</span>`; };
 
+/* ---------- coach-style feedback (packs whose explanations start with "✅ ") ----------
+   Format of q.explain:  "✅ short line\n\nWhy it's right: ...\n\n❌ “option”: why it's wrong\n...\n\n🎯 Exam tip: ..."
+   Right and quick = short line only. Right but slow = short line + the breakdown. Wrong = why their pick is wrong first, then the rest. */
+const SLOW_SEC = 60;
+const coachParse = t => { if(!t || !t.startsWith("✅ ")) return null; const parts = t.split(/\n\n+/), o = { ok: parts[0].slice(2).trim(), why: "", tip: "", no: {} };
+  parts.slice(1).forEach(p => { if(p.startsWith("Why it's right:")) o.why = p.replace("Why it's right:", "").trim(); else if(p.startsWith("🎯")) o.tip = p.replace(/^🎯\s*(Exam tip:\s*)?/, "").trim();
+    else p.split("\n").forEach(l => { const m = l.match(/^❌ “(.+?)”: (.*)$/); if(m) o.no[m[1]] = m[2]; }); });
+  return o; };
+const coachBox = (q, resp, f, secs) => { const c = q.type === "mcq" ? coachParse(q.explain) : null;
+  if(!c) return `<div class="explain" style="margin-top:14px"><b>${f === 1 ? "✅ Correct." : f > 0 ? `🟡 Partly right (${Math.round(f*partsOf(q))} of ${partsOf(q)}).` : "❌ Not quite."}</b> ${esc(q.explain||"")}</div>`;
+  const right = q.options[(q.answer||[])[0]], pick = q.options[(resp||[])[0]], tip = c.tip ? `<p style="margin-top:10px">🎯 <b>Exam tip:</b> ${esc(c.tip)}</p>` : "";
+  const others = Object.entries(c.no).filter(([o]) => o !== pick).map(([o, w]) => `<li><b>${esc(o)}</b>: ${esc(w)}</li>`).join("");
+  const full = `<p style="margin-top:10px"><b>Why it's right:</b> ${esc(c.why)}</p>${others ? `<p style="margin-top:10px"><b>Why not the others:</b></p><ul style="margin:6px 0 0 18px">${others}</ul>` : ""}${tip}`;
+  if(f === 1 && secs <= SLOW_SEC) return `<div class="explain" style="margin-top:14px;white-space:normal"><b>✅ Correct.</b> ${esc(c.ok)}
+    <details style="margin-top:8px"><summary class="note" style="cursor:pointer">See the full breakdown</summary>${full}</details></div>`;
+  if(f === 1) return `<div class="explain" style="margin-top:14px;white-space:normal"><b>✅ Correct.</b>
+    <p style="margin-top:6px">⏱ You got it, but it took you ${secs}s. In the real exam you have a little over a minute per question, so let's lock this one in:</p>${full}</div>`;
+  return `<div class="explain" style="margin-top:14px;white-space:normal;background:#fdecec"><b>❌ Not quite.</b> The right answer is <b>${esc(right)}</b>.
+    ${pick && c.no[pick] ? `<p style="margin-top:10px"><b>Why “${esc(pick)}” is wrong:</b> ${esc(c.no[pick])}</p>` : ""}${full}</div>`; };
+
 /* ---------- practice mode ---------- */
 function practice(list){
   if(!list.length) return toast("Nothing to practise here.");
-  let i = 0, resp = null, checked = false, streak = 0; const res = [], t0 = Date.now();
+  let i = 0, resp = null, checked = false, streak = 0, qt0 = Date.now(), secs = 0; const res = [], t0 = Date.now();
   const party = () => { if(matchMedia("(prefers-reduced-motion: reduce)").matches) return; const b = document.querySelector(".explain"); if(!b) return; const r = b.getBoundingClientRect();
     for(let k=0;k<22;k++){ const c = document.createElement("i"); c.className = "confetti"; c.style.left = (r.left + 30) + "px"; c.style.top = (r.top + 10) + "px";
       c.style.background = ["#19c37d","#ffd43b","#ff6b6b","#4dabf7"][k%4]; c.style.setProperty("--dx", (Math.random()*300-60)+"px"); c.style.setProperty("--dy", (Math.random()*-200-30)+"px"); c.style.setProperty("--r", (Math.random()*720)+"deg");
@@ -412,12 +432,12 @@ function practice(list){
         ${streak >= 2 ? `<span class="streak">🔥 ${streak} in a row</span>` : ""}<span class="pill">${res.filter(r=>r.ok).length} right</span></div>
       <div class="card">${MULTI.includes(q.type) ? `<span class="pill grey" style="margin-bottom:8px">${{order:"🔀 Put in order",match:"🧩 Drag and drop",yesno:"✔️ Yes / No",hotarea:"📋 Choose from lists"}[q.type]}</span>` : ""}<div class="qt">${esc(q.text)}</div>${q.image?`<img class="qimg" src="${esc(q.image)}" alt="">`:""}${hint(q)}
         <div id="opts">${optsHtml(q, resp, checked)}</div>
-        ${checked ? `<div class="explain" style="margin-top:14px"><b>${f === 1 ? "✅ Correct." : f > 0 ? `🟡 Partly right (${Math.round(f*partsOf(q))} of ${partsOf(q)}).` : "❌ Not quite."}</b> ${esc(q.explain||"")}</div>` : ""}
+        ${checked ? coachBox(q, resp, f, secs) : ""}
         <div class="row" style="margin-top:16px"><span class="grow"></span>${checked ? `<button class="btn big" id="nx">${i+1 < list.length ? "Next →" : "See results"}</button>` : `<button class="btn big" id="ck">Check answer</button>`}</div></div></div>`;
     bindOpts(q, () => resp, (r, typing) => { resp = r; if(!typing) draw(); });
     if($("ck")) $("ck").onclick = () => { if(!answered(q, resp)) return toast(MULTI.includes(q.type) ? "Finish every part first." : "Pick an answer first.");
-      checked = true; MSEL = null; const ok = isRight(q, resp); res.push({ q: q.id, ok }); streak = ok ? streak + 1 : 0; QZ.sfx && QZ.sfx.play(ok ? "correct" : "wrong"); draw(); if(ok) party(); };
-    if($("nx")) $("nx").onclick = () => { if(i+1 < list.length){ i++; resp = null; checked = false; MSEL = null; draw(); } else if(PACK.is_free && !USER) gate(); else finish(); };
+      checked = true; MSEL = null; secs = Math.round((Date.now() - qt0) / 1000); const ok = isRight(q, resp); res.push({ q: q.id, ok }); streak = ok ? streak + 1 : 0; QZ.sfx && QZ.sfx.play(ok ? "correct" : "wrong"); draw(); if(ok) party(); };
+    if($("nx")) $("nx").onclick = () => { if(i+1 < list.length){ i++; resp = null; checked = false; MSEL = null; qt0 = Date.now(); draw(); } else if(PACK.is_free && !USER) gate(); else finish(); };
   };
   const gate = () => {
     try{ sessionStorage.setItem("qz_free_pending", JSON.stringify({ pack: PACK.id, res, dur: Math.round((Date.now()-t0)/1000) })); }catch(e){}
