@@ -221,6 +221,13 @@ async function listFree(){
   try{ [packs, grp, ladders] = await Promise.all([rpc("qz_packs_list"), code ? rpc("qz_group_get", { p_code: code }) : Promise.resolve(null), rpc("qz_ladders").catch(() => [])]); }catch(e){ app.innerHTML = `<p class="err">${esc(e.message)}</p>`; return; }
   const inLad = new Set(ladders.flatMap(l => (l.levels||[]).map(v => v.id)));
   const trainerCta = `<div class="card" style="margin-top:22px;display:flex;gap:14px;align-items:center;flex-wrap:wrap"><span style="font-size:30px">🎯</span><div class="grow"><b>Teach a class or run a team?</b><br><span class="note">Run quizzes like these as a live game for your students or staff, with leaderboards, teams and boss battles.</span></div><a class="btn line" href="trainers">See QuizPadi for trainers</a></div>`;
+  if(grp && grp.closed){
+    const paid = packs.filter(p => !p.is_free && p.published);
+    app.innerHTML = `<div class="shero">${MASCOT}<div class="grow" style="min-width:260px"><h2>Free access for <em>${esc(grp.name)}</em> members has closed.</h2>
+        <p style="color:#cfe3da;margin-top:8px;font-size:17px">This members' window ended on ${new Date(grp.closes_at).toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"})}. Keep an eye on your group for the next one.</p></div></div>
+      ${paid.length ? `<h3 style="margin:22px 0 10px">Full exam practice packs</h3><div class="packs">${paid.map(packCard).join("")}</div>` : ""}${trainerCta}`;
+    return;
+  }
   if(!grp){
     const paid = packs.filter(p => !p.is_free && p.published);
     app.innerHTML = `<div class="shero">${MASCOT}<div class="grow" style="min-width:260px"><h2>Free practice is shared <em>inside our communities</em>.</h2>
@@ -234,9 +241,14 @@ async function listFree(){
   app.innerHTML = `<div class="shero">${MASCOT}<div class="grow" style="min-width:260px"><h2>Welcome, <em>${esc(grp.name)}</em> members 👋</h2>
       <p style="color:#cfe3da;margin-top:8px;font-size:17px">${esc(grp.welcome || "Practice questions from our training classes.")} Try 3 questions now, then sign in free to finish and see your score.</p>
       <div class="badges">${tracks.map(t => `<span>${t === "Azure" ? "☁️" : "🛡️"} ${esc(t)}</span>`).join("")}<span>💡 Every answer explained</span><span>🏅 Bronze, silver and gold certificates</span></div></div></div>
+    ${grp.closes_at ? `<div class="card" id="gclock" style="margin-top:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;border-color:#f5b84a"><span style="font-size:26px">⏳</span><div class="grow"><b>Members-only access closes ${new Date(grp.closes_at).toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"})}.</b><br><span class="note">Earn your free ⭐ certificate before it ends.</span></div><b id="gleft" style="font:700 20px Sora,Inter;font-variant-numeric:tabular-nums"></b></div>` : ""}
     <h3 style="margin:22px 0 4px">Start free at ⭐ Foundation, then climb the levels</h3>${LADDER_INTRO}${ladderHtml(ladders, tracks)}
     ${tracks.map(t => { const f = free.filter(p => p.track === t); return f.length ? `<h3 style="margin:22px 0 10px">More free ${esc(t)} practice</h3><div class="packs">${f.map(p => packCard(p, i++)).join("")}</div>` : ""; }).join("")}
     ${paid.length ? `<h3 style="margin:22px 0 10px">Want more? Full exam packs</h3><div class="packs">${paid.map(p => packCard(p, i++)).join("")}</div>` : ""}${soonHtml(tracks)}${trainerCta}`;
+  if(grp.closes_at){ const end = new Date(grp.closes_at).getTime();
+    const tick = () => { const el = $("gleft"); if(!el) return clearInterval(t); let ms = Math.max(0, end - Date.now()), d = Math.floor(ms/864e5), h = Math.floor(ms/36e5)%24, m = Math.floor(ms/6e4)%60, sec = Math.floor(ms/1e3)%60;
+      el.textContent = ms ? `${d}d ${String(h).padStart(2,"0")}h ${String(m).padStart(2,"0")}m ${String(sec).padStart(2,"0")}s` : "Closed"; };
+    const t = setInterval(tick, 1000); tick(); }
 }
 async function packHome(id){
   if(stopClock){ stopClock(); stopClock = null; }
