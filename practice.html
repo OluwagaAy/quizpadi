@@ -483,7 +483,12 @@ function mock(){
 async function starTest(){
   if(!USER) return signInDialog(`Sign in to take the ${stars(PACK.level)} star test and earn your certificate.`);
   let d; try{ d = await rpc("qz_exam_start", { p_pack: PACK.id }); }
-  catch(e){ if(/NO_ATTEMPTS/.test(e.message)) return retakeDialog(); return toast(QZ.friendly(e)); }
+  catch(e){ if(/NO_ATTEMPTS/.test(e.message)) return retakeDialog();
+    const cd = /COOLDOWN\|([^"]+)/.exec(e.message || "");
+    if(cd) return modal(`<h3>⏳ Come back tomorrow</h3><p style="margin-top:8px">You can take this star test again from <b>${esc(cd[1].trim())}</b>.</p>
+      <p class="note" style="margin-top:8px">Use the time to go through the practice questions and read the explanations. That's the best way to pass next time. 💪</p>
+      <button class="btn" style="width:100%;margin-top:14px" onclick="closeModal()">OK</button>`);
+    return toast(QZ.friendly(e)); }
   const lv = d.level || PACK.level;
   timed({ list: d.questions, endsAt: new Date(d.ends_at).getTime(), label: `${stars(lv)} Star test`, key: "qz_exam_" + d.exam, onSubmit: async resp => {
     let r; try{ r = await rpc("qz_exam_submit", { p_exam: d.exam, p_answers: resp }); }
