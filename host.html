@@ -845,7 +845,7 @@ async function library(){
   $("fi").onchange = e => importFiles([...e.target.files]);
   $("pst").onclick = pasteDialog;
   $("ai").onclick = () => aiDialog(null);
-  const { data, error } = await sb.from("qz_quizzes").select("id,title,updated_at,source,folder,qz_questions(count)").order("updated_at", { ascending:false });
+  const { data, error } = await sb.from("qz_quizzes").select("id,title,updated_at,source,folder,owner_email,qz_questions(count)").order("updated_at", { ascending:false });
   if(error) return $("lib").innerHTML = `<p class="err">${esc(error.message)}</p>`;
   const nq = z => (z.qz_questions[0]||{}).count || 0;
   const totQ = data.reduce((a, z) => a + nq(z), 0);
@@ -862,9 +862,9 @@ async function library(){
   const folders = () => [...new Set(data.map(z => z.folder).filter(Boolean))].sort((a, b) => a.localeCompare(b));
   const card = z => { const g = GR[hashS(z.folder || z.title) % GR.length];
     return `<div class="qcard" draggable="true" data-q="${z.id}"><div class="qcov" style="background:linear-gradient(135deg,${g[0]},${g[1]})"><span class="qic">${icon(z.title + " " + (z.folder||""))}</span><span class="qn">${nq(z)} Qs</span>${z.folder?`<span class="qsrc">📁 ${esc(z.folder)}</span>`:z.source==="wayground"?`<span class="qsrc">Wayground</span>`:""}</div>
-      <div class="qbody"><h3 title="${esc(z.title)}">${esc(z.title)}</h3><div class="meta">Updated ${ago(z.updated_at)}</div>
+      <div class="qbody"><h3 title="${esc(z.title)}">${esc(z.title)}</h3><div class="meta">${isShared(z) ? `<span class="pill" title="Shared with you by ${esc(z.owner_email)}">👥 Shared by ${esc(z.owner_email.split("@")[0])}</span> · ` : ""}Updated ${ago(z.updated_at)}</div>
       <button class="btn qplay" data-a="race" data-id="${z.id}">▶ Play live</button>
-      <div class="qact"><button class="btn sm line" data-a="homework" data-id="${z.id}" title="Homework students do in their own time">📝 Assign</button><button class="btn sm line" data-a="exam" data-id="${z.id}" title="Timed, with sign-in">🎓 Exam</button><button class="btn sm line" data-a="edit" data-id="${z.id}">✏️ Edit</button><button class="btn sm line" data-mv="${z.id}" title="Move to a folder" aria-label="Move to a folder">📁</button><button class="btn sm line qdel" data-a="del" data-id="${z.id}" aria-label="Delete">🗑</button></div></div></div>`; };
+      <div class="qact"><button class="btn sm line" data-a="homework" data-id="${z.id}" title="Homework students do in their own time">📝 Assign</button><button class="btn sm line" data-a="exam" data-id="${z.id}" title="Timed, with sign-in">🎓 Exam</button><button class="btn sm line" data-a="edit" data-id="${z.id}">✏️ Edit</button><button class="btn sm line" data-a="share" data-id="${z.id}" title="Share with a co-trainer" aria-label="Share with a co-trainer">👥</button><button class="btn sm line" data-mv="${z.id}" title="Move to a folder" aria-label="Move to a folder">📁</button>${isShared(z) ? "" : `<button class="btn sm line qdel" data-a="del" data-id="${z.id}" aria-label="Delete">🗑</button>`}</div></div></div>`; };
   const setFolder = async (ids, folder) => {
     folder = folder ? folder.trim().slice(0, 40) : null;
     const { error } = await sb.from("qz_quizzes").update({ folder }).in("id", ids);
@@ -952,8 +952,41 @@ async function library(){
   let seen = true; try{ seen = !!localStorage.getItem(TOUR_KEY); }catch(e){}
   if(window._qzTour || !seen){ window._qzTour = false; setTimeout(() => { if(location.hash === "#library" || location.hash === "") hostTour(); }, 500); }
 }
+const isShared = z => !!(z && z.owner_email && USER && z.owner_email.toLowerCase() !== (USER.email||"").toLowerCase());
+async function shareDialog(id, z){
+  let D; try{ D = await rpc("qz_share_list", { p_quiz: id }); }catch(e){ return toast(e.message); }
+  const draw = () => {
+    modal(`<h3>👥 Share "${esc(z ? z.title : "this quiz")}"</h3>
+      <p class="note" style="margin-top:6px">Co-trainers sign in at <b>quizpadi.com/host</b> with the email you add here. They can edit this quiz, run it, see every result and mark written answers. Only you can delete it or change who it's shared with.</p>
+      <div style="margin-top:14px"><div class="row" style="padding:8px 0;border-bottom:1px solid var(--line)"><span class="grow">${esc(D.owner)}</span><span class="pill">Owner</span></div>
+      ${D.people.map(p => `<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line)"><span class="grow">${esc(p.email)}</span><span class="note">Co-trainer</span>${D.mine || p.email === (USER.email||"").toLowerCase() ? `<button class="btn sm line red" data-rm="${esc(p.email)}">${D.mine ? "Remove" : "Leave"}</button>` : ""}</div>`).join("") || `<p class="note" style="padding:8px 0">Not shared with anyone yet.</p>`}</div>
+      ${D.mine ? `<label style="margin-top:14px">Add a co-trainer by email</label><div class="row"><input id="she" type="email" class="grow" placeholder="trainer@example.com" autocomplete="off"><button class="btn" id="shb">Share</button></div>` : ""}`);
+    if($("shb")){ const go = async () => { const e = $("she").value.trim(); if(!e) return $("she").focus(); $("shb").disabled = true;
+        try{ D = await rpc("qz_share_add", { p_quiz: id, p_email: e }); toast(`👥 Shared with ${e}`); draw(); }catch(err){ toast(err.message); $("shb").disabled = false; } };
+      $("shb").onclick = go; $("she").onkeydown = ev => { if(ev.key === "Enter") go(); }; $("she").focus(); }
+    document.querySelectorAll("[data-rm]").forEach(b => b.onclick = async () => { try{ const r = await rpc("qz_share_remove", { p_quiz: id, p_email: b.dataset.rm }); if(!r){ closeModal(); toast("You've left this quiz"); return library(); } D = r; draw(); }catch(err){ toast(err.message); } });
+  };
+  draw();
+}
+async function markWritten(S, QS, PL, AN, after){
+  const open = QS.filter(q => q.type === "open"), nameOf = {}; PL.forEach(p => nameOf[p.id] = p.name);
+  const tot = pid => AN.filter(a => a.player_id === pid && open.some(q => q.id === a.question_id) && a.marked_by).reduce((t, a) => t + Number(a.marks || 0), 0);
+  modal(`<h3>✍️ Mark written answers</h3><p class="note" style="margin-top:6px">Give each answer a mark (any scale you like, e.g. out of 10) and an optional comment, then press Save. Written marks are kept separate from the auto-marked score.</p>
+    <div style="max-height:62vh;overflow:auto;margin-top:12px">${open.map((q, qi) => { const list = AN.filter(a => a.question_id === q.id);
+      return `<div style="margin-bottom:18px"><b style="white-space:pre-wrap;display:block">${qi+1}. ${esc(q.text)}</b>${list.map(a => `<div class="card" style="margin-top:8px;padding:12px">
+        <div class="row" style="gap:8px">${QZ.avatar(nameOf[a.player_id]||"?",22)}<b class="grow">${esc(nameOf[a.player_id]||"")}</b>${a.marked_by ? `<span class="note">Marked by ${esc(a.marked_by.split("@")[0])}</span>` : `<span class="pill warn">Not marked</span>`}</div>
+        <p style="white-space:pre-wrap;margin:8px 0">${esc(Array.isArray(a.response) ? a.response[0] : a.response || "")}</p>
+        <div class="row" style="gap:8px;flex-wrap:wrap"><input type="number" min="0" step="0.5" style="width:90px" placeholder="Mark" data-mk="${a.id}" value="${a.marked_by ? Number(a.marks) : ""}"><input class="grow" maxlength="2000" placeholder="Comment (optional)" data-fb="${a.id}" value="${esc(a.feedback||"")}"><button class="btn sm" data-sv="${a.id}">Save</button></div></div>`).join("") || `<p class="note">No answers yet.</p>`}</div>`; }).join("")}</div>
+    <div style="border-top:1px solid var(--line);margin-top:10px;padding-top:10px"><b>Written totals</b> <span id="wtot" class="note"></span></div>`);
+  const totals = () => { $("wtot").textContent = PL.map(p => `${p.name}: ${tot(p.id)}`).join(" · "); };
+  totals(); const mb = $("qzModal").querySelector(".mbox"); if(mb) mb.style.maxWidth = "820px";
+  document.querySelectorAll("[data-sv]").forEach(b => b.onclick = async () => { const id = +b.dataset.sv, v = document.querySelector(`[data-mk="${id}"]`).value.trim(), fb = document.querySelector(`[data-fb="${id}"]`).value;
+    b.disabled = true; try{ const r = await rpc("qz_mark_answer", { p_answer: id, p_marks: v === "" ? null : Number(v), p_feedback: fb });
+      const a = AN.find(x => x.id === id); if(a) Object.assign(a, r); b.textContent = "Saved ✓"; setTimeout(() => { b.textContent = "Save"; b.disabled = false; }, 1500); totals(); if(after) after(); }catch(e){ toast(e.message); b.disabled = false; } });
+}
 async function libAction(a, id, z){
   if(a === "edit") return location.hash = "#edit/"+id;
+  if(a === "share") return shareDialog(id, z);
   if(a === "del"){
     modal(`<h3>Delete "${esc(z.title)}"?</h3><p style="margin-top:8px">This also deletes every report for it. This can't be undone.</p><div class="row" style="margin-top:16px"><button class="btn line" onclick="QZ.closeModal()">Cancel</button><button class="btn red" id="y">Delete</button></div>`);
     $("y").onclick = async () => { const { error } = await sb.from("qz_quizzes").delete().eq("id", id); closeModal(); if(error) toast(error.message); else library(); };
@@ -1759,7 +1792,7 @@ async function report(sid, silent){
   const [{ data:QS }, { data:PL }, { data:AN }] = await Promise.all([
     sb.from("qz_questions").select("*").eq("quiz_id", S.quiz_id).order("position").order("id"),
     sb.from("qz_players").select("*").eq("session_id", sid).order("score", { ascending:false }),
-    fetchAll(() => sb.from("qz_answers").select("player_id,question_id,response,correct,marks,score,time_ms").eq("session_id", sid).order("id")) ]);
+    fetchAll(() => sb.from("qz_answers").select("id,player_id,question_id,response,correct,marks,score,time_ms,feedback,marked_by").eq("session_id", sid).order("id")) ]);
   const asked = new Set(AN.map(a => a.question_id));
   const graded = QS.filter(q => (q.type==="mcq"||q.type==="msq"||q.type==="blank") && q.answer && (S.mode!=="live" || asked.has(q.id)));
   const total = graded.reduce((a,q)=>a+Number(q.points),0);
@@ -1796,6 +1829,8 @@ async function report(sid, silent){
       <div class="card"><b>${PL.filter(p=>p.finished_at || S.mode==="live").length}</b>${S.mode==="live"?"took part":"submitted"}</div>
       ${pass?`<div class="card"><b>${PL.filter(p=>pct(p)>=pass).length}</b>passed (${pass}%)</div>`:""}
       <div class="card"><b>${qstat.filter(x=>x.acc!=null&&x.acc<50).length}</b>questions under 50%</div></div>
+    ${QS.some(q=>q.type==="open") ? (() => { const oq = new Set(QS.filter(q=>q.type==="open").map(q=>q.id)), wa = AN.filter(a=>oq.has(a.question_id)), done = wa.filter(a=>a.marked_by).length;
+      return `<div class="card" style="margin-top:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span style="font-size:26px">✍️</span><div class="grow"><b>Written answers: ${done} of ${wa.length} marked</b><br><span class="note">Mark them yourself or share this quiz with a co-trainer (👥 on the quiz card) so they can mark them.</span></div><button class="btn" id="mkw" ${wa.length?"":"disabled"}>Mark written answers</button></div>`; })() : ""}
     <div class="row" style="margin:22px 0 10px"><h3 class="grow">Students</h3><span class="note">Sort</span>${sel("ps", RSORT.p, [["high","Highest score first"],["low","Lowest score first"],["missed","Missed the most"],["name","Name A to Z"]])}</div>
     <div class="card" style="padding:0;overflow:auto;max-height:70vh"><table class="t"><tr><th>#</th><th>Name</th><th>Accuracy</th><th>Marks</th><th>Missed</th><th>Points</th><th>Answered</th>${S.mode!=="live"?"<th>Status</th>":""}${S.mode==="exam"&&dur?"<th>Time left</th>":""}${S.mode==="exam"?"<th>Tab switches</th>":""}</tr>
       ${prows.map((p,i)=>{ const v = pct(p), n = Object.keys(by[p.id]||{}).length;
@@ -1866,6 +1901,7 @@ async function report(sid, silent){
   if($("cl")) $("cl").onclick = () => { if(confirm("Close this quiz? Students won't be able to answer any more.")) setStatus("end"); };
   if($("ro")) $("ro").onclick = () => setStatus("reopen");
   if($("sh")) $("sh").onclick = () => shareBox(S);
+  if($("mkw")) $("mkw").onclick = () => markWritten(S, QS, PL, AN, () => { RPT.dirty = true; });
   $("dl").onclick = async () => { if(!confirm("Delete this report and all its answers?")) return; const { error } = await sb.from("qz_sessions").delete().eq("id", sid); if(error) toast(error.message); else location.hash = "#reports"; };
   if(isTrialUser()){ $("xl").disabled = true; $("xl").title = "Excel export comes with a subscription"; $("xl").textContent = "Excel (subscribers)"; }
   $("xl").onclick = () => {
