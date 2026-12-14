@@ -106,6 +106,7 @@ body{background:#f3f7f5}
 <body>
 <header class="top"><div class="in"><a class="brand" href="practice" aria-label="QuizPadi Practice"><span id="logo"></span><b style="font:inherit;color:#fff">Quiz<span>Padi</span></b><small>Practice</small></a>
   <span class="grow"></span><a href="#" id="helpBtn" class="note" style="color:#9fd8bd;margin-right:12px">❓ Help</a><span id="acct" class="note" style="color:#9fb8ad"></span></div></header>
+<div id="qzproof" class="wrap" style="display:none;margin:10px auto 0;padding:9px 16px;text-align:center;color:#bfe9d4;font-size:14.5px;background:rgba(56,217,169,.08);border:1px solid rgba(56,217,169,.22);border-radius:12px"></div>
 <main class="wrap" id="app"><p class="note">Loading…</p></main>
 <footer class="lfoot"><a href="terms">Terms</a> · <a href="privacy">Privacy</a> · <a href="refunds">Refunds</a> · <a href="mailto:hello@quizpadi.com">hello@quizpadi.com</a></footer>
 
@@ -123,6 +124,17 @@ const HELP = "hello@quizpadi.com";
 const naira = n => "₦" + Number(n||0).toLocaleString();
 const fmtDate = d => d ? new Date(d).toLocaleDateString([], { day:"numeric", month:"short", year:"numeric" }) : "–";
 let USER = null, PACK = null, QS = [], FULL = false, PROG = null, stopClock = null;
+
+/* Live social-proof counter (reads only aggregate totals via qz_public_stats, no personal data) */
+async function fillProof(){
+  try{
+    const s = await rpc("qz_public_stats");
+    const el = $("qzproof");
+    if(!el || !s || !s.certs) return;
+    el.innerHTML = `🎓 <b>${s.certs}</b> certificates earned by <b>${s.learners}</b> learners on QuizPadi` + (s.crowns ? `, <b>${s.crowns}</b> at 90%+ 🏆` : "") + `. Your turn.`;
+    el.style.display = "";
+  }catch(e){}
+}
 
 /* ---------- account ---------- */
 async function loadUser(){
@@ -712,7 +724,7 @@ async function route(){
   if(ref && pk){ history.replaceState(null, "", location.pathname + "#/p/" + pk); await verify(ref, pk); }
   groupCode(); window.addEventListener("hashchange", route);
   // Links back to the page we're already on (Stop, Back) don't fire hashchange, so route them by hand.
-  document.addEventListener("click", e => { const a = e.target.closest && e.target.closest('a[href^="#/"]'); if(a && a.getAttribute("href") === location.hash){ e.preventDefault(); route(); } }); await afterSignIn(); route();
+  document.addEventListener("click", e => { const a = e.target.closest && e.target.closest('a[href^="#/"]'); if(a && a.getAttribute("href") === location.hash){ e.preventDefault(); route(); } }); await afterSignIn(); route(); fillProof();
 })();
 </script>
 <script>window.goatcounter={path:function(p){return "quizpadi"+p}}</script><script data-goatcounter="https://coachay.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
