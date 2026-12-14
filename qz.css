@@ -369,6 +369,19 @@ body.rx-off .qz-rbar,body.rx-off .rx-say{display:none!important}
 .lane.climb .runway{animation:laneFlash .9s ease-out}
 @keyframes laneFlash{0%{filter:brightness(1.7)}100%{filter:brightness(1)}}
 @media (prefers-reduced-motion:reduce){.runner.walk::before,.lane.climb .runway{animation:none!important}}
+/* gate confetti */
+.conf{position:absolute;top:50%;width:6px;height:6px;border-radius:2px;z-index:4;pointer-events:none;transform:translate(-50%,-50%);animation:confPop .9s ease-out forwards}
+@keyframes confPop{0%{transform:translate(-50%,-50%) scale(.3);opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) rotate(var(--rot));opacity:0}}
+/* cyber restyle: flowing data cable + data-packet frame + firewall node pulse */
+.runway::before{background:repeating-linear-gradient(90deg,var(--lc) 0 5px,transparent 5px 15px);opacity:.3;animation:cableFlow 1.4s linear infinite}
+@keyframes cableFlow{to{background-position:15px 0}}
+.runway .runner::after{content:"";position:absolute;left:50%;top:46%;width:46px;height:46px;transform:translate(-50%,-50%);border-radius:14px;z-index:-1;background:radial-gradient(circle,color-mix(in srgb,var(--lc) 32%,transparent),transparent 72%);box-shadow:0 0 0 1.5px color-mix(in srgb,var(--lc) 55%,transparent),0 0 20px -5px var(--lc)}
+.gates{animation:gatePulse 2.2s ease-in-out infinite}
+@keyframes gatePulse{0%,100%{opacity:.75}50%{opacity:1}}
+/* boss low-HP red pulse (shrink handled inline) */
+.bossbox.low{animation:bossLow .7s ease-in-out infinite}
+@keyframes bossLow{0%,100%{box-shadow:0 10px 30px #0008,0 0 24px color-mix(in srgb,var(--bc) 40%,transparent)}50%{box-shadow:0 10px 30px #0008,0 0 30px 5px #ff3b3b99}}
+@media (prefers-reduced-motion:reduce){.conf,.runway::before,.gates,.bossbox.low{animation:none!important}}
 .vsw.dark{background:#ffffff10;border-color:#ffffff25}.vsw.dark button{color:#cfe3da}.vsw.dark button.on{background:#fff;color:#10201a}
 @media (max-width:800px){.lane{grid-template-columns:24px 1fr 90px 54px}.funhud{max-width:90vw}}
 /* fun hud docked at the top centre of the big screen */

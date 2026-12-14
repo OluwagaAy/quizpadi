@@ -1349,11 +1349,11 @@ function funHud(S, players, dmg, hp){
   if(!el){ el = document.createElement("div"); el.id = "funhud"; el.className = "funhud"; document.body.appendChild(el); }
   let html = "";
   if(boss){ const b = bossOf(S), left = Math.max(0, hp - dmg), pct = 100 * left / hp;
-    html += `<div class="bossbox ${left <= 0 ? "dead" : ""}" style="--bc:${b[2]}"><span class="bossface" id="bface">${left <= 0 ? "😵" : b[1]}</span>
+    html += `<div class="bossbox ${left <= 0 ? "dead" : ""}${left > 0 && pct <= 30 ? " low" : ""}" style="--bc:${b[2]}"><span class="bossface" id="bface" style="font-size:${Math.round(20 + 14 * pct / 100)}px">${left <= 0 ? "😵" : b[1]}</span>
       <div class="bossinfo"><b>${esc(b[0])}</b><div class="hpbar"><i style="width:${pct}%"></i></div><small>${left <= 0 ? "DEFEATED! 🎉" : `${left} / ${hp} HP · every right answer hits!`}</small></div></div>`; }
   if(teams.length){ html += `<div class="teambox">${teams.map((t, i) => `<span class="tpill" style="--tc:${t.color}">${i === 0 && t.score > 0 ? "👑 " : ""}${t.emo} ${t.name} <b>${t.score}</b></span>`).join("")}</div>`; }
   el.innerHTML = html;
-  if(boss && FUN.lastDmg !== null && dmg > FUN.lastDmg){ const f = $("bface"); if(f){ f.classList.add("hit"); }
+  if(boss && FUN.lastDmg !== null && dmg > FUN.lastDmg){ const f = $("bface"); if(f){ f.classList.remove("hit"); void f.offsetWidth; f.classList.add("hit"); setTimeout(() => f.classList.remove("hit"), 520); }
     const pop = document.createElement("div"); pop.className = "bosshit"; pop.textContent = `💥 -${dmg - FUN.lastDmg}`; el.appendChild(pop); setTimeout(() => pop.remove(), 1200);
     QZ.sfx.play("tick"); }
   FUN.lastDmg = dmg;
@@ -1393,7 +1393,8 @@ function animateRanks(root, key){
   });
   RANKS[key] = now;
 }
-function runTrack(root){ animateRanks(root, "track"); animateRanks(root, "list"); animateRanks(root, "lb"); requestAnimationFrame(() => requestAnimationFrame(() => { const R = (root || document); R.querySelectorAll(".fill[data-to]").forEach(f => { f.style.width = f.dataset.to + "%"; }); R.querySelectorAll(".runner[data-to]").forEach(r => { r.style.left = r.dataset.to + "%"; setTimeout(() => r.classList.remove("walk"), 1500); }); })); }
+function gateBurst(runway, xpct, color){ for(let i = 0; i < 10; i++){ const s = document.createElement("i"); s.className = "conf"; const dx = (Math.random() * 2 - 1) * 42, dy = -16 - Math.random() * 46, rot = (Math.random() * 540 - 270) | 0; s.style.cssText = `left:${xpct}%;--dx:${dx.toFixed(0)}px;--dy:${dy.toFixed(0)}px;--rot:${rot}deg;background:${i % 3 === 0 ? color : (i % 3 === 1 ? "#ffd43b" : "#fff")};animation-delay:${(Math.random() * 0.08).toFixed(2)}s`; runway.appendChild(s); setTimeout(() => s.remove(), 1000); } }
+function runTrack(root){ animateRanks(root, "track"); animateRanks(root, "list"); animateRanks(root, "lb"); requestAnimationFrame(() => requestAnimationFrame(() => { const R = (root || document); R.querySelectorAll(".fill[data-to]").forEach(f => { f.style.width = f.dataset.to + "%"; }); R.querySelectorAll(".runner[data-to]").forEach(r => { const runway = r.parentElement, lane = runway.closest(".lane"), from = parseFloat(r.style.left) || 4, to = parseFloat(r.dataset.to) || 4; if(lane && to > from){ const color = getComputedStyle(lane).getPropertyValue("--lc").trim() || "#38d9a9"; [25, 50, 75].forEach(g => { if(from < g && to >= g) setTimeout(() => gateBurst(runway, g, color), 1400 * (g - from) / (to - from)); }); } r.style.left = r.dataset.to + "%"; setTimeout(() => r.classList.remove("walk"), 1500); }); })); }
 function stealAlert(x){ if(!x || !x.fromName) return; const d = document.createElement("div"); d.className = "stealpop"; d.innerHTML = `🧲 <b>${esc(x.fromName)}</b> stole ${x.amt} points from <b>${esc(x.toName || "the leader")}</b>!`; document.body.appendChild(d); QZ.sfx.play("join"); setTimeout(() => d.remove(), 3600); }
 
 /* ================= masters + celebrations ================= */
