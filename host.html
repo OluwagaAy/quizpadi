@@ -1371,9 +1371,11 @@ function funEnd(S, players, dmg, hp){
 function removeFun(){ const e = $("funhud"); if(e) e.remove(); FUN.lastDmg = null; }
 /* the race track: avatars run along lanes by score */
 const TRK = {};
+const LANE_COLORS = ["#38d9a9","#4dabf7","#f783ac","#ffd43b","#9775fa","#ff922b","#63e6be","#ff6b6b","#74c0fc","#da77f2","#a9e34b","#ffa94d"];
+const laneColor = (p, i) => LANE_COLORS[i % LANE_COLORS.length];
 function trackHTML(players){ const top = players.slice().sort((a, b) => b.score - a.score).slice(0, 12), max = Math.max(1, ...top.map(p => p.score || 0));
   return `<div class="track" data-rk="track">${top.map((p, i) => { const to = 4 + 84 * (p.score || 0) / max, from = TRK[p.id] ?? 4; TRK[p.id] = to;
-    return `<div class="lane" data-pid="${p.id}"><span class="lrank">${i + 1}</span><div class="runway"><div class="runner pet walk" data-to="${to}" style="left:${from}%"><div class="pet-av"><div class="pet-body"><i class="leg ll"></i><i class="leg lr"></i><i class="arm al"></i><i class="arm ar"></i>${QZ.avatar(p.name, 40)}</div></div></div><span class="finish">🏁</span></div><span class="lname">${esc(p.name)}${fire(p)}</span><b class="lscore">${p.score}</b></div>`; }).join("")}</div>`; }
+    return `<div class="lane${i < 3 ? " rank" + (i + 1) : ""}" data-pid="${p.id}" style="--lc:${laneColor(p, i)}"><span class="lrank">${i + 1}</span><div class="runway"><i class="fill" data-to="${to}" style="width:${from}%"></i><i class="gates"></i><div class="runner pet walk" data-to="${to}" style="left:${from}%"><div class="pet-av"><div class="pet-body"><i class="leg ll"></i><i class="leg lr"></i><i class="arm al"></i><i class="arm ar"></i>${QZ.avatar(p.name, 40)}</div></div></div><span class="finish">🏁</span></div><span class="lname">${esc(p.name)}${fire(p)}</span><b class="lscore">${p.score}</b></div>`; }).join("")}</div>`; }
 /* overtaking: rows slide from their old place to the new one, and climbers glow with a ⬆️ */
 const RANKS = {};
 function animateRanks(root, key){
@@ -1391,7 +1393,7 @@ function animateRanks(root, key){
   });
   RANKS[key] = now;
 }
-function runTrack(root){ animateRanks(root, "track"); animateRanks(root, "list"); animateRanks(root, "lb"); requestAnimationFrame(() => requestAnimationFrame(() => (root || document).querySelectorAll(".runner[data-to]").forEach(r => { r.style.left = r.dataset.to + "%"; setTimeout(() => r.classList.remove("walk"), 1500); }))); }
+function runTrack(root){ animateRanks(root, "track"); animateRanks(root, "list"); animateRanks(root, "lb"); requestAnimationFrame(() => requestAnimationFrame(() => { const R = (root || document); R.querySelectorAll(".fill[data-to]").forEach(f => { f.style.width = f.dataset.to + "%"; }); R.querySelectorAll(".runner[data-to]").forEach(r => { r.style.left = r.dataset.to + "%"; setTimeout(() => r.classList.remove("walk"), 1500); }); })); }
 function stealAlert(x){ if(!x || !x.fromName) return; const d = document.createElement("div"); d.className = "stealpop"; d.innerHTML = `🧲 <b>${esc(x.fromName)}</b> stole ${x.amt} points from <b>${esc(x.toName || "the leader")}</b>!`; document.body.appendChild(d); QZ.sfx.play("join"); setTimeout(() => d.remove(), 3600); }
 
 /* ================= masters + celebrations ================= */

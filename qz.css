@@ -348,11 +348,27 @@ body.rx-off .qz-rbar,body.rx-off .rx-say{display:none!important}
 .track{display:flex;flex-direction:column;gap:6px;background:#ffffff08;border-radius:18px;padding:12px}
 .lane{display:grid;grid-template-columns:32px 1fr 180px 80px;align-items:center;gap:10px}
 .lrank{font:800 18px Sora;color:#9fb8ad;text-align:center}
-.runway{position:relative;height:62px;border-radius:12px;background:repeating-linear-gradient(90deg,#ffffff10 0 2px,transparent 2px 60px),linear-gradient(#1d3b31,#16302a);border-bottom:3px dashed #ffffff25;overflow:hidden}
-.runner{position:absolute;bottom:6px;transform:translateX(-50%);transition:left 1.4s cubic-bezier(.4,0,.2,1);width:auto}
+.runway{position:relative;height:62px;border-radius:12px;background:repeating-linear-gradient(90deg,#ffffff0d 0 1px,transparent 1px 48px),linear-gradient(#12302a,#0e241f);border:1px solid #ffffff12;border-bottom:3px dashed #ffffff22;overflow:hidden;box-shadow:inset 0 0 0 1px #0002}
+.runner{position:absolute;bottom:6px;transform:translateX(-50%);transition:left 1.4s cubic-bezier(.4,0,.2,1);width:auto;z-index:3}
 .runner .pet-body svg.av{width:40px;height:40px}.runner .leg{bottom:-7px;height:12px}.runner .arm{height:14px}
 .finish{position:absolute;right:6px;top:50%;transform:translateY(-50%);font-size:24px}
 .lname{font-weight:700;color:#e3efe9;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lscore{font:800 20px Sora;color:var(--em);text-align:right}
+/* cyber race lanes: coloured fill, firewall gates, rank glow, boost trail */
+.lane{--lc:#38d9a9}
+.runway::before{content:"";position:absolute;left:0;right:0;top:50%;height:2px;transform:translateY(7px);background:linear-gradient(90deg,transparent,var(--lc),transparent);opacity:.22;z-index:0}
+.fill{position:absolute;left:0;top:0;bottom:0;width:4%;border-radius:12px 0 0 12px;z-index:1;background:linear-gradient(90deg,color-mix(in srgb,var(--lc) 8%,transparent),color-mix(in srgb,var(--lc) 40%,transparent));box-shadow:inset -2px 0 0 var(--lc),0 0 16px -3px var(--lc);transition:width 1.4s cubic-bezier(.4,0,.2,1)}
+.gates{position:absolute;inset:0;z-index:2;pointer-events:none;background-image:linear-gradient(#ff922b55,#ff922b55),linear-gradient(#ff922b55,#ff922b55),linear-gradient(#ff922b55,#ff922b55);background-size:2px 100%;background-position:25% 0,50% 0,75% 0;background-repeat:no-repeat}
+.finish{z-index:2}
+.runner.walk::before{content:"";position:absolute;right:100%;top:52%;width:30px;height:10px;transform:translateY(-50%);background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--lc) 70%,transparent));border-radius:8px;filter:blur(1px);animation:trail .4s ease-in-out infinite alternate}
+@keyframes trail{from{opacity:.35;width:22px}to{opacity:.95;width:44px}}
+.lane.rank1 .runway{box-shadow:inset 0 0 0 1px #ffd43b66,0 0 22px -6px #ffd43b}
+.lane.rank2 .runway{box-shadow:inset 0 0 0 1px #c9d4dd55}
+.lane.rank3 .runway{box-shadow:inset 0 0 0 1px #e8a87c55}
+.lane.rank1 .lrank{color:#ffd43b}.lane.rank2 .lrank{color:#cfd8e0}.lane.rank3 .lrank{color:#e8a87c}
+.lane.rank1 .lscore{color:#ffd43b}
+.lane.climb .runway{animation:laneFlash .9s ease-out}
+@keyframes laneFlash{0%{filter:brightness(1.7)}100%{filter:brightness(1)}}
+@media (prefers-reduced-motion:reduce){.runner.walk::before,.lane.climb .runway{animation:none!important}}
 .vsw.dark{background:#ffffff10;border-color:#ffffff25}.vsw.dark button{color:#cfe3da}.vsw.dark button.on{background:#fff;color:#10201a}
 @media (max-width:800px){.lane{grid-template-columns:24px 1fr 90px 54px}.funhud{max-width:90vw}}
 /* fun hud docked at the top centre of the big screen */
