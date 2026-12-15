@@ -2,7 +2,8 @@
 //   POST ?action=init     (signed-in trainer) → Paystack checkout link at today's price
 //   POST ?action=verify   {reference}        → confirms a payment and adds 30 days (monthly) or 365 days (yearly)
 //   POST ?action=webhook  (Paystack)          → same, signed with the secret key
-//   POST ?action=pack_init {pack_id, kind}     → checkout for a practice pack (kind "unlock", default) or one extra star-test attempt (kind "retake")
+//   POST ?action=pack_init {pack_id, kind}     → checkout for a practice pack (kind "unlock", default), the cheaper short unlock (kind "starter")
+//                                              or one extra star-test attempt (kind "retake")
 //   POST ?action=pack_verify {reference}       → confirms a pack payment and unlocks the pack
 // Secrets (set by the account owner in Supabase): PAYSTACK_SECRET_KEY, and optionally PAYSTACK_TEST_SECRET_KEY
 // (sk_test_...) so the admin can run the whole checkout in Paystack test mode with no real money.
@@ -60,7 +61,7 @@ async function settlePack(reference: string, test = false) {
   if (Number(d.amount) !== Number(m.expected)) return { ok: false, error: "Amount does not match." };
   const { data, error } = await db.rpc("qz_apply_pack_payment", { p_email: m.email, p_ref: d.reference, p_pack: m.pack_id, p_amount: Number(d.amount) / 100,
     p_currency: test ? "TEST" : (d.currency ?? "NGN"), p_channel: d.channel ?? null, p_raw: { id: d.id, paid_at: d.paid_at, customer: d.customer?.email, gateway_response: d.gateway_response },
-    p_kind: m.kind === "retake" ? "retake" : "unlock" });
+    p_kind: m.kind === "retake" ? "retake" : m.kind === "starter" ? "starter" : "unlock" });
   if (error) return { ok: false, error: error.message };
   return data;
 }
@@ -118,10 +119,11 @@ Deno.serve(async (req) => {
   }
 
   if (action === "pack_init") {
-    const retake = body?.kind === "retake";
-    const { data: k } = await db.from("qz_packs").select("id,title,price_ngn,access_days,published,prereq,level,retake_ngn,is_free").eq("id", String(body?.pack_id ?? "")).maybeSingle();
+    const retake = body?.kind === "retake", starter = body?.kind === "starter";
+    const { data: k } = await db.from("qz_packs").select("id,title,price_ngn,access_days,published,prereq,level,retake_ngn,is_free,starter_ngn,starter_days,starter_attempts").eq("id", String(body?.pack_id ?? "")).maybeSingle();
     if (!k || (!k.published && !test)) return json(req, { error: "This practice pack isn't available." }, 404);
     if (k.is_free) return json(req, { error: "This level is free." }, 400);
+    if (starter && !k.starter_ngn) return json(req, { error: "This level has no 7-day option." }, 400);
     // Star levels: you must pass the level below before paying for the next one.
     if (k.prereq && !test) {
       const { data: c } = await db.from("qz_cards").select("id").eq("pack_id", k.prereq).eq("email", email).limit(1);
@@ -131,12 +133,13 @@ Deno.serve(async (req) => {
       const { data: a } = await db.from("qz_pack_access").select("until").eq("pack_id", k.id).eq("email", email).maybeSingle();
       if (!a || new Date(a.until) <= new Date()) return json(req, { error: "Unlock this level first. Extra attempts are for unlocked levels." }, 400);
     }
-    const naira = retake ? Number(k.retake_ngn || 1000) : Number(k.price_ngn);
+    const naira = retake ? Number(k.retake_ngn || 1000) : starter ? Number(k.starter_ngn) : Number(k.price_ngn);
     const kobo = Math.round(naira * 100);
-    const label = retake ? `${k.title} · 1 extra star-test attempt · ₦${naira.toLocaleString()}` : `${k.title} · ${k.access_days} days · ₦${naira.toLocaleString()}`;
+    const label = retake ? `${k.title} · 1 extra star-test attempt · ₦${naira.toLocaleString()}`
+      : `${k.title} · ${starter ? k.starter_days : k.access_days} days · ₦${naira.toLocaleString()}`;
     const r = await paystack("/transaction/initialize", { method: "POST", body: JSON.stringify({
       email, amount: kobo, currency: "NGN", callback_url: backTo(req, `practice.html?pack=${k.id}`),
-      metadata: { purpose: PACK, email, pack_id: k.id, expected: kobo, test, kind: retake ? "retake" : "unlock",
+      metadata: { purpose: PACK, email, pack_id: k.id, expected: kobo, test, kind: retake ? "retake" : starter ? "starter" : "unlock",
         custom_fields: [{ display_name: "Practice pack", variable_name: "pack", value: label }] } }) }, test ? SKT : SK);
     if (!r?.status) return json(req, { error: r?.message ?? "Could not start the payment." }, 502);
     return json(req, { url: r.data.authorization_url, reference: r.data.reference });
