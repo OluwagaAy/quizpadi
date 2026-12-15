@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>QuizPadi Academy preview</title>
+<title>QuizPadi Academy · Cybersecurity in plain words</title>
 <meta name="claude:search" content="A preview of an online cybersecurity academy where students read short plain-English lessons, take free quick checks, sit a level test with limited attempts and a timed final exam, then get a certificate with a check code. It has a trainer view for granting extra attempts. Dark green and emerald learning platform, like a course site or LMS.">
 <meta name="description" content="Cybersecurity courses in plain words with tests, a final exam and a verifiable certificate.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -116,6 +116,7 @@ footer{text-align:center;font-size:13px;color:var(--mute);padding:10px 12px 30px
 .gbox{background:var(--card);color:var(--txt);border-radius:18px;max-width:440px;width:100%;padding:22px 22px 18px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
 .gbox h2{margin:4px 0 8px}.gbox p{line-height:1.6}
 .gdots{display:flex;gap:6px;margin:14px 0}.gdots span{width:8px;height:8px;border-radius:99px;background:var(--line)}.gdots span.on{background:var(--em);width:22px}
+.mback{position:fixed;inset:0;background:rgba(0,0,0,.55);display:grid;place-items:center;z-index:70;padding:16px}.mbox{position:relative;background:var(--card);color:var(--txt);border-radius:18px;max-width:420px;width:100%;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.35)}.mbox .x{position:absolute;top:8px;right:10px;border:0;background:transparent;color:var(--mute);font-size:24px;cursor:pointer}.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#06130f;color:#fff;padding:10px 16px;border-radius:12px;z-index:80;max-width:92vw;transition:opacity .3s}.toast.hide{opacity:0;pointer-events:none}.acct{background:#0d2a21;color:#cfe3da;font-size:13px;text-align:center;padding:6px 12px}.acct a{color:#9fd8bd}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
@@ -123,9 +124,11 @@ footer{text-align:center;font-size:13px;color:var(--mute);padding:10px 12px 30px
  <a class="brand" href="#course"><svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="24" fill="#06130f"/><g transform="translate(4 4) scale(.92)"><circle cx="48" cy="48" r="28" fill="none" stroke="#fff" stroke-width="10"/><circle cx="39" cy="42" r="4.5" fill="#19c37d"/><circle cx="57" cy="42" r="4.5" fill="#19c37d"/><path d="M38 56 Q48 65 58 56 L82 82" fill="none" stroke="#19c37d" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g></svg>QuizPadi Academy <small>Preview</small></a>
  <nav class="tabs"><a href="#course">Course</a><a href="#test">Level test</a><a href="#exam">Final exam</a><a href="#certificate">Certificate</a><a href="#trainer">Trainer</a><button id="help" class="helpb" aria-label="Show the tips again">Help</button></nav>
 </div></header>
-<div class="preview">Preview: progress saves in this browser only, no real payments, nothing is live yet.</div>
+<div class="acct" id="acct">Loading your account…</div>
 <main id="app"><div class="wrap narrow"><p>Loading the course…</p></div></main>
 <footer>QuizPadi Academy · Cybersecurity in plain words · Taught by Coach AY</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="qz.js?v=14"></script>
 <script>
 const COURSE={
 id:"cyber-foundation",
@@ -362,7 +365,9 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const fresh=()=>({done:{},checks:{},test:{used:0,best:null,passed:false},extra:0,exam:{paid:false,used:0,best:null,passed:false},cert:null,students:null,lang:"en"});
 let S=fresh();
 try{const r=JSON.parse(localStorage.getItem(KEY)||"null");if(r)S=Object.assign(fresh(),r)}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const LIVE=!!window.QZ,CID="cyber-foundation",PACK_SLUG="academy-cyber-foundation";
+let USER=null,PACK=null,FREE=false,SYNC=null,chain=Promise.resolve();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(LIVE&&USER&&SYNC)push()};
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const M=COURSE.modules;
 const allLessons=M.flatMap(m=>m.lessons.map((l,i)=>m.n+"-"+i));
@@ -387,7 +392,7 @@ const SAMPLE=[
 {name:"Gift E.",lessons:26,test:[3,64],exam:"Out of test attempts"},
 {name:"Ibrahim S.",lessons:26,test:[2,74],exam:"Paid, 1 attempt left"},
 {name:"Blessing N.",lessons:9,test:[0,null],exam:"Not started"}];
-if(!S.students){S.students=SAMPLE.map(s=>Object.assign({extra:0},s));save()}
+if(!LIVE&&!S.students){S.students=SAMPLE.map(s=>Object.assign({extra:0},s));save()}
 
 function guide(){
   const steps=[
@@ -437,7 +442,7 @@ function course(){
     <div><p class="kick">Foundation level · taught by Coach AY</p><h1>${esc(COURSE.title)}</h1>
     <p class="lead">Short lessons in plain words. A free quick check after each module. A level test you can retry. Then a final exam that earns a certificate anyone can verify.</p>
     <div class="prog" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Course progress"><div style="width:${pct}%"></div></div><p class="pl"><b>${pct}% done</b> · ${d} of ${t} lessons read · ${pc} of ${M.length} quick checks passed</p>
-    <div class="row"><a class="btn big" href="#module-${nextM.n}">${sd?"Continue with Module "+nextM.n:"Start lesson 1"}</a>${sd<st?`<button class="btn line" id="skip">Preview shortcut: finish all modules</button>`:""}</div></div>
+    <div class="row"><a class="btn big" href="#module-${nextM.n}">${sd?"Continue with Module "+nextM.n:"Start lesson 1"}</a>${sd<st&&!LIVE?`<button class="btn line" id="skip">Preview shortcut: finish all modules</button>`:""}</div></div>
     <div class="path">${step(1,"Lessons and checks",sd===st?"ok":"now","#module-"+nextM.n)}${step(2,"Level test",S.test.passed?"ok":sd===st?"now":"","#test")}${step(3,"Final exam",S.exam.passed?"ok":S.test.passed?"now":"","#exam")}${step(4,"Certificate",S.cert?"ok":"","#certificate")}</div>
   </div></section>
   <div class="wrap two">
@@ -505,21 +510,24 @@ function test(){
   let body;
   if(S.test.passed)body=`<div class="note ok">You passed with <b>${S.test.best}%</b>. The final exam is open.</div><a class="btn big" href="#exam">Go to the final exam</a>`;
   else if(d<t||passCount()<M.length)body=`<div class="note">Read every lesson and pass every module's quick check first. You have read ${d} of ${t} lessons and passed ${passCount()} of ${M.length} checks.</div><a class="btn" href="#course">Back to the modules</a>`;
-  else if(left<=0)body=`<div class="note bad">You have used all your attempts. Best score: <b>${S.test.best}%</b>. Your trainer can give you another attempt.</div><p class="mute">Preview: open the Trainer tab and grant an attempt to "You (this browser)".</p>`;
+  else if(left<=0)body=`<div class="note bad">You have used all your attempts. Best score: <b>${S.test.best}%</b>. Your trainer can give you another attempt.</div>${LIVE?"":`<p class="mute">Preview: open the Trainer tab and grant an attempt to "You (this browser)".</p>`}`;
   else body=`<div class="facts"><div><b>${M.length*RULES.testPer}</b><span>questions</span></div><div><b>${RULES.pass}%</b><span>to pass</span></div><div><b>${left}</b><span>attempt${left>1?"s":""} left</span></div></div>${S.test.best!=null?`<p class="mute">Best so far: ${S.test.best}%</p>`:""}<button class="btn big" id="start">Start the level test</button><p class="mute">Questions come from every module, mixed up. You see the answers after you submit.</p>`;
   app.innerHTML=`<div class="wrap narrow"><a class="back" href="#course">← Course</a><p class="kick">Step 2</p><h1 class="h1s">Foundation level test</h1><div class="card" id="tb">${body}</div></div>`;
   const st=$("#start");if(!st)return;
-  st.onclick=()=>{
+  st.onclick=async()=>{
+    if(LIVE){if(!USER)return signIn("Sign in to take the level test, so your attempts and score are saved.");
+      st.disabled=true;try{await QZ.rpc("qa_test_start",{c:CID,max_tries:RULES.testTries})}catch(e){st.disabled=false;QZ.toast(/NO_ATTEMPTS/.test(e.message)?"You have used all your attempts. Your trainer can give you another.":e.message);return}}
     S.test.used++;save();
     const qs=shuffle(M.flatMap(m=>shuffle(m.qs).slice(0,RULES.testPer).map(q=>prep([q[0],q.o,q.a,q.e]))));
     $("#tb").innerHTML=`<p class="mute">Attempt ${S.test.used} of ${RULES.testTries+S.extra}</p><div id="tq"></div>`;
-    quiz($("#tq"),qs,{done:(sc,n)=>{const p=Math.round(sc/n*100);S.test.best=Math.max(S.test.best||0,p);if(p>=RULES.pass)S.test.passed=true;save();
+    quiz($("#tq"),qs,{done:(sc,n)=>{const p=Math.round(sc/n*100);S.test.best=Math.max(S.test.best||0,p);if(p>=RULES.pass)S.test.passed=true;save();if(LIVE&&USER)QZ.rpc("qa_test_finish",{c:CID,pct:p,pass_pct:RULES.pass}).catch(e=>console.warn(e));
       $("#tb").insertAdjacentHTML("afterbegin",`<div class="note ${p>=RULES.pass?"ok":"bad"}">You scored <b>${p}%</b> (${sc} of ${n}). ${p>=RULES.pass?"You passed. The final exam is open.":testTriesLeft()>0?`You need ${RULES.pass}%. You have ${testTriesLeft()} attempt${testTriesLeft()>1?"s":""} left. Read the answers below, then try again.`:"That was your last attempt. Your trainer can give you another."}</div><div class="row">${p>=RULES.pass?`<a class="btn" href="#exam">Go to the final exam</a>`:testTriesLeft()>0?`<button class="btn" id="re">Try again</button>`:""}</div>`);
       const re=$("#re");if(re)re.onclick=()=>go("test");window.scrollTo(0,0)}});
   };
 }
 
 function exam(){
+  if(LIVE)return liveExam();
   const ex=S.exam,left=RULES.examTries-ex.used;
   let body;
   if(ex.passed)body=`<div class="note ok">You passed with <b>${ex.best}%</b>.</div><a class="btn big" href="#certificate">See your certificate</a>`;
@@ -551,6 +559,7 @@ function exam(){
 function code(){const a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let s="";for(let i=0;i<8;i++)s+=a[Math.floor(Math.random()*a.length)];return s}
 
 function cert(){
+  if(LIVE)return liveCert();
   if(!S.cert){app.innerHTML=`<div class="wrap narrow"><a class="back" href="#course">← Course</a><h1 class="h1s">Certificate</h1><div class="card"><p>Pass the final exam to get your certificate.</p><a class="btn" href="#exam">Go to the final exam</a></div>${verifyBox()}</div>`;bindVerify();return}
   const c=S.cert;
   app.innerHTML=`<div class="wrap narrow"><a class="back" href="#course">← Course</a>
@@ -571,6 +580,7 @@ const verifyBox=()=>`<div class="card"><h3>Check a certificate</h3><div class="r
 function bindVerify(){$("#vb").onclick=()=>{const v=$("#vc").value.trim().toUpperCase(),r=$("#vr");if(S.cert&&v===S.cert.code){r.textContent=`Valid. ${S.cert.name||"This student"} passed ${COURSE.title} (${COURSE.level}) on ${S.cert.date} with ${S.cert.score}%.`;r.className="okt"}else if(v==="QPA7K2M9"){r.textContent="Valid. Chiamaka O. passed Cybersecurity Foundation (Foundation) with 82%. (sample)";r.className="okt"}else{r.textContent="No certificate found with that code.";r.className="badt"}}}
 
 function trainer(){
+  if(LIVE)return liveTrainer();
   const me={name:"You (this browser)",lessons:doneCount(),test:[S.test.used,S.test.best],exam:S.exam.passed?"Certified":S.exam.paid?`Paid, ${RULES.examTries-S.exam.used} attempt${RULES.examTries-S.exam.used===1?"":"s"} left`:S.test.passed?"Ready to pay":"Not started",extra:S.extra,me:true};
   const rows=[me,...S.students];const t=allLessons.length;
   app.innerHTML=`<div class="wrap"><p class="kick">Trainer view</p><h1 class="h1s">Your Foundation students</h1>
@@ -585,8 +595,98 @@ function trainer(){
 const LOGO=document.querySelector(".brand svg").outerHTML;
 addEventListener("hashchange",route);
 route();
+if(LIVE)liveBoot();
 const hb=document.querySelector("#help");if(hb)hb.onclick=guide;
 if(!S.seenGuide)guide();
+/* ---------- live mode (quizpadi.com): real sign-in, saved progress, paid exam ---------- */
+function oauth(provider){
+  try{sessionStorage.setItem("qa_after",location.hash||"")}catch(e){}
+  const u=new URL(location.href);u.hash="";["error","error_code","error_description"].forEach(k=>u.searchParams.delete(k));
+  return QZ.sb.auth.signInWithOAuth({provider,options:{redirectTo:u.toString(),...(provider==="azure"?{scopes:"email openid profile"}:{})}});
+}
+function restoreAfterSignIn(){
+  const qs=new URLSearchParams(location.search),err=qs.get("error_description")||qs.get("error");
+  let after="";try{after=sessionStorage.getItem("qa_after")||"";sessionStorage.removeItem("qa_after")}catch(e){}
+  if(err)["error","error_code","error_description"].forEach(k=>qs.delete(k));
+  const h=/access_token|error|^#?$/.test(location.hash)?after:location.hash;
+  const clean=location.pathname+(qs.toString()?"?"+qs:"")+h;
+  if(clean!==location.pathname+location.search+location.hash)history.replaceState(null,"",clean);
+  if(err)setTimeout(()=>QZ.toast("Sign-in didn't finish. Please try again."),600);
+}
+function signIn(why){
+  QZ.modal(`<h3>Sign in</h3><p style="margin-top:6px">${esc(why||"Sign in to save your progress on any device.")}</p>
+    <button class="btn big line" id="sg" style="width:100%;margin-top:14px">Continue with Google</button>
+    <button class="btn big line" id="sm" style="width:100%;margin-top:10px">Continue with Microsoft</button>`);
+  $("#sg").onclick=()=>oauth("google");$("#sm").onclick=()=>oauth("azure");
+}
+function acctBar(){
+  const a=$("#acct");if(!a)return;
+  a.innerHTML=USER?`<span>${esc(USER.email)}</span> · <a href="#" id="so">Sign out</a>`:`Your progress saves in this browser. <a href="#" id="si">Sign in</a> to keep it on every device.`;
+  if(USER)$("#so").onclick=async e=>{e.preventDefault();await QZ.sb.auth.signOut();try{localStorage.removeItem(KEY)}catch(x){}location.reload()};
+  else $("#si").onclick=e=>{e.preventDefault();signIn()};
+}
+/* Sends anything new in this browser to the server: lessons, then checks in module order
+   (the server refuses a check whose module is still locked). */
+function push(){
+  chain=chain.then(async()=>{
+    for(const k of allLessons)if(S.done[k]&&!SYNC.lessons[k]){await QZ.rpc("qa_lesson_done",{c:CID,lesson:k});SYNC.lessons[k]=true}
+    for(const m of M){
+      const c=chk(m.n),s=SYNC.checks[m.n];if(!c)continue;
+      if(s&&s.ok&&s.s>=c.s)continue;if(s&&!c.ok&&c.s<=s.s)continue;
+      const ok=await QZ.rpc("qa_check_score",{c:CID,module:m.n,score:c.s,total:c.t,pass_pct:RULES.check});
+      SYNC.checks[m.n]={s:Math.max(c.s,s?s.s:0),t:c.t,ok:!!ok};
+    }
+  }).catch(e=>console.warn("Academy sync:",e.message));
+  return chain;
+}
+async function liveBoot(){
+  restoreAfterSignIn();
+  const{data:{session}}=await QZ.sb.auth.getSession();USER=session&&session.user;acctBar();
+  try{const P=await QZ.rpc("qz_packs_list");PACK=(P||[]).find(p=>p.slug===PACK_SLUG)||null}catch(e){}
+  if(!USER){route();return}
+  try{
+    const r=await QZ.rpc("qa_progress",{c:CID});
+    SYNC={lessons:Object.assign({},r.lessons),checks:Object.assign({},r.checks)};
+    Object.assign(S.done,r.lessons);
+    for(const n in r.checks){const a=chk(n),b=r.checks[n];if(!a||(b.ok&&!a.ok)||b.s>a.s)S.checks[n]=b}
+    S.test={used:r.test_used,best:r.test_best,passed:r.test_passed};S.extra=r.test_extra;
+    FREE=await QZ.rpc("qa_is_free",{c:CID}).catch(()=>false);
+    save();
+  }catch(e){QZ.toast("Couldn't load your saved progress: "+e.message)}
+  route();
+}
+const examLink=()=>PACK?"practice.html#/p/"+PACK.id:"#exam";
+function liveExam(){
+  let body;
+  if(!S.test.passed)body=`<div class="note">Pass the level test first. The exam opens after that.</div><a class="btn" href="#test">Go to the level test</a>`;
+  else if(!USER)body=`<div class="note">Sign in to take the final exam, so your result and certificate are saved to your name.</div><button class="btn big" id="lsi">Sign in</button>`;
+  else if(!PACK)body=`<div class="note">The final exam opens soon. Your progress is saved, so you can come back to it.</div>`;
+  else{
+    const facts=`<div class="facts"><div><b>${RULES.examQs}</b><span>questions</span></div><div><b>${RULES.examMins} min</b><span>time limit</span></div><div><b>${RULES.examTries}</b><span>attempts per payment</span></div></div>`;
+    if(PACK.my_until)body=`${facts}<div class="note ok">Your exam is unlocked${FREE?" (free for the December class)":""}.</div><a class="btn big" href="${examLink()}">Go to the final exam</a><p class="mute small">The exam and your certificate open on QuizPadi's exam page.</p>`;
+    else if(FREE)body=`${facts}<div class="note ok">You're on the December class list, so your exam is free.</div><a class="btn big" href="${examLink()}">Go to the final exam</a>`;
+    else body=`${facts}<div class="pay"><div><b>Exam fee: ₦${RULES.examPrice.toLocaleString("en-NG")}</b><span>Covers ${RULES.examTries} attempts</span></div><a class="btn big" href="${examLink()}">Pay and take the exam</a></div><p class="mute small">You pay securely by Paystack on the exam page. In Coach AY's December class? Sign in with the email on the class list and your exam is free.</p>`;
+  }
+  app.innerHTML=`<div class="wrap narrow"><a class="back" href="#course">← Course</a><p class="kick">Step 3</p><h1 class="h1s">Foundation final exam</h1><div class="card" id="eb">${body}</div></div>`;
+  const b=$("#lsi");if(b)b.onclick=()=>signIn("Sign in to take the final exam.");
+}
+function liveCert(){
+  app.innerHTML=`<div class="wrap narrow"><a class="back" href="#course">← Course</a><h1 class="h1s">Certificate</h1><div class="card">
+    <p>When you pass the final exam, your certificate is issued on QuizPadi with your name, score and a check code anyone can verify.</p>
+    ${PACK&&USER?`<a class="btn" href="${examLink()}">Open the exam page</a>`:`<a class="btn" href="#exam">Go to the final exam</a>`}</div></div>`;
+}
+async function liveTrainer(){
+  if(!USER){app.innerHTML=`<div class="wrap narrow"><p class="kick">Trainer view</p><h1 class="h1s">Your Foundation students</h1><div class="card"><p>Sign in with your trainer account to see your learners.</p><button class="btn" id="lsi">Sign in</button></div></div>`;$("#lsi").onclick=()=>signIn();return}
+  app.innerHTML=`<div class="wrap"><p class="kick">Trainer view</p><h1 class="h1s">Your Foundation students</h1><div class="card"><p class="mute">Loading…</p></div></div>`;
+  let rows=[];try{rows=await QZ.rpc("qa_students",{c:CID})||[]}catch(e){app.querySelector(".card").innerHTML=`<p class="bad">${esc(e.message)}</p>`;return}
+  const t=allLessons.length;
+  app.querySelector(".card").outerHTML=rows.length?`<p class="mute">Learners you added in My learners on QuizPadi who have started this course.</p><div class="card scroll"><table class="stack"><thead><tr><th>Student</th><th>Lessons</th><th>Checks passed</th><th>Level test</th><th></th></tr></thead><tbody>
+    ${rows.map((r,i)=>{const l=Object.keys(r.lessons||{}).length,c=Object.values(r.checks||{}).filter(x=>x.ok).length,allowed=RULES.testTries+r.test_extra;
+      return `<tr><td><b>${esc(r.email)}</b></td><td><div class="mini"><div style="width:${Math.round(l/t*100)}%"></div></div>${l} of ${t}</td><td>${c} of ${M.length}</td><td>${r.test_passed?`Passed, ${r.test_best}%`:`${r.test_used} of ${allowed} used${r.test_best!=null?` · best ${r.test_best}%`:""}`}</td><td>${r.test_passed?"":`<button class="btn sm line" data-e="${esc(r.email)}">Give 1 more test attempt</button>`}</td></tr>`}).join("")}
+    </tbody></table></div>`:`<div class="card"><p>None of your learners has started the course yet. Add learners in My learners on QuizPadi, then share this page with them.</p></div>`;
+  app.querySelectorAll("[data-e]").forEach(b=>b.onclick=async()=>{b.disabled=true;try{await QZ.rpc("qa_grant_attempt",{student:b.dataset.e,c:CID});QZ.toast("1 more attempt added");liveTrainer()}catch(e){b.disabled=false;QZ.toast(e.message)}});
+}
+
 }
 
 </script>

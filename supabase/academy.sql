@@ -148,6 +148,13 @@ begin
     select distinct lower(trim(e)), c, why from unnest(emails) e where trim(e) <> ''
     on conflict do nothing;
   get diagnostics n = row_count;
+  -- Unlock the exam pack itself, with the same 2 attempts a payment gives,
+  -- so the exam page on practice.html opens without asking for payment.
+  insert into qz_pack_access(email, pack_id, until, source, attempts_left)
+    select distinct lower(trim(e)), p.id, now() + make_interval(days => coalesce(p.access_days, 90)), 'free-class', coalesce(p.attempts, 2)
+      from unnest(emails) e, qz_packs p
+     where trim(e) <> '' and p.slug = 'academy-' || c
+    on conflict (email, pack_id) do nothing;
   return n;
 end $$;
 
@@ -157,7 +164,7 @@ returns boolean language sql stable security definer set search_path = public as
 
 grant execute on function public.qa_add_free(text[],text,text), public.qa_is_free(text) to authenticated;
 
--- Exam pack (insert at go-live, unpublished first so only the admin can test it):
--- insert into qz_packs (id, title, ladder, level, price_ngn, attempts, pass_pct, published, ...)
---   values ('academy-cyber-foundation', 'QuizPadi Academy: Cybersecurity Foundation final exam',
---           'academy-cyber', 1, 4500, 2, 70, false, ...);
+-- Exam pack: already inserted (15 Dec 2026, unpublished, admin-only) as
+-- qz_packs slug 'academy-cyber-foundation', N4,500, 2 attempts, 70% pass,
+-- with its own 30-question exam bank. Publish it at go-live:
+-- update qz_packs set published = true where slug = 'academy-cyber-foundation';
