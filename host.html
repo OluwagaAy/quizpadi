@@ -185,7 +185,7 @@ body.live .wrap{max-width:1400px}
 </head>
 <body>
 <header class="top"><div class="in"><a class="brand" href="host#library"><span id="logo"></span><b style="font:inherit;color:#fff">Quiz<span>Padi</span></b><small>Host</small></a>
-  <nav class="tabsx" id="nav"><a href="#library" data-v="library">My quizzes</a><a href="#reports" data-v="reports">Reports</a></nav>
+  <nav class="tabsx" id="nav"><a href="#library" data-v="library">My quizzes</a><a href="#reports" data-v="reports">Reports</a><a href="#learners" data-v="learners">My learners</a></nav>
   <a href="#" id="tipBtn" class="note" style="color:#9fd8bd;margin-right:12px;white-space:nowrap" title="A quick tip from Padi">💡<span class="lbl"> Tips</span></a><a href="#" id="tourBtn" class="note" style="color:#9fd8bd;margin-right:12px;white-space:nowrap">🧭<span class="lbl"> Tour</span></a><a href="#" id="helpBtn" class="note" style="color:#9fd8bd;margin-right:12px;white-space:nowrap">❓<span class="lbl"> Help</span></a><span id="acct" class="note" style="color:#9fb8ad"></span></div></header>
 <div id="planbar"></div>
 <main class="wrap" id="app"><p class="note">Loading…</p></main>
@@ -621,7 +621,8 @@ async function billing(){
 async function admin(){
   if(!TR || !TR.admin){ location.hash = "#library"; return; }
   app.innerHTML = `<p class="note">Loading…</p>`;
-  let D; try{ D = await rpc("qz_admin_overview"); }catch(e){ app.innerHTML = `<p class="err">${esc(e.message)}</p>`; return; }
+  let D, LC = {}; try{ [D, LC] = await Promise.all([rpc("qz_admin_overview"), rpc("qz_admin_trainer_counts").catch(() => ({}))]); }catch(e){ app.innerHTML = `<p class="err">${esc(e.message)}</p>`; return; }
+  LC = LC || {};
   const T = D.totals, pr = D.price;
   const pill = t => t.staff || t.status==="free" ? `<span class="pill">Free</span>` : t.status==="blocked" ? `<span class="pill bad">Blocked</span>`
     : t.paid_until && Date.parse(t.paid_until) > Date.now() ? `<span class="pill">Paid · ${fmtDate(t.paid_until)}</span>`
@@ -636,8 +637,8 @@ async function admin(){
     <div class="row" style="margin:22px 0 10px"><h3 class="grow">Trainers</h3><button class="btn sm" id="tadd">🏫 Add a team</button><input id="aq" placeholder="Search email or name" style="width:220px"><form id="aadd" class="row" style="gap:6px"><input id="aem" type="email" placeholder="Add trainer email" style="width:220px"><button class="btn sm">Give 30 days</button></form></div>
     <div class="card" style="padding:0;overflow:auto"><table class="t" id="atab"><tr><th>Trainer</th><th>Status</th><th>Sign-in</th><th>Last login</th><th>Quizzes</th><th>Sessions</th><th>Students</th><th>Paid</th><th></th></tr>
       ${D.trainers.map(t=>`<tr data-e="${esc(t.email)}" data-s="${esc((t.email+" "+(t.name||"")+" "+(t.org||"")).toLowerCase())}"><td><b>${esc(t.name||t.email.split("@")[0])}</b>${t.org?` <span class="pill grey" style="font-size:11px">🏫 ${esc(t.org)}</span>`:""}<div class="note">${esc(t.email)}</div>${t.dup_of||t.same_device?`<div class="pill warn" style="font-size:11px;margin-top:4px" title="${esc(t.dup_of?"Same device as "+t.dup_of:"Shares a device with another trainer")}">⚠ possible duplicate${t.dup_of?": "+esc(t.dup_of):""}</div>`:""}</td>
-        <td>${pill(t)}</td><td>${esc({google:"Google",azure:"Microsoft",email:"Email link"}[t.provider]||t.provider||"–")}</td><td>${fmtDate(t.last_login)}<div class="note">${t.logins} login(s)</div></td><td>${t.quizzes}</td><td>${t.sessions}${t.last_session?`<div class="note">last ${fmtDate(t.last_session)}</div>`:""}</td><td>${t.students}</td><td>${naira(t.paid_ngn)}</td>
-        <td style="white-space:nowrap"><select data-a style="width:auto;padding:5px 8px"><option value="">Action…</option><option value="extend">+30 days</option><option value="extend7">+7 days</option><option value="free">Make free</option><option value="unfree">Remove free</option><option value="reset_trial">Reset trial</option><option value="end_access">End paid access</option><option value="${t.status==="blocked"?"unblock":"block"}">${t.status==="blocked"?"Unblock":"Block"}</option></select></td></tr>`).join("") || `<tr><td colspan="9" class="note">No trainers yet.</td></tr>`}</table></div>
+        <td>${pill(t)}</td><td>${esc({google:"Google",azure:"Microsoft",email:"Email link"}[t.provider]||t.provider||"–")}</td><td>${fmtDate(t.last_login)}<div class="note">${t.logins} login(s)</div></td><td>${t.quizzes}</td><td>${t.sessions}${t.last_session?`<div class="note">last ${fmtDate(t.last_session)}</div>`:""}</td><td>${t.students}${LC[t.email]?`<div class="note">👥 ${LC[t.email]} linked</div>`:""}</td><td>${naira(t.paid_ngn)}</td>
+        <td style="white-space:nowrap"><select data-a style="width:auto;padding:5px 8px"><option value="">Action…</option><option value="learners">👥 Learners${LC[t.email]?` (${LC[t.email]})`:""}…</option><option value="extend">+30 days</option><option value="extend7">+7 days</option><option value="free">Make free</option><option value="unfree">Remove free</option><option value="reset_trial">Reset trial</option><option value="end_access">End paid access</option><option value="${t.status==="blocked"?"unblock":"block"}">${t.status==="blocked"?"Unblock":"Block"}</option></select></td></tr>`).join("") || `<tr><td colspan="9" class="note">No trainers yet.</td></tr>`}</table></div>
     <h3 style="margin:22px 0 10px">Payments</h3>
     <div class="card" style="padding:0;overflow:auto"><table class="t"><tr><th>Date</th><th>Trainer</th><th>Amount</th><th>Channel</th><th>Covers until</th><th>Reference</th></tr>
       ${D.payments.map(p=>`<tr><td>${new Date(p.paid_at).toLocaleString([], {dateStyle:"medium",timeStyle:"short"})}</td><td>${esc(p.email)}</td><td>${p.currency==="NGN"?naira(p.amount):p.currency==="TEST"?"🧪 "+naira(p.amount)+" test":"$"+p.amount}</td><td>${esc(p.channel||"")}</td><td>${fmtDate(p.period_end)}</td><td class="note">${esc(p.reference)}</td></tr>`).join("") || `<tr><td colspan="6" class="note">No payments yet.</td></tr>`}</table></div>`;
@@ -657,8 +658,126 @@ async function admin(){
   $("aadd").onsubmit = async e => { e.preventDefault(); const em = $("aem").value.trim(); if(!em) return;
     try{ await rpc("qz_admin_trainer", { p_email: em, p_action: "extend", p_days: 30 }); toast("Added with 30 days"); admin(); }catch(err){ toast(err.message); } };
   app.querySelectorAll("select[data-a]").forEach(sel => sel.onchange = async () => { const a = sel.value; if(!a) return; const em = sel.closest("tr").dataset.e;
+    if(a === "learners"){ sel.value = ""; return adminLearners(em, LC[em]); }
     if((a==="block"||a==="end_access") && !confirm(`${a==="block"?"Block":"End paid access for"} ${em}?`)){ sel.value=""; return; }
     try{ await rpc("qz_admin_trainer", { p_email: em, p_action: a==="extend7" ? "extend" : a, p_days: a==="extend7" ? 7 : 30 }); toast("Done"); admin(); }catch(err){ toast(err.message); sel.value=""; } });
+}
+
+/* ================= my learners (trainer view) ================= */
+// A trainer sees only learners linked to them (by invite link or added by admin), and only practice from the day they were linked.
+const LRN = { days: 7 };
+const lrnPct = p => p == null ? "–" : p + "%";
+const lrnBar = p => p == null ? `<span class="note">–</span>` : `<div class="row" style="gap:8px;align-items:center"><div class="bar ${p<50?"low":p<70?"mid":""}" style="width:70px"><i style="width:${p}%"></i></div><b>${p}%</b></div>`;
+const lrnAgo = d => { if(!d) return "Not yet"; const m = (Date.now() - Date.parse(d)) / 60000;
+  return m < 60 ? "Just now" : m < 1440 ? Math.round(m/60) + "h ago" : m < 2880 ? "Yesterday" : Math.round(m/1440) + " days ago"; };
+const lrnMins = m => !m ? "0 min" : m < 60 ? m + " min" : Math.floor(m/60) + "h " + (m%60) + "m";
+const lrnName = l => l.name || l.email.split("@")[0];
+const inviteUrl = code => `https://quizpadi.com/practice?t=${code}`;
+function lrnWho(){ const m = location.hash.match(/^#learners\/t\/(.+)$/); return m ? decodeURIComponent(m[1]) : null; }   // admin looking at a trainer
+
+function weeklyReport(D){
+  const L = D.learners, end = new Date(), start = new Date(Date.now() - D.days*864e5);
+  const f = d => d.toLocaleDateString("en-GB", { day:"numeric", month:"short" });
+  const active = L.filter(l => l.week_attempts > 0);
+  const lines = [`QuizPadi progress report: ${D.name}`, `${D.days === 7 ? "Last 7 days" : `Last ${D.days} days`} (${f(start)} to ${f(end)})`, "",
+    `${active.length} of ${L.length} learner${L.length===1?"":"s"} practised.`, ""];
+  L.slice().sort((a,b) => (b.week_answered - a.week_answered) || lrnName(a).localeCompare(lrnName(b))).forEach((l, i) => {
+    lines.push(`${i+1}. ${lrnName(l)}: ` + (l.week_attempts
+      ? `${l.week_answered} questions in ${l.week_attempts} session${l.week_attempts===1?"":"s"}, ${l.week_pct}% correct, ${lrnMins(l.week_minutes)}.`
+      : `no practice this period.`)
+      + (l.weakest && l.weakest.pct < 70 ? ` Needs work on ${l.weakest.pack} (${l.weakest.pct}%).` : "")
+      + (l.tests_passed ? ` Star tests passed: ${l.tests_passed}.` : ""));
+  });
+  return lines.join("\n");
+}
+
+async function learners(){
+  const who = lrnWho();
+  app.innerHTML = `<p class="note">Loading…</p>`;
+  let D, INV = null;
+  try{ [D, INV] = await Promise.all([rpc("qz_trainer_learners", { p_trainer: who, p_days: LRN.days }), who ? Promise.resolve(null) : rpc("qz_trainer_invite", {})]); }
+  catch(e){ app.innerHTML = `<p class="err">${esc(e.message)}</p>`; return; }
+  const L = D.learners, code = INV ? INV.code : D.code;
+  const act = L.filter(l => l.week_attempts > 0), wa = act.reduce((s,l) => s + l.week_answered, 0);
+  const wpct = wa ? Math.round(100 * act.reduce((s,l) => s + l.week_answered * l.week_pct / 100, 0) / wa) : null;
+  app.innerHTML = `<div class="row" style="margin-bottom:14px;gap:10px;flex-wrap:wrap"><h2 class="grow">${who ? `Learners of ${esc(D.name)} <span class="note">${esc(who)}</span>` : "My learners"}</h2>
+      <select id="ldays" style="width:auto"><option value="7" ${LRN.days===7?"selected":""}>Last 7 days</option><option value="30" ${LRN.days===30?"selected":""}>Last 30 days</option></select>
+      ${L.length ? `<button class="btn sm" id="lrep">📋 Copy progress report</button><button class="btn sm line" id="lxl">Excel</button>` : ""}</div>
+    ${INV ? `<div class="card" style="margin-bottom:14px;background:linear-gradient(135deg,#06130f,#0f3b2a);color:#fff;border:0">
+      <b style="font:700 18px Sora">👥 Invite your learners</b>
+      <p style="color:#cfe3da;margin-top:6px">Send this link to your learners. They sign in, agree to share, and their practice scores show up here. You only see what they practise from the day they join you.</p>
+      <div class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap"><input id="linv" readonly value="${esc(inviteUrl(code))}" style="flex:1 1 260px;font-weight:600">
+        <button class="btn sm" id="lcp">Copy link</button>
+        <a class="btn sm line" style="background:#fff" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(`Please join my class on QuizPadi so I can follow your practice and help you where you need it 📈\n👉 ${inviteUrl(code)}`)}">Share on WhatsApp</a></div>
+      <div class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap;align-items:center"><span style="color:#cfe3da">Learners see you as</span>
+        <input id="lname" value="${INV.named ? esc(INV.name) : ""}" placeholder="Your name or academy" maxlength="80" style="width:240px"><button class="btn sm line" id="lnsave" style="background:#fff">Save name</button></div>
+      ${INV.named ? "" : `<p style="color:#ffd43b;margin-top:8px;font-size:14px">Add your name or academy so learners know who they are sharing with.</p>`}</div>` : ""}
+    <div class="stat"><div class="card"><b>${L.length}</b>learners</div><div class="card"><b>${act.length}</b>practised in ${LRN.days} days</div>
+      <div class="card"><b>${wa}</b>questions answered</div><div class="card"><b>${lrnPct(wpct)}</b>average score</div>
+      <div class="card"><b>${L.reduce((s,l) => s + l.tests_passed, 0)}</b>star tests passed</div></div>
+    <div class="card" style="padding:0;overflow:auto;margin-top:14px">${L.length ? `<table class="t" id="ltab"><tr><th>Learner</th><th>Last active</th><th>Last ${LRN.days} days</th><th>Score (${LRN.days}d)</th><th>Overall</th><th>Star tests</th><th>Needs work</th><th></th></tr>
+      ${L.map(l => `<tr class="click" data-e="${esc(l.email)}"><td><b>${esc(lrnName(l))}</b><div class="note">${esc(l.email)}${l.how==="admin"?" · added by QuizPadi":""}</div></td>
+        <td>${lrnAgo(l.last_active)}</td>
+        <td>${l.week_attempts ? `${l.week_answered} questions<div class="note">${l.week_attempts} session${l.week_attempts===1?"":"s"} · ${lrnMins(l.week_minutes)}</div>` : `<span class="note">No practice</span>`}</td>
+        <td>${lrnBar(l.week_pct)}</td><td>${lrnBar(l.pct)}<div class="note">${l.answered} answered · ${lrnMins(l.minutes)}</div></td>
+        <td>${l.tests ? `${l.tests_passed}/${l.tests} passed<div class="note">best ${l.best_test_pct}%${l.certificates?` · 🎓 ${l.certificates}`:""}</div>` : `<span class="note">–</span>`}</td>
+        <td>${l.weakest ? `${esc(l.weakest.pack)}<div class="note">${l.weakest.pct}%</div>` : `<span class="note">–</span>`}</td>
+        <td>${who ? "" : `<button class="btn sm line" data-rm="${esc(l.email)}" title="Stop seeing this learner">Remove</button>`}</td></tr>`).join("")}</table>`
+      : `<div style="padding:18px"><b>No learners yet.</b><p class="note" style="margin-top:6px">${who ? "Nobody is linked to this trainer yet." : "Share your invite link above. Each learner shows up here as soon as they open it and agree to share."}</p></div>`}</div>
+    <p class="note" style="margin-top:10px">Scores come from QuizPadi practice packs, mock exams and star tests. Learners can stop sharing at any time. For live games and exams you host, see Reports.</p>`;
+  $("ldays").onchange = e => { LRN.days = +e.target.value; learners(); };
+  if($("lcp")) $("lcp").onclick = async () => { try{ await navigator.clipboard.writeText(inviteUrl(code)); toast("Invite link copied"); }catch(e){ $("linv").select(); toast("Press Ctrl+C to copy"); } };
+  if($("lnsave")) $("lnsave").onclick = async () => { const n = $("lname").value.trim(); if(!n) return toast("Type your name or academy first");
+    try{ await rpc("qz_trainer_invite", { p_name: n }); toast("Saved. Learners will see " + n); learners(); }catch(e){ toast(e.message); } };
+  if($("lrep")) $("lrep").onclick = () => { const txt = weeklyReport(D);
+    modal(`<h3>📋 Progress report</h3><p class="note" style="margin-top:6px">Ready to paste into WhatsApp or an email.</p>
+      <textarea id="rtx" rows="12" style="margin-top:10px;font-size:14px">${esc(txt)}</textarea>
+      <div class="row" style="gap:8px;margin-top:10px"><button class="btn grow" id="rcp">Copy</button><a class="btn line grow" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(txt)}">Open WhatsApp</a></div>`);
+    $("rcp").onclick = async () => { try{ await navigator.clipboard.writeText($("rtx").value); toast("Report copied"); }catch(e){ $("rtx").select(); toast("Press Ctrl+C to copy"); } }; };
+  if($("lxl")) $("lxl").onclick = () => { const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(L.map(l => ({ Name: lrnName(l), Email: l.email, Joined: fmtDate(l.linked_at), "Last active": l.last_active ? new Date(l.last_active).toLocaleString() : "",
+      [`Sessions (${LRN.days}d)`]: l.week_attempts, [`Questions (${LRN.days}d)`]: l.week_answered, [`Score % (${LRN.days}d)`]: l.week_pct ?? "", [`Minutes (${LRN.days}d)`]: l.week_minutes,
+      "Questions (all)": l.answered, "Score % (all)": l.pct ?? "", "Mock exams": l.mocks, "Minutes (all)": l.minutes, "Star tests": l.tests, "Star tests passed": l.tests_passed,
+      "Best star test %": l.best_test_pct ?? "", Certificates: l.certificates, "Needs work": l.weakest ? `${l.weakest.pack} (${l.weakest.pct}%)` : "" }))), "Learners");
+    XLSX.writeFile(wb, `QuizPadi learners - ${new Date().toISOString().slice(0,10)}.xlsx`); };
+  app.querySelectorAll("tr[data-e]").forEach(r => r.onclick = e => { if(e.target.closest("[data-rm]")) return;
+    location.hash = "#learner/" + encodeURIComponent(r.dataset.e) + (who ? "/" + encodeURIComponent(who) : ""); });
+  app.querySelectorAll("[data-rm]").forEach(b => b.onclick = async () => { const em = b.dataset.rm;
+    if(!confirm(`Stop seeing ${em}'s progress? They can join again with your link.`)) return;
+    try{ await rpc("qz_trainer_remove", { p_email: em }); toast("Removed"); learners(); }catch(e){ toast(e.message); } });
+}
+
+async function learnerDetail(){
+  const m = location.hash.match(/^#learner\/([^/]+)(?:\/(.+))?$/); if(!m) return learners();
+  const em = decodeURIComponent(m[1]), who = m[2] ? decodeURIComponent(m[2]) : null;
+  app.innerHTML = `<p class="note">Loading…</p>`;
+  let D; try{ D = await rpc("qz_trainer_learner", { p_email: em, p_trainer: who }); }catch(e){ app.innerHTML = `<p class="err">${esc(e.message)}</p>`; return; }
+  const back = who ? "#learners/t/" + encodeURIComponent(who) : "#learners";
+  const when = d => new Date(d).toLocaleString([], { dateStyle:"medium", timeStyle:"short" });
+  app.innerHTML = `<a href="${back}" class="note">← All learners</a>
+    <div class="row" style="margin:8px 0 14px"><h2 class="grow">${esc(D.name || em.split("@")[0])} <span class="note">${esc(em)}</span></h2><span class="note">Sharing since ${fmtDate(D.linked_at)}</span></div>
+    ${!D.attempts.length && !D.tests.length ? `<div class="card"><b>No practice yet.</b><p class="note" style="margin-top:6px">Their practice shows up here as soon as they start.</p></div>` : `
+    <div class="row" style="gap:14px;align-items:flex-start;flex-wrap:wrap">
+      <div class="card grow" style="flex:1 1 320px"><h3>Score by pack</h3>
+        ${D.packs.map(p => `<div style="margin-top:10px"><div class="row"><span class="grow">${esc(p.pack)}</span><span class="note">${p.answered} answered</span></div>${lrnBar(p.pct)}</div>`).join("") || `<p class="note" style="margin-top:6px">No practice packs yet.</p>`}</div>
+      <div class="card grow" style="flex:1 1 320px"><h3>Questions they keep missing</h3>
+        ${D.missed.length ? `<ol style="margin:10px 0 0 18px">${D.missed.map(q => `<li style="margin-bottom:8px">${esc(q.text.length > 160 ? q.text.slice(0,160) + "…" : q.text)}<div class="note">Missed ${q.missed} of ${q.seen} · ${esc(q.pack)}</div></li>`).join("")}</ol>` : `<p class="note" style="margin-top:6px">Nothing missed yet. 🎉</p>`}</div></div>
+    ${D.tests.length ? `<h3 style="margin:22px 0 10px">Star tests</h3><div class="card" style="padding:0;overflow:auto"><table class="t"><tr><th>Date</th><th>Test</th><th>Score</th><th>Result</th><th>Time</th></tr>
+      ${D.tests.map(t => `<tr><td>${when(t.at)}</td><td>${esc(t.pack)}</td><td>${t.pct}%</td><td>${t.passed ? `<span class="pill">Passed</span>` : `<span class="pill bad">Not yet</span>`}</td><td>${lrnMins(Math.round((t.secs||0)/60))}</td></tr>`).join("")}</table></div>` : ""}
+    <h3 style="margin:22px 0 10px">Recent practice</h3><div class="card" style="padding:0;overflow:auto"><table class="t"><tr><th>Date</th><th>Pack</th><th>Type</th><th>Score</th><th>Time</th></tr>
+      ${D.attempts.map(a => `<tr><td>${when(a.at)}</td><td>${esc(a.pack)}</td><td>${a.mode === "mock" ? "Mock exam" : "Practice"}</td><td>${a.score}/${a.total} <span class="note">(${a.pct}%)</span></td><td>${lrnMins(Math.round((a.secs||0)/60))}</td></tr>`).join("") || `<tr><td colspan="5" class="note">No practice packs yet.</td></tr>`}</table></div>`}`;
+}
+
+/* admin: add or remove learners for a trainer */
+function adminLearners(em, n){
+  modal(`<h3>👥 Learners for ${esc(em)}</h3><p class="note" style="margin-top:6px">${n || 0} linked now. Add the learners this trainer has paid for. The trainer then sees their practice from today on. Learners also see that their progress is shared.</p>
+    <label>Learner emails (one per line, or separated by commas)</label><textarea id="ale" rows="6" placeholder="learner1@gmail.com&#10;learner2@gmail.com"></textarea>
+    <div class="row" style="gap:8px;margin-top:12px"><button class="btn grow" id="ala">Add learners</button><button class="btn line grow" id="alr">Remove these</button></div>
+    <a class="btn line" style="width:100%;margin-top:10px" href="#learners/t/${encodeURIComponent(em)}" id="alv">See this trainer's learners</a>`);
+  const go = async action => { const list = $("ale").value.split(/[\s,;]+/).map(s => s.trim()).filter(Boolean); if(!list.length) return toast("Add at least one email");
+    try{ const r = await rpc("qz_admin_trainer_learners", { p_trainer: em, p_emails: list, p_action: action });
+      closeModal(); toast(`${action === "add" ? "Added" : "Removed"} ${r.changed}` + (r.skipped.length ? `. Skipped: ${r.skipped.join(", ")}` : "")); admin(); }catch(e){ toast(e.message); } };
+  $("ala").onclick = () => go("add"); $("alr").onclick = () => go("remove"); $("alv").onclick = () => closeModal();
 }
 
 /* ================= router ================= */
@@ -737,7 +856,7 @@ function route(){
   hideTip();
   document.body.classList.remove("live", "libpage"); $("nav").classList.remove("hide");
   const [v, id] = (location.hash.slice(1) || "library").split("/");
-  document.querySelectorAll("#nav a").forEach(a => a.classList.toggle("on", a.dataset.v === v || (v==="report"&&a.dataset.v==="reports")));
+  document.querySelectorAll("#nav a").forEach(a => a.classList.toggle("on", a.dataset.v === v || (v==="report"&&a.dataset.v==="reports") || (v==="learner"&&a.dataset.v==="learners")));
   window.scrollTo(0,0);
   if(["library","edit","reports","report",""].includes(v)) scheduleTip(v === "report" ? "reports" : v || "library");
   if(v === "edit") return editor(id);
@@ -749,6 +868,8 @@ function route(){
   if(v === "billing") return billing();
   if(v === "admin") return admin();
   if(v === "packs") return packsAdmin();
+  if(v === "learners") return learners();
+  if(v === "learner") return learnerDetail();
   return library();
 }
 

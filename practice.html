@@ -141,6 +141,9 @@ async function loadUser(){
   const { data:{ session } } = await sb.auth.getSession(); USER = session && session.user;
   $("acct").innerHTML = USER ? `<span class="acct-email">${esc(USER.email)} · </span><a href="#" id="so" style="color:#9fd8bd">Sign out</a>` : `<a href="#" id="si" style="color:#9fd8bd">Sign in</a>`;
   if(USER) $("so").onclick = async e => { e.preventDefault(); await sb.auth.signOut(); location.reload(); };
+  if(USER) rpc("qz_my_trainers").then(T => { if(!T || !T.length || !USER || $("mytr")) return;
+    $("acct").insertAdjacentHTML("afterbegin", `<a href="#" id="mytr" style="color:#9fd8bd">👥 My trainer</a> · `);
+    $("mytr").onclick = e => { e.preventDefault(); myTrainers(); }; }).catch(() => {});
   else $("si").onclick = e => { e.preventDefault(); signInDialog(); };
 }
 /* Sign-in must return to a URL with NO #route: Supabase adds "#access_token=..." and a second "#" hides it.
@@ -688,12 +691,67 @@ async function certModal(c){
   };
 }
 
+/* ---------- trainer link (?t=CODE): a learner agrees to share their progress with a trainer ---------- */
+function trainerCode(){
+  const qs = new URLSearchParams(location.search), t = qs.get("t");
+  if(t){ try{ sessionStorage.setItem("qz_trainer", t.toLowerCase()); }catch(e){}
+    qs.delete("t"); history.replaceState(null, "", location.pathname + (qs.toString() ? "?" + qs : "") + location.hash);
+    return t.toLowerCase(); }
+  try{ return sessionStorage.getItem("qz_trainer") || ""; }catch(e){ return ""; }
+}
+const forgetTrainer = () => { try{ sessionStorage.removeItem("qz_trainer"); }catch(e){} };
+async function trainerInvite(){
+  const code = trainerCode(); if(!code) return;
+  let inv = null; try{ inv = await rpc("qz_trainer_invite_get", { p_code: code }); }catch(e){}
+  if(!inv){ forgetTrainer(); toast("This invite link is not valid. Ask your trainer for a new one."); return; }
+  const who = esc(inv.name);
+  const shared = `<ul style="margin:10px 0 0 18px;font-size:15px;line-height:1.5"><li>Your name and email address</li><li>Which packs you practise, your scores and time spent</li><li>Your star test results and the questions you miss</li></ul>
+    <p class="note" style="margin-top:8px">Only practice from today on. Your payments stay private. You can stop sharing at any time.</p>`;
+  if(!USER){
+    modal(`<h3>👥 ${who} invited you to QuizPadi</h3><p style="margin-top:6px">Sign in, then say yes to share your practice progress with ${who}. They will see:</p>${shared}
+      <button class="btn big line" id="tg" style="width:100%;margin-top:14px">Continue with Google</button>
+      <button class="btn big line" id="tm" style="width:100%;margin-top:10px">Continue with Microsoft</button>
+      <button class="btn line" id="tno" style="width:100%;margin-top:10px">Not now</button>`);
+    $("tg").onclick = () => oauth("google", location.hash); $("tm").onclick = () => oauth("azure", location.hash);
+    $("tno").onclick = () => { forgetTrainer(); closeModal(); };
+    return;
+  }
+  let me = null; try{ me = await rpc("qz_lead_me"); }catch(e){}
+  const nm = (USER.user_metadata && (USER.user_metadata.full_name || USER.user_metadata.name)) || "";
+  modal(`<h3>👥 Share your progress with ${who}?</h3><p style="margin-top:6px">${who} will see:</p>${shared}
+    ${me ? "" : `<label style="display:block;margin-top:12px">Your name, so ${who} knows it's you<input id="tnm" value="${esc(nm)}" style="margin-top:4px"></label>`}
+    <button class="btn big" id="tyes" style="width:100%;margin-top:14px">Yes, share my progress</button>
+    <button class="btn line" id="tno" style="width:100%;margin-top:10px">No thanks</button>`);
+  $("tno").onclick = () => { forgetTrainer(); closeModal(); };
+  $("tyes").onclick = async () => {
+    const n = $("tnm") ? $("tnm").value.trim() : "";
+    if($("tnm") && !n) return toast("Please type your name");
+    $("tyes").disabled = true;
+    try{
+      if(!me) await rpc("qz_lead_save", { p_name: n, p_role: "student", p_opt_in: false, p_source: "trainer-link", p_pack: null });
+      const r = await rpc("qz_trainer_join", { p_code: code });
+      forgetTrainer(); closeModal(); toast(`Done 🎉 ${r && r.name ? r.name : inv.name} can now follow your progress.`); loadUser();
+    }catch(e){ $("tyes").disabled = false; toast(QZ.friendly ? QZ.friendly(e) : e.message); }
+  };
+}
+async function myTrainers(){
+  let T = []; try{ T = await rpc("qz_my_trainers"); }catch(e){ return toast(e.message); }
+  if(!T.length){ closeModal(); return toast("You are not sharing your progress with anyone."); }
+  modal(`<h3>👥 Who can see your progress</h3><p class="note" style="margin-top:6px">These trainers can see your practice scores, time spent and star test results from the day you joined them.</p>
+    ${T.map(t => `<div class="row" style="margin-top:12px;gap:10px;align-items:center"><div class="grow"><b>${esc(t.name)}</b><div class="note">Since ${fmtDate(t.since)}${t.how === "admin" ? " · added by QuizPadi" : ""}</div></div>
+      <button class="btn sm line" data-k="${esc(t.key)}">Stop sharing</button></div>`).join("")}`);
+  document.querySelectorAll(".mbox [data-k]").forEach(b => b.onclick = async () => {
+    if(!confirm("Stop sharing your progress with this trainer? They will no longer see any of your practice.")) return;
+    try{ await rpc("qz_trainer_leave", { p_key: b.dataset.k }); toast("Stopped sharing"); loadUser(); myTrainers(); }catch(e){ toast(e.message); } });
+}
+
 /* ---------- free practice: pending answers + lead details ---------- */
 async function afterSignIn(){
   if(!USER) return;
   let pend = null; try{ pend = JSON.parse(sessionStorage.getItem("qz_free_pending") || "null"); }catch(e){}
   if(pend && pend.pack){ sessionStorage.removeItem("qz_free_pending");
     try{ await rpc("qz_pack_save", { p_pack: pend.pack, p_mode: "practice", p_results: pend.res, p_duration: pend.dur }); }catch(e){} }
+  if(trainerCode()) return;   // the trainer invite asks for their name instead
   if(!pend && !/^#\/(p\/|free)/.test(location.hash) && location.pathname.indexOf("free") < 0) return;
   let me = null; try{ me = await rpc("qz_lead_me"); }catch(e){ return; }
   if(me) return;
@@ -726,7 +784,7 @@ async function route(){
   if(ref && pk){ history.replaceState(null, "", location.pathname + "#/p/" + pk); await verify(ref, pk); }
   groupCode(); window.addEventListener("hashchange", route);
   // Links back to the page we're already on (Stop, Back) don't fire hashchange, so route them by hand.
-  document.addEventListener("click", e => { const a = e.target.closest && e.target.closest('a[href^="#/"]'); if(a && a.getAttribute("href") === location.hash){ e.preventDefault(); route(); } }); await afterSignIn(); route(); fillProof();
+  document.addEventListener("click", e => { const a = e.target.closest && e.target.closest('a[href^="#/"]'); if(a && a.getAttribute("href") === location.hash){ e.preventDefault(); route(); } }); await afterSignIn(); route(); fillProof(); trainerInvite();
 })();
 </script>
 <script>window.goatcounter={path:function(p){return "quizpadi"+p}}</script><script data-goatcounter="https://coachay.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
