@@ -355,7 +355,7 @@ const LEVELS=[
 {id:"advanced",name:"Advanced",blurb:"Threat hunting, malware analysis basics, detection engineering, red and blue team labs, career capstone."}];
 
 {
-const RULES={pass:70,check:50,testTries:3,examTries:2,examMins:25,examQs:20,testPer:2};
+const RULES={pass:70,check:50,testTries:3,examTries:2,examMins:25,examPrice:4500,examQs:20,testPer:2};
 const KEY="qpa_academy_v1";
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -446,7 +446,7 @@ function course(){
       <div class="card rules"><h3>How it works</h3><ul>
       <li>Each module ends with a free quick check. Get at least half right to open the next module, and retry as often as you need.</li>
       <li>Level test: ${RULES.testTries} attempts, ${RULES.pass}% to pass. Your trainer can give extra attempts.</li>
-      <li>Final exam: paid, ${RULES.examMins} minutes, ${RULES.examQs} questions picked at random, ${RULES.examTries} attempts per payment.</li>
+      <li>Final exam: ₦${RULES.examPrice.toLocaleString("en-NG")} for ${RULES.examTries} attempts (free for December class students), ${RULES.examMins} minutes, ${RULES.examQs} questions picked at random, ${RULES.examTries} attempts per payment.</li>
       <li>Pass the exam and get a certificate with a check code.</li></ul></div>
     </aside></div>`;
   const sk=$("#skip");if(sk)sk.onclick=()=>{allLessons.forEach(k=>S.done[k]=true);M.forEach(m=>{if(!passed(m.n))S.checks[m.n]={s:m.qs.length,t:m.qs.length,ok:true}});save();route()};
@@ -526,7 +526,8 @@ function exam(){
   else if(!S.test.passed)body=`<div class="note">Pass the level test first. The exam opens after that.</div><a class="btn" href="#test">Go to the level test</a>`;
   else if(!ex.paid||left<=0)body=`${ex.used?`<div class="note bad">You used both attempts. Best score: <b>${ex.best}%</b>. Pay again for ${RULES.examTries} more attempts.</div>`:""}
     <div class="facts"><div><b>${RULES.examQs}</b><span>questions</span></div><div><b>${RULES.examMins} min</b><span>time limit</span></div><div><b>${RULES.examTries}</b><span>attempts per payment</span></div></div>
-    <div class="pay"><div><b>Exam fee</b><span>Coach AY sets the price</span></div><button class="btn big" id="pay">Unlock exam</button></div>
+    <div class="pay"><div><b>Exam fee: ₦${RULES.examPrice.toLocaleString("en-NG")}</b><span>Covers ${RULES.examTries} attempts</span></div><button class="btn big" id="pay">Pay ₦${RULES.examPrice.toLocaleString("en-NG")} and unlock</button></div>
+    <p class="mute small">In Coach AY's December class? Your exam is free. It unlocks by itself once you sign in with the email on the class list.</p>
     <p class="mute small">Preview only: this button unlocks the exam without any payment. In the live version it opens Paystack checkout.</p>`;
   else body=`<div class="facts"><div><b>${RULES.examQs}</b><span>questions</span></div><div><b>${RULES.examMins} min</b><span>time limit</span></div><div><b>${left}</b><span>attempt${left>1?"s":""} left</span></div></div>
     <ul class="mute"><li>Questions are picked at random from every module, and answers come in a random order.</li><li>The timer keeps running if you leave the page.</li><li>You see your score at the end, not the answers.</li></ul><button class="btn big" id="start">Start the final exam</button>`;

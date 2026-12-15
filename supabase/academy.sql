@@ -123,3 +123,41 @@ grant execute on function public.qa_progress(text), public.qa_lesson_done(text,t
   public.qa_test_start(text,int), public.qa_test_finish(text,int,int), public.qa_grant_attempt(text,text), public.qa_students(text),
   public.qa_can_manage(text)
   to authenticated;
+
+-- Free exam access (for example, everyone in Coach AY's December 2026 class).
+-- An admin adds emails; those learners skip the exam payment and get the
+-- same 2 attempts a payment gives.
+create table if not exists public.qz_academy_free (
+  email      text not null,
+  course_id  text not null,
+  reason     text not null default 'December 2026 class',
+  added_at   timestamptz not null default now(),
+  primary key (email, course_id)
+);
+alter table public.qz_academy_free enable row level security;
+drop policy if exists qa_free_read on public.qz_academy_free;
+create policy qa_free_read on public.qz_academy_free for select
+  using (email = public.qz_me() or public.qz_is_admin());
+
+create or replace function public.qa_add_free(emails text[], c text, why text default 'December 2026 class')
+returns int language plpgsql security definer set search_path = public as $$
+declare n int;
+begin
+  if not public.qz_is_admin() then raise exception 'NOT_ALLOWED'; end if;
+  insert into qz_academy_free(email, course_id, reason)
+    select distinct lower(trim(e)), c, why from unnest(emails) e where trim(e) <> ''
+    on conflict do nothing;
+  get diagnostics n = row_count;
+  return n;
+end $$;
+
+create or replace function public.qa_is_free(c text)
+returns boolean language sql stable security definer set search_path = public as $$
+  select exists (select 1 from qz_academy_free where email = public.qz_me() and course_id = c) $$;
+
+grant execute on function public.qa_add_free(text[],text,text), public.qa_is_free(text) to authenticated;
+
+-- Exam pack (insert at go-live, unpublished first so only the admin can test it):
+-- insert into qz_packs (id, title, ladder, level, price_ngn, attempts, pass_pct, published, ...)
+--   values ('academy-cyber-foundation', 'QuizPadi Academy: Cybersecurity Foundation final exam',
+--           'academy-cyber', 1, 4500, 2, 70, false, ...);
