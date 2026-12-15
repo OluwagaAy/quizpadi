@@ -5,12 +5,13 @@
 -- payment code is needed: the Foundation exam is a qz_packs row with
 -- ladder = 'academy-cyber', level = 1, attempts = 2, pass_pct = 70.
 -- Only new tables are created here; no existing table is altered.
+-- Apply after supabase/trainer_view.sql: trainers see and help only their own learners.
 
 create table if not exists public.qz_academy_progress (
   email        text not null,
   course_id    text not null,
   lessons      jsonb not null default '{}'::jsonb,   -- {"1-0":true,...}
-  checks       jsonb not null default '{}'::jsonb,   -- {"1":3,...}
+  checks       jsonb not null default '{}'::jsonb,   -- {"1":{"s":7,"t":10,"ok":true},...}
   test_used    int  not null default 0,
   test_extra   int  not null default 0,
   test_best    int,
@@ -44,13 +45,28 @@ begin
    where email = public.qz_me() and course_id = c;
 end $$;
 
-create or replace function public.qa_check_score(c text, module int, score int)
-returns void language plpgsql security definer set search_path = public as $$
+-- Saves a module quick check. Pass mark: at least half right.
+-- A module opens only when the module before it has a passed check,
+-- and a pass, once earned, stays.
+drop function if exists public.qa_check_score(text,int,int);
+create or replace function public.qa_check_score(c text, module int, score int, total int, pass_pct int default 50)
+returns boolean language plpgsql security definer set search_path = public as $$
+declare r public.qz_academy_progress; prev jsonb; ok boolean; was boolean; best int;
 begin
-  perform public.qa_progress(c);
+  if total < 1 or score < 0 or score > total then raise exception 'BAD_SCORE'; end if;
+  r := public.qa_progress(c);
+  if module > 1 and coalesce((r.checks -> (module - 1)::text ->> 'ok')::boolean, false) = false then
+    raise exception 'MODULE_LOCKED';
+  end if;
+  prev := r.checks -> module::text;
+  was := coalesce((prev ->> 'ok')::boolean, false);
+  ok := was or score * 100 >= total * pass_pct;
+  best := greatest(score, case when was then coalesce((prev ->> 's')::int, 0) else 0 end);
   update qz_academy_progress
-     set checks = checks || jsonb_build_object(module::text, greatest(0, least(score, 3))), updated_at = now()
+     set checks = checks || jsonb_build_object(module::text, jsonb_build_object('s', best, 't', total, 'ok', ok)),
+         updated_at = now()
    where email = public.qz_me() and course_id = c;
+  return ok;
 end $$;
 
 -- Starts a level-test attempt; refuses when attempts are used up.
@@ -79,11 +95,19 @@ begin
   return pct >= pass_pct;
 end $$;
 
+-- True for an admin, or for a trainer linked to this learner in the
+-- trainer view (needs supabase/trainer_view.sql applied first).
+create or replace function public.qa_can_manage(student text)
+returns boolean language sql stable security definer set search_path = public as $$
+  select public.qz_is_admin() or exists (
+    select 1 from qz_trainer_learners
+     where trainer_email = public.qz_me() and learner_email = lower(student)) $$;
+
 -- Trainer gives a student one more level-test attempt.
 create or replace function public.qa_grant_attempt(student text, c text)
 returns void language plpgsql security definer set search_path = public as $$
 begin
-  if not public.qz_is_admin() then raise exception 'NOT_ALLOWED'; end if;
+  if not public.qa_can_manage(student) then raise exception 'NOT_ALLOWED'; end if;
   insert into qz_academy_progress(email, course_id, test_extra) values (lower(student), c, 1)
     on conflict (email, course_id) do update set test_extra = qz_academy_progress.test_extra + 1, updated_at = now();
 end $$;
@@ -91,8 +115,11 @@ end $$;
 -- Trainer list of students on a course.
 create or replace function public.qa_students(c text)
 returns setof public.qz_academy_progress language sql stable security definer set search_path = public as $$
-  select * from qz_academy_progress where course_id = c and public.qz_is_admin() order by updated_at desc $$;
+  select * from qz_academy_progress
+   where course_id = c and (public.qz_is_admin() or public.qa_can_manage(email))
+   order by updated_at desc $$;
 
-grant execute on function public.qa_progress(text), public.qa_lesson_done(text,text), public.qa_check_score(text,int,int),
-  public.qa_test_start(text,int), public.qa_test_finish(text,int,int), public.qa_grant_attempt(text,text), public.qa_students(text)
+grant execute on function public.qa_progress(text), public.qa_lesson_done(text,text), public.qa_check_score(text,int,int,int,int),
+  public.qa_test_start(text,int), public.qa_test_finish(text,int,int), public.qa_grant_attempt(text,text), public.qa_students(text),
+  public.qa_can_manage(text)
   to authenticated;
