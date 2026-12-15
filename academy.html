@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QuizPadi Academy preview</title>
+<meta name="claude:search" content="A preview of an online cybersecurity academy where students read short plain-English lessons, take free quick checks, sit a level test with limited attempts and a timed final exam, then get a certificate with a check code. It has a trainer view for granting extra attempts. Dark green and emerald learning platform, like a course site or LMS.">
+<meta name="description" content="Cybersecurity courses in plain words with tests, a final exam and a verifiable certificate.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--ink:#06130f;--em:#19c37d;--em-d:light-dark(#0b7a4f,#3ddc97);--em-l:light-dark(#e6f7ef,#0f3326);--bg:light-dark(#f3f7f5,#08110e);--card:light-dark(#fff,#0f1d18);--txt:light-dark(#10201a,#e6efe9);--mute:light-dark(#5a6b63,#9fb3aa);--line:light-dark(#dde8e2,#24372f);--bad:#e5484d;--badl:light-dark(#fdf0f0,#3a1517);--warn:#f5a524;--tipl:light-dark(#fff7e6,#33280f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Sora,Inter,sans-serif;line-height:1.15;margin:0 0 .5em}
+h2{font-size:22px}h3{font-size:17px}
+a{color:var(--em-d)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+.narrow{max-width:800px;padding-top:22px;padding-bottom:40px}
+.top{background:var(--ink);color:#fff;position:sticky;top:0;z-index:5}
+.top .wrap{display:flex;align-items:center;gap:14px;min-height:60px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font:800 18px Sora;color:#fff;text-decoration:none}
+.brand svg{width:32px;height:32px}
+.brand small{font:600 11px Inter;background:var(--em);color:var(--ink);padding:2px 7px;border-radius:99px}
+.tabs{display:flex;gap:4px;margin-left:auto;overflow-x:auto}
+.tabs a{color:#cfe3da;text-decoration:none;padding:9px 12px;border-radius:9px;font-weight:600;font-size:15px;white-space:nowrap}
+.tabs a.on{background:#12302a;color:#fff}
+.preview{background:var(--warn);color:#2a1d00;font-size:13px;text-align:center;padding:6px 12px}
+.hero{background:linear-gradient(135deg,#06130f 0%,#0f3b2a 100%);color:#fff;padding:36px 0 40px}
+.hgrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:36px;align-items:center}
+.hero h1{font-size:clamp(32px,5vw,50px);line-height:1.05}
+.kick{font-size:13px;font-weight:600;color:var(--em-d);margin:0 0 6px}.hero .kick{color:#7de8b5}
+.lead{font-size:17px;color:#d6e7df;max-width:60ch}
+.prog{height:10px;background:#12302a;border-radius:99px;overflow:hidden;margin-top:18px}.prog div{height:100%;background:var(--em);border-radius:99px}
+.pl{font-size:14px;color:#b8d2c6;margin:6px 0 16px}
+.path{display:grid;gap:10px;background:#0b241c;border:1px solid #1e4a3b;border-radius:18px;padding:16px}
+.step{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:12px;background:#0f2e24;color:#cfe3da;text-decoration:none;font:700 17px Sora}
+.step i{font-style:normal;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#12302a;border:2px solid #2a5a49;flex:none}
+.step.now{background:#134231;color:#fff}.step.now i{border-color:var(--em);color:var(--em)}
+.step.ok i{background:var(--em);border-color:var(--em);color:var(--ink)}
+.two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;padding-top:28px;padding-bottom:48px}
+.mods{display:grid;gap:10px}
+.mod{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;color:var(--txt);text-decoration:none}
+a.mod:hover{border-color:var(--em)}
+.mod .num{flex:none;width:40px;height:40px;border-radius:11px;background:var(--em-l);color:var(--em-d);display:grid;place-items:center;font:800 17px Sora}
+.mod b{display:block;font-size:16px}.mod small{color:var(--mute);font-size:13px}
+.mod .st{font-size:13px;font-weight:700;color:var(--mute);white-space:nowrap}.mod .st.ok{color:var(--em-d)}
+.mod.off{opacity:.55}
+.grow{flex:1}
+.lvl{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:14px;margin-bottom:10px;opacity:.7}
+.lvl.open{opacity:1;border:2px solid var(--em)}
+.lh{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.lh b{font:800 17px Sora}.lh span{font-size:13px;color:var(--mute)}
+.lvl p{margin:6px 0 0;font-size:14px;color:var(--mute)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px}
+.rules ul{margin:0;padding-left:20px;font-size:15px}.rules li{margin-bottom:6px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:11px;border:2px solid var(--em);background:var(--em);color:var(--ink);font:700 15px Inter;text-decoration:none;cursor:pointer}
+.btn.line{background:transparent;color:var(--em-d);border-color:var(--em)}.hero .btn.line{color:#7de8b5}
+.btn.sm{min-height:38px;padding:6px 12px;font-size:14px}
+.btn.big{min-height:50px;font-size:16px;padding:12px 22px}
+.btn:focus-visible,.ch:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0}.between{justify-content:space-between}
+.back{display:inline-block;margin-bottom:12px;text-decoration:none;font-weight:600}
+.h1s{font-size:clamp(28px,4vw,40px)}
+.les h2{font-size:24px}.les p{margin:0 0 12px}
+.plain{background:var(--em-l);border-radius:12px;padding:12px 14px;margin:14px 0 10px}
+.tip{background:var(--tipl);border-radius:12px;padding:12px 14px;margin-bottom:14px}
+.plain p,.tip p{margin:4px 0 0}
+.mute{color:var(--mute)}.small{font-size:13px}.hide{display:none}
+.q{padding:14px 0;border-top:1px solid var(--line)}.q:first-child{border-top:0}
+.qt{font:700 17px/1.45 Sora;margin:0 0 4px}
+.ch{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:11px 14px;margin-top:9px;font:500 16px Inter;color:var(--txt);cursor:pointer}
+.ch .k{flex:none;width:28px;height:28px;border-radius:8px;background:var(--line);display:grid;place-items:center;font-weight:800}
+.ch.sel{border-color:var(--em-d)}.ch.sel .k{background:var(--em-d);color:#fff}
+.ch.right{border-color:var(--em);background:var(--em-l)}.ch.right .k{background:var(--em);color:var(--ink)}
+.ch.wrong{border-color:var(--bad);background:var(--badl)}.ch.wrong .k{background:var(--bad);color:#fff}
+.ch:disabled{cursor:default}
+.ex{font-size:14px;color:var(--mute);margin:8px 0 0}
+.res{font-size:17px;margin-top:12px}
+.note{border-radius:12px;padding:12px 14px;margin-bottom:14px;background:var(--em-l)}.note.ok{background:var(--em-l);border-left:5px solid var(--em)}.note.bad{background:var(--badl);border-left:5px solid var(--bad)}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.facts div{background:var(--bg);border-radius:12px;padding:12px;text-align:center}.facts b{display:block;font:800 26px Sora}.facts span{font-size:13px;color:var(--mute)}
+.pay{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border:2px dashed var(--line);border-radius:14px;padding:14px}
+.pay b{display:block;font:800 18px Sora}.pay span{font-size:14px;color:var(--mute)}
+.bar{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;position:sticky;top:60px;background:var(--card);padding:8px 0;border-bottom:1px solid var(--line);font-weight:600;font-size:14px;z-index:2}
+.clock{font:800 16px Sora;color:var(--em-d)}.clock.low{color:var(--bad)}
+.certc{background:#06130f;padding:14px;border-radius:18px;margin-bottom:16px}
+.cin{border:2px solid var(--em);border-radius:12px;padding:clamp(18px,4vw,36px);color:#e6efe9;text-align:center;background:radial-gradient(circle at top,#12302a,#06130f 70%)}
+.cl{display:flex;align-items:center;justify-content:center;gap:10px;font:800 18px Sora}.cl svg{width:40px;height:40px}
+.cs{color:#7de8b5;font-weight:600;margin:18px 0 6px}
+.cn{font:800 clamp(26px,5vw,40px) Sora;color:#fff;margin:0 0 10px}
+.cf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:20px 0 12px}.cf span{display:block;font-size:12px;color:#9fb3aa}.cf b{font-size:15px;overflow-wrap:anywhere}
+.cv{font-size:13px;color:#9fb3aa;margin:0}
+input{font:16px Inter;padding:10px 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--txt);min-height:44px}
+.okt{color:var(--em-d);font-weight:600}.badt{color:var(--bad);font-weight:600}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}th{font-size:13px;color:var(--mute)}
+.mini{height:6px;background:var(--line);border-radius:99px;overflow:hidden;margin-bottom:4px;width:110px}.mini div{height:100%;background:var(--em)}
+footer{text-align:center;font-size:13px;color:var(--mute);padding:10px 12px 30px}
+@media(max-width:860px){.hgrid,.two{grid-template-columns:minmax(0,1fr)}.hero{padding:26px 0 30px}}
+@media(max-width:600px){.facts,.cf{grid-template-columns:minmax(0,1fr)}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute);font-size:13px}.stack td:empty{display:none}.tabs a{padding:8px 9px;font-size:14px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top"><div class="wrap">
+ <a class="brand" href="#course"><svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="24" fill="#06130f"/><g transform="translate(4 4) scale(.92)"><circle cx="48" cy="48" r="28" fill="none" stroke="#fff" stroke-width="10"/><circle cx="39" cy="42" r="4.5" fill="#19c37d"/><circle cx="57" cy="42" r="4.5" fill="#19c37d"/><path d="M38 56 Q48 65 58 56 L82 82" fill="none" stroke="#19c37d" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g></svg>QuizPadi Academy <small>Preview</small></a>
+ <nav class="tabs"><a href="#course">Course</a><a href="#test">Level test</a><a href="#exam">Final exam</a><a href="#certificate">Certificate</a><a href="#trainer">Trainer</a></nav>
+</div></header>
+<div class="preview">Preview: progress saves in this browser only, no real payments, nothing is live yet.</div>
+<main id="app"><div class="wrap narrow"><p>Loading the course…</p></div></main>
+<footer>QuizPadi Academy · Cybersecurity in plain words · Taught by Coach AY</footer>
+<script>
+const COURSE={
+id:"cyber-foundation",
+title:"Cybersecurity Foundation",
+level:"Foundation",
+by:"Coach AY",
+modules:[
+{n:1,title:"Security basics",lessons:[
+{t:"What cybersecurity protects",b:["Cybersecurity is about keeping information and systems safe. Every rule, tool and job in this field comes back to three goals, called the CIA triad.","Confidentiality means only the right people can see the data, like your bank PIN. Integrity means nobody changes the data without permission, like a hacker editing your exam score. Availability means the system works when people need it, like a hospital system that must stay up at night.","When you hear about any attack, ask which of the three it hurts. Ransomware hurts availability. A data leak hurts confidentiality. A fake bank transfer that changes amounts hurts integrity."],p:"Security protects three things: who can see data, whether it stays correct, and whether it is there when needed.",tip:"Exams love asking which part of CIA an attack hits. Read the question for the word that is harmed: seen, changed or stopped."},
+{t:"Passwords, phishing and malware",b:["Most attacks start with a person, not a computer. Phishing is a fake message that tricks you into clicking a link or giving away details. When it comes by SMS it is called smishing, and by phone call it is called vishing.","Malware is any bad software. A virus attaches to files, a worm spreads by itself across a network, and ransomware locks your files and asks for money.","Strong passwords are long, unique for each site, and backed by multi-factor authentication (MFA). MFA means a second proof, like a code on your phone, so a stolen password alone is not enough."],p:"People are the first target. Fake messages, bad software and weak passwords are the usual way in.",tip:"If an answer option mentions MFA as the fix for stolen passwords, it is usually right."}],
+qs:[
+["A hacker changes a student's exam score in the school database. Which part of the CIA triad is harmed?",["Confidentiality","Integrity","Availability","Authentication"],1,"The data was changed without permission, so integrity is harmed."],
+["Ransomware locks a company's files so staff cannot work. Which part of CIA is hit first?",["Availability","Integrity","Confidentiality","Non-repudiation"],0,"Staff cannot reach their files, so availability is hit."],
+["You get an SMS saying your bank account is blocked, with a link to 'fix it'. What is this?",["Vishing","Smishing","Spam filtering","Baiting"],1,"Phishing by SMS is called smishing."],
+["Which malware spreads across a network by itself without a user opening a file?",["Virus","Worm","Trojan","Adware"],1,"A worm copies itself across networks on its own."],
+["What is the best extra protection if a user's password is stolen?",["A longer screen timeout","Multi-factor authentication","A new email address","Clearing browser history"],1,"MFA asks for a second proof, so the stolen password alone does not work."],
+["A caller pretends to be from IT and asks for your password. What is this?",["Vishing","Tailgating","Smishing","Shoulder surfing"],0,"Phishing by voice call is vishing."]]},
+{n:2,title:"Networking",lessons:[
+{t:"How devices talk",b:["Every device on a network has an IP address, like a house number. A router connects different networks together and sends traffic the right way, for example from your home Wi-Fi to the internet.","DNS turns names into IP addresses, so when you type quizpadi.com your computer asks DNS for the number behind the name.","Ports are like doors on a computer for different services. Remember these: 22 is SSH (remote login), 80 is HTTP, 443 is HTTPS (secure web), 3389 is RDP (Windows remote desktop), 53 is DNS."],p:"IP addresses find devices, DNS turns names into addresses, and ports are doors for each service.",tip:"Port numbers come up in almost every exam. Learn 22, 53, 80, 443 and 3389 by heart."},
+{t:"Subnets and the OSI model",b:["A subnet splits a network into smaller groups. The number after the slash says how big it is. A /24 network gives 254 usable hosts. A /25 gives 126, a /27 gives 30 and a /28 gives 14.","If a Windows computer cannot reach a DHCP server, it gives itself an address starting with 169.254. That is called APIPA, and it is a sign of a network problem.","The OSI model has 7 layers that describe how data moves: Physical, Data Link, Network, Transport, Session, Presentation, Application. Routers work at layer 3 (Network). Switches work at layer 2 (Data Link)."],p:"Subnets cut networks into sizes, 169.254 means no DHCP, and OSI has 7 layers from cables up to apps.",tip:"For host counts, use 2 to the power of the free bits, minus 2. A /27 leaves 5 bits: 32 minus 2 is 30."}],
+qs:[
+["Which port does HTTPS use by default?",["80","22","443","3389"],2,"HTTPS uses port 443."],
+["What does DNS do?",["Encrypts web traffic","Turns domain names into IP addresses","Gives out IP addresses","Blocks malware"],1,"DNS resolves names like quizpadi.com to IP addresses."],
+["How many usable hosts are in a /24 network?",["256","254","128","126"],1,"A /24 has 256 addresses, minus network and broadcast, so 254 usable."],
+["A PC shows the IP address 169.254.10.5. What does this most likely mean?",["It has a public IP","It could not reach a DHCP server","It is using IPv6","It is a router"],1,"169.254 is APIPA, given when DHCP is not reachable."],
+["At which OSI layer does a router work?",["Layer 1","Layer 2","Layer 3","Layer 7"],2,"Routers work at layer 3, the Network layer."],
+["Which port is used for Windows Remote Desktop (RDP)?",["3389","21","25","53"],0,"RDP uses port 3389."]]},
+{n:3,title:"Linux and Windows essentials",lessons:[
+{t:"Linux commands that matter",b:["Security tools often run on Linux, so you need a few commands. pwd shows where you are. ls -la lists all files, including hidden ones, with their permissions. grep searches for words inside files, which is great for logs.","Important folders: /etc holds settings, /var/log holds logs, /tmp holds temporary files and is a favourite hiding place for attackers. The root user is the all-powerful admin, and sudo lets a normal user run one command as root.","Permissions use numbers: 7 is read, write and run, 6 is read and write, 4 is read only. chmod 754 means owner full, group read and run, others read only. chmod 777 lets everyone do everything, which is dangerous."],p:"A few commands and folders cover most security work on Linux. Watch /var/log, /tmp and loose permissions.",tip:"If a question shows chmod 777, the answer is almost always 'too much permission'."},
+{t:"Windows logs and Event IDs",b:["Windows records security events in the Event Viewer. Each event has an ID number. Analysts learn the important ones so they can spot trouble fast.","4624 is a successful login. 4625 is a failed login, and many of them in a row can mean someone is guessing passwords. 4720 means a new user account was created. 4732 means a user was added to a group, such as Administrators. 7045 means a new service was installed, which malware often does. 1102 means the security log was cleared, which is a big warning sign.","Useful commands: net user lists accounts, and netstat -ano shows open connections with the program ID behind each one."],p:"Event IDs tell the story of what happened on a Windows machine. 4625 and 1102 are the loud warning signs.",tip:"Log cleared (1102) right after many failed logins (4625) is a classic exam scenario for an attacker covering tracks."}],
+qs:[
+["Which Linux folder holds most log files?",["/etc","/var/log","/home","/bin"],1,"Logs live in /var/log."],
+["Which command searches for a word inside a file?",["grep","pwd","chmod","cd"],0,"grep searches text inside files."],
+["What does chmod 777 do?",["Gives everyone full permission","Makes a file read only","Deletes the file","Hides the file"],0,"777 gives read, write and run to everyone, which is risky."],
+["Which Windows Event ID shows a failed login?",["4624","4625","4720","7045"],1,"4625 is a failed logon."],
+["Event ID 1102 appears on a server. Why is this a concern?",["A user logged in","The security log was cleared","A printer was added","Windows was updated"],1,"1102 means the security log was cleared, often to hide an attack."],
+["Which command shows open network connections and their process IDs on Windows?",["net user","ipconfig","netstat -ano","dir"],2,"netstat -ano lists connections with the owning process ID."]]},
+{n:4,title:"Your home lab",lessons:[
+{t:"Build a safe practice lab",b:["A home lab lets you practise attacks and defence without hurting anyone. You install VirtualBox, then run virtual machines inside it: Kali Linux as the attacker (default login kali / kali) and Metasploitable as the weak target (msfadmin / msfadmin).","The network setting matters. Host-only keeps the lab machines talking only to each other and your PC, which is safest. NAT lets a machine reach the internet through your PC. Never put Metasploitable on Bridged mode, because that puts a weak machine on your real home network.","Take a snapshot before you try anything. A snapshot is a saved point, so if you break the machine you can go back in seconds."],p:"VirtualBox, Kali and Metasploitable on Host-only, with a snapshot first, is a safe lab.",tip:"Any question about where to put a vulnerable machine: Host-only, never Bridged."},
+{t:"Your first scans",b:["On Kali, run ip a to see your own IP address. Then nmap -sn followed by your lab network, for example 192.168.56.0/24, finds which machines are alive without scanning their ports.","Scanning is only legal on systems you own or have written permission to test. Scanning someone else's network without permission can break the law, even if you do no damage.","On Linux targets, tail -f /var/log/auth.log lets you watch login attempts live while you practise."],p:"Find your IP, find live hosts with nmap -sn, and only ever scan what you have permission to scan.",tip:"Permission is the first answer to any 'what should you do before scanning' question."}],
+qs:[
+["Which network mode is safest for a vulnerable lab machine like Metasploitable?",["Bridged","Host-only","Public Wi-Fi","Direct internet"],1,"Host-only keeps the weak machine off your real network."],
+["What is a snapshot in VirtualBox?",["A screenshot","A saved point you can return to","A backup of your phone","A network scan"],1,"A snapshot saves the machine state so you can roll back."],
+["Which command finds live hosts without scanning their ports?",["nmap -sn","ip a","ls -la","ping -t"],0,"nmap -sn does a host discovery (ping) scan only."],
+["Why should Metasploitable never use Bridged mode?",["It runs slower","It puts a weak machine on your real network","It cannot get an IP","Kali will not see it"],1,"Bridged exposes the vulnerable machine to your real home network."],
+["Before scanning any network, what must you have?",["A fast laptop","Written permission from the owner","A VPN","Root access"],1,"Scanning without permission can be illegal."],
+["Which command shows your own IP address on Kali Linux?",["ip a","whoami","pwd","netstat"],0,"ip a shows your network interfaces and addresses."]]},
+{n:5,title:"Threats and attacks",lessons:[
+{t:"How attackers get in",b:["Social engineering tricks people instead of hacking machines. Tailgating is following someone through a secure door. Baiting is leaving an infected USB stick for someone to plug in. Business email compromise (BEC) is a fake email from a 'boss' asking for an urgent payment.","Password attacks: brute force tries many passwords on one account. Password spraying tries one common password on many accounts. Credential stuffing uses usernames and passwords leaked from another site.","Typosquatting uses a website name that looks almost right, like qu1zpadi.com. A watering hole attack infects a website that the target group visits often."],p:"Attackers trick people, guess or reuse passwords, and set traps on look-alike or popular websites.",tip:"Spraying is one password, many users. Stuffing is leaked pairs from another breach. Exams swap them to catch you."},
+{t:"Attacks on systems and websites",b:["SQL injection puts database commands into a web form to steal or change data. Cross-site scripting (XSS) puts a script into a page so it runs in other visitors' browsers. Stored XSS stays on the site and hits everyone who opens the page. Directory traversal uses ../ in a path to read files it should not reach.","A DDoS floods a service with traffic from a botnet, many infected machines, until it falls over. ARP poisoning tricks a local network into sending traffic through the attacker.","An APT (advanced persistent threat) is a skilled group that stays hidden for a long time. A zero-day is a flaw nobody has a fix for yet. A supply chain attack hits a trusted supplier to reach its customers. First step against ransomware: isolate the infected machine."],p:"Web attacks abuse forms and paths, network attacks flood or redirect traffic, and the worst groups stay hidden for months.",tip:"Ransomware question asking for the FIRST step: isolate the machine from the network."}],
+qs:[
+["An attacker tries 'Password123' on 500 different accounts. What is this?",["Brute force","Password spraying","Credential stuffing","Phishing"],1,"One password across many accounts is password spraying."],
+["An attacker uses usernames and passwords leaked from another website. What is this?",["Credential stuffing","Tailgating","SQL injection","Vishing"],0,"Reusing leaked pairs is credential stuffing."],
+["Someone follows a staff member through a locked office door. What is this?",["Baiting","Tailgating","Smishing","Typosquatting"],1,"Following someone through a secure door is tailgating."],
+["A script saved in a comment runs in every visitor's browser. What attack is this?",["Stored XSS","SQL injection","DDoS","ARP poisoning"],0,"A script saved on the site that hits every visitor is stored XSS."],
+["What is the FIRST thing to do when a PC is hit by ransomware?",["Pay the ransom","Isolate it from the network","Reinstall Windows","Email the attacker"],1,"Isolate first so it cannot spread."],
+["What is a zero-day?",["A flaw with no fix available yet","A virus that deletes itself","An attack on day one of a project","A free trial"],0,"A zero-day is a flaw the vendor has not fixed yet."]]},
+{n:6,title:"SOC operations and SIEM",lessons:[
+{t:"Inside a SOC",b:["A Security Operations Centre (SOC) is the team that watches an organisation's systems all day and night. Tier 1 analysts watch alerts and do the first check. Tier 2 investigates deeper. Tier 3 hunts for hidden threats and handles the hardest cases.","The Tier 1 alert flow has five steps: Alert, Triage, Investigate, Decide, Document. Triage means quickly judging how serious it is. If it is beyond your level, you escalate.","A false positive is an alert for something harmless. A false negative is a real attack that raised no alert, which is worse. Too many false positives cause alert fatigue, when analysts start ignoring alerts. A playbook is a written step-by-step guide for a type of incident."],p:"The SOC watches, sorts and escalates alerts. Missing a real attack (false negative) is the worst mistake.",tip:"Many exam questions on Tier 1 end with 'escalate'. If the case is beyond first checks, escalate and document."},
+{t:"SIEM and Wazuh",b:["A SIEM collects logs from many systems in one place. It works in five steps: Collect, Normalise, Correlate, Alert, Dashboard. Correlation means linking events, for example 50 failed logins followed by one success from the same IP.","Popular SIEM tools are Splunk, Microsoft Sentinel, IBM QRadar, Elastic and Wazuh. Wazuh is free, and you install a Wazuh agent on each machine to send its logs to the manager.","All systems must use the same time (NTP), or the timeline of an attack falls apart. SOAR tools run playbooks automatically. MTTD means mean time to detect, how long attacks go unnoticed. Threat hunting means searching for attackers before any alert fires."],p:"A SIEM gathers logs, links events and raises alerts. Wazuh is the free one you can run in your lab.",tip:"Correlation is the SIEM word exams test most. Think of it as connecting the dots between events."}],
+qs:[
+["What does a SIEM mainly do?",["Blocks all viruses","Collects and correlates logs to raise alerts","Encrypts emails","Backs up files"],1,"A SIEM gathers logs and links events to find attacks."],
+["Which is worse for a SOC?",["False positive","False negative","Both are harmless","Neither"],1,"A false negative is a real attack that went unseen."],
+["What must you install on each machine to send logs to Wazuh?",["A Wazuh agent","A browser","A VPN","Antivirus"],0,"The Wazuh agent sends the machine's logs to the manager."],
+["Why must all systems use NTP?",["To save power","So log times match and the timeline makes sense","To speed up the internet","To block ports"],1,"Matching time keeps event timelines accurate."],
+["Analysts start ignoring alerts because there are too many false ones. What is this called?",["Alert fatigue","Threat hunting","Escalation","Correlation"],0,"Too many false alerts cause alert fatigue."],
+["What is the first step after a Tier 1 analyst receives an alert?",["Triage","Delete it","Call the police","Reinstall the server"],0,"Triage quickly judges how serious the alert is."]]},
+{n:7,title:"Traffic analysis with Wireshark",draft:true,lessons:[
+{t:"Reading packets",b:["Wireshark captures network traffic so you can read it packet by packet. Each line is one packet, showing the source, the destination, the protocol and a short summary.","Filters keep you sane. ip.addr == 192.168.56.101 shows traffic to or from one machine. tcp.port == 22 shows SSH. http shows web traffic that is not encrypted. dns shows name lookups.","Right-click a packet and choose Follow, then TCP Stream, to read a whole conversation in order. On plain HTTP you can see usernames and passwords in clear text, which is why HTTPS matters."],p:"Wireshark shows every packet. Filters narrow it down, and Follow TCP Stream shows the whole conversation.",tip:"If a question asks how to see a full conversation, the answer is Follow TCP Stream."},
+{t:"Spotting bad traffic",b:["A port scan looks like one machine sending many SYN packets to lots of different ports in a short time. A SYN flood looks like a storm of SYN packets that never finish the handshake.","Many DNS lookups to strange, random-looking names can mean malware calling home. Large uploads to an unknown address at night can mean data theft.","Always compare with normal. You can only spot what is strange if you know what normal looks like on that network."],p:"Scans, floods, odd DNS and big night uploads stand out once you know what normal traffic looks like.",tip:"Many SYNs to many ports from one IP = port scan. Many SYNs to one port that never complete = SYN flood."}],
+qs:[
+["Which Wireshark filter shows only SSH traffic?",["tcp.port == 22","http","dns","udp.port == 53"],0,"SSH runs on TCP port 22."],
+["How do you read a whole conversation between two machines in Wireshark?",["Follow TCP Stream","Export to PDF","Clear the capture","Change the colour rules"],0,"Follow TCP Stream shows the conversation in order."],
+["Why can you see passwords in plain HTTP traffic?",["HTTP is not encrypted","Wireshark breaks encryption","Passwords are always public","DNS shows them"],0,"HTTP sends data in clear text."],
+["One IP sends SYN packets to hundreds of ports in seconds. What is happening?",["A port scan","A normal download","A DNS update","A printer job"],0,"Many SYNs to many ports from one source is a port scan."],
+["Many DNS lookups to random-looking names can be a sign of what?",["Malware calling home","A fast internet","A new printer","Software updates only"],0,"Random domain lookups are typical of malware beacons."],
+["What do you need to know first to spot bad traffic?",["What normal traffic looks like","The attacker's name","The router's price","Every port number"],0,"You can only spot strange traffic if you know normal."]]}
+],
+coming:[
+{n:8,title:"Coming after class"},{n:9,title:"Coming after class"},{n:10,title:"Coming after class"},{n:11,title:"Coming after class"},{n:12,title:"Coming after class"},{n:13,title:"Coming after class"}],
+final:[
+["At 2 AM the SIEM shows 60 failed logins (4625) on a server, then one success (4624) from the same foreign IP, then Event 1102. What is the most likely story?",["A user forgot their password","A password attack succeeded and the attacker cleared the log","Windows ran an update","The SIEM is broken"],1,"Failed logins, then success, then a cleared log is a classic break-in that covers its tracks."],
+["A Tier 1 analyst confirms an alert is a real ransomware infection on one laptop. What should happen first?",["Close the alert","Isolate the laptop and escalate","Wait for more alerts","Pay the ransom"],1,"Contain first by isolating, then escalate."],
+["A finance officer gets an urgent email from the 'CEO' asking for a transfer to a new account today. What attack is this most likely?",["Business email compromise","SQL injection","Worm","DDoS"],0,"An urgent payment request from a fake boss is BEC."],
+["A student's lab Metasploitable machine is visible to other devices on their home Wi-Fi. Which setting is wrong?",["Host-only","Bridged","NAT","Snapshot"],1,"Bridged places the weak machine on the real network."],
+["Which pair is correct?",["Port 22: SSH, Port 3389: RDP","Port 22: HTTP, Port 3389: DNS","Port 443: SSH, Port 80: RDP","Port 53: HTTPS, Port 22: DNS"],0,"22 is SSH and 3389 is RDP."],
+["A web form is used to type ' OR 1=1 -- and the attacker sees every user record. What attack is this?",["Stored XSS","SQL injection","Directory traversal","Replay attack"],1,"Injecting database logic into a form is SQL injection."],
+["A URL like site.com/download?file=../../etc/passwd is an example of what?",["Directory traversal","Phishing","ARP poisoning","Smishing"],0,"Using ../ to climb out of the allowed folder is directory traversal."],
+["A Windows server suddenly shows Event ID 7045. What should the analyst check?",["The new service that was installed","The printer queue","The screen saver","The Wi-Fi password"],0,"7045 means a new service, which malware often installs."],
+["Your company has 30 machines with different clock times. Why is this a problem for the SOC?",["Logs cannot be lined up into a true timeline","Users arrive late","Backups get bigger","The SIEM costs more"],0,"Without NTP, event times do not match."],
+["Which statement about false negatives is true?",["They are real attacks with no alert","They are harmless alerts","They only happen in Wireshark","They speed up the SOC"],0,"A false negative is a missed real attack."],
+["An attacker tries the top 3 common passwords against every staff account once a day to avoid lockouts. What is this?",["Password spraying","Brute force on one account","Credential stuffing","Baiting"],0,"Few passwords across many accounts, slowly, is spraying."],
+["In Wireshark you see one IP sending SYN to ports 1 to 1000 on a server within seconds. What filter helps you focus on that IP?",["ip.addr == that IP","http","dns","arp"],0,"ip.addr filters traffic to or from one address."],
+["A /27 subnet has how many usable hosts?",["30","32","62","14"],0,"32 addresses minus 2 is 30 usable."],
+["Which Linux folder should an analyst check for suspicious files dropped by attackers?",["/tmp","/boot","/usr/share/doc","/proc/cpuinfo"],0,"/tmp is writable by everyone and a common hiding place."],
+["What does correlation mean in a SIEM?",["Linking related events to find an attack","Deleting duplicate logs","Encrypting the logs","Sending logs by email"],0,"Correlation connects events, like many fails then a success."],
+["A USB stick labelled 'Salaries 2026' is left in the car park. What attack is this?",["Baiting","Tailgating","Vishing","DDoS"],0,"Leaving infected media for curiosity is baiting."],
+["Which tool runs playbooks automatically for a SOC?",["SOAR","DNS","NTP","VirtualBox"],0,"SOAR automates response playbooks."],
+["Which is the BEST fix to stop stolen passwords being enough to log in?",["MFA","Longer screen timeout","Changing the logo","More RAM"],0,"MFA needs a second factor."],
+["A hacker group stays hidden in a bank's network for 8 months, slowly stealing data. What is this called?",["APT","Script kiddie","Worm","Adware"],0,"A long, hidden, skilled campaign is an APT."],
+["Many DNS lookups to names like xk7q2p9.biz from one PC every minute most likely mean what?",["Malware calling home","Normal browsing","A printer update","Time sync"],0,"Regular lookups to random names suggest a malware beacon."]
+]};
+const LEVELS=[
+{id:"foundation",name:"Foundation",open:true,blurb:"Security basics, networking, Linux and Windows, your home lab, threats, SOC and SIEM, traffic analysis."},
+{id:"intermediate",name:"Intermediate",blurb:"Incident response, vulnerability scanning, web app testing basics, cloud security, scripting for analysts."},
+{id:"advanced",name:"Advanced",blurb:"Threat hunting, malware analysis basics, detection engineering, red and blue team labs, career capstone."}];
+
+{
+const RULES={pass:70,testTries:3,examTries:2,examMins:25,testPer:2};
+const KEY="qpa_academy_v1";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fresh=()=>({done:{},checks:{},test:{used:0,best:null,passed:false},extra:0,exam:{paid:false,used:0,best:null,passed:false},cert:null,students:null});
+let S=fresh();
+try{const r=JSON.parse(localStorage.getItem(KEY)||"null");if(r)S=Object.assign(fresh(),r)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const M=COURSE.modules;
+const allLessons=M.flatMap(m=>m.lessons.map((l,i)=>m.n+"-"+i));
+const doneCount=()=>allLessons.filter(k=>S.done[k]).length;
+const testTriesLeft=()=>RULES.testTries+S.extra-S.test.used;
+const app=$("#app");
+let timer=null,run=null;
+
+const SAMPLE=[
+{name:"Chiamaka O.",lessons:14,test:[1,82],exam:"Certified"},
+{name:"Tunde A.",lessons:11,test:[0,null],exam:"Not started"},
+{name:"Gift E.",lessons:14,test:[3,64],exam:"Out of test attempts"},
+{name:"Ibrahim S.",lessons:14,test:[2,74],exam:"Paid, 1 attempt left"},
+{name:"Blessing N.",lessons:6,test:[0,null],exam:"Not started"}];
+if(!S.students){S.students=SAMPLE.map(s=>Object.assign({extra:0},s));save()}
+
+function nav(){
+  document.querySelectorAll(".tabs a").forEach(a=>a.classList.toggle("on",location.hash.startsWith(a.getAttribute("href"))||(a.getAttribute("href")==="#course"&&(!location.hash||location.hash.startsWith("#module")))));
+}
+function route(){
+  clearInterval(timer);
+  const h=location.hash.slice(1)||"course";
+  if(h.startsWith("module-")){const n=+h.split("-")[1];const m=M.find(x=>x.n===n);m?lesson(m):course()}
+  else if(h==="test")test();
+  else if(h==="exam")exam();
+  else if(h==="certificate")cert();
+  else if(h==="trainer")trainer();
+  else course();
+  nav();window.scrollTo(0,0);
+}
+const go=h=>{if(location.hash==="#"+h)route();else location.hash=h};
+
+function course(){
+  const d=doneCount(),t=allLessons.length,pct=Math.round(d/t*100);
+  const mods=M.map(m=>{
+    const dn=m.lessons.filter((_,i)=>S.done[m.n+"-"+i]).length,ck=S.checks[m.n];
+    return `<a class="mod" href="#module-${m.n}"><span class="num">${m.n}</span><span class="grow"><b>${esc(m.title)}</b><small>${m.lessons.length} short lessons and a quick check${m.draft?" · draft from tonight's class plan":""}</small></span><span class="st ${dn===m.lessons.length?"ok":""}">${dn===m.lessons.length?(ck!=null?"Done · "+ck+"/3":"Read"):dn+" of "+m.lessons.length}</span></a>`}).join("");
+  const soon=COURSE.coming.map(c=>`<div class="mod off"><span class="num">${c.n}</span><span class="grow"><b>Session ${c.n}</b><small>Added after the class is taught</small></span></div>`).join("");
+  const lv=LEVELS.map((l,i)=>`<div class="lvl ${l.open?"open":""}"><div class="lh"><b>${l.name}</b><span>${l.open?(S.cert?"Certified":"Open now"):"Opens after "+LEVELS[i-1].name+" certificate"}</span></div><p>${l.blurb}</p></div>`).join("");
+  const step=(n,label,state,href)=>`<a class="step ${state}" href="${href}"><i>${state==="ok"?"✓":n}</i><span>${label}</span></a>`;
+  app.innerHTML=`
+  <section class="hero"><div class="wrap hgrid">
+    <div><p class="kick">Foundation level · taught by Coach AY</p><h1>${esc(COURSE.title)}</h1>
+    <p class="lead">Short lessons in plain words. A free quick check after each module. A level test you can retry. Then a final exam that earns a certificate anyone can verify.</p>
+    <div class="prog"><div style="width:${pct}%"></div></div><p class="pl">${d} of ${t} lessons read · ${pct}%</p>
+    <div class="row"><a class="btn big" href="#module-${(M.find(m=>m.lessons.some((_,i)=>!S.done[m.n+"-"+i]))||M[0]).n}">${d?"Continue learning":"Start lesson 1"}</a>${d<t?`<button class="btn line" id="skip">Preview shortcut: mark all read</button>`:""}</div></div>
+    <div class="path">${step(1,"Lessons",d===t?"ok":"now","#module-1")}${step(2,"Level test",S.test.passed?"ok":d===t?"now":"","#test")}${step(3,"Final exam",S.exam.passed?"ok":S.test.passed?"now":"","#exam")}${step(4,"Certificate",S.cert?"ok":"","#certificate")}</div>
+  </div></section>
+  <div class="wrap two">
+    <section><h2>Modules</h2><div class="mods">${mods}${soon}</div></section>
+    <aside><h2>Levels</h2>${lv}
+      <div class="card rules"><h3>How it works</h3><ul>
+      <li>Quick checks are free and unlimited.</li>
+      <li>Level test: ${RULES.testTries} attempts, ${RULES.pass}% to pass. Your trainer can give extra attempts.</li>
+      <li>Final exam: paid, ${RULES.examMins} minutes, ${COURSE.final.length} questions in random order, ${RULES.examTries} attempts per payment.</li>
+      <li>Pass the exam and get a certificate with a check code.</li></ul></div>
+    </aside></div>`;
+  const sk=$("#skip");if(sk)sk.onclick=()=>{allLessons.forEach(k=>S.done[k]=true);save();route()};
+}
+
+function lesson(m){
+  const parts=m.lessons.map((l,i)=>`
+   <article class="card les" id="l${i}"><p class="kick">Lesson ${m.n}.${i+1}</p><h2>${esc(l.t)}</h2>
+   ${l.b.map(p=>`<p>${esc(p)}</p>`).join("")}
+   <div class="plain"><b>In plain words</b><p>${esc(l.p)}</p></div>
+   <div class="tip"><b>Coach AY exam tip</b><p>${esc(l.tip)}</p></div>
+   <button class="btn ${S.done[m.n+"-"+i]?"line":""} sm mark" data-k="${m.n}-${i}">${S.done[m.n+"-"+i]?"Read ✓":"Mark as read"}</button></article>`).join("");
+  const next=M.find(x=>x.n===m.n+1);
+  app.innerHTML=`<div class="wrap narrow">
+   <a class="back" href="#course">← All modules</a>
+   <p class="kick">Module ${m.n}${m.draft?" · draft, will match tonight's class":""}</p><h1 class="h1s">${esc(m.title)}</h1>
+   ${parts}
+   <section class="card" id="qc"><h2>Quick check</h2><p class="mute">Free, as many times as you like. You see the answer straight away.</p><div id="qcq"></div></section>
+   <div class="row between">${m.n>1?`<a class="btn line" href="#module-${m.n-1}">Previous module</a>`:"<span></span>"}${next?`<a class="btn" href="#module-${next.n}">Next module</a>`:`<a class="btn" href="#test">Go to the level test</a>`}</div></div>`;
+  app.querySelectorAll(".mark").forEach(b=>b.onclick=()=>{S.done[b.dataset.k]=true;save();b.textContent="Read ✓";b.classList.add("line")});
+  quiz($("#qcq"),m.qs.slice(0,3).map(q=>prep([q[0],q.o,q.a,q.e])),{instant:true,done:sc=>{S.checks[m.n]=sc;save()}});
+}
+
+function quiz(el,qs,o){
+  const ans=new Array(qs.length).fill(null);
+  el.innerHTML=qs.map((q,i)=>`<div class="q" data-i="${i}"><p class="qt">${i+1}. ${esc(q[0])}</p>${q.o.map((c,j)=>`<button class="ch" data-j="${j}"><span class="k">${"ABCD"[j]}</span><span>${esc(c)}</span></button>`).join("")}<p class="ex hide"></p></div>`).join("")+(o.instant?"":`<button class="btn big" id="sub">Submit answers</button>`)+`<p class="res hide"></p>`;
+  const show=()=>{let sc=0;el.querySelectorAll(".q").forEach(d=>{const i=+d.dataset.i,q=qs[i];d.querySelectorAll(".ch").forEach(b=>{const j=+b.dataset.j;b.disabled=true;if(j===q.a)b.classList.add("right");else if(j===ans[i])b.classList.add("wrong")});if(ans[i]===q.a)sc++;if(o.explain!==false){const e=d.querySelector(".ex");e.textContent=q.e;e.classList.remove("hide")}});return sc};
+  el.querySelectorAll(".ch").forEach(b=>b.onclick=()=>{
+    const d=b.closest(".q"),i=+d.dataset.i;ans[i]=+b.dataset.j;
+    d.querySelectorAll(".ch").forEach(x=>x.classList.toggle("sel",x===b));
+    if(o.instant){const q=qs[i];d.querySelectorAll(".ch").forEach(x=>{x.disabled=true;const j=+x.dataset.j;if(j===q.a)x.classList.add("right");else if(j===ans[i])x.classList.add("wrong")});const e=d.querySelector(".ex");e.textContent=q.e;e.classList.remove("hide");
+      if(ans.every(a=>a!==null)){const sc=ans.filter((a,k)=>a===qs[k].a).length;const r=el.querySelector(".res");r.innerHTML=`You got <b>${sc} of ${qs.length}</b>. <button class="btn sm line" id="again">Try again</button>`;r.classList.remove("hide");el.querySelector("#again").onclick=()=>quiz(el,qs,o);o.done&&o.done(sc)}}
+    if(o.onPick)o.onPick(ans);
+  });
+  const sub=el.querySelector("#sub");
+  if(sub)sub.onclick=()=>{const left=ans.filter(a=>a===null).length;if(left&&!el.dataset.warned){el.dataset.warned=1;sub.textContent=`${left} unanswered. Tap again to submit anyway`;return}finish()};
+  function finish(){clearInterval(timer);const sc=show();if(sub)sub.remove();o.done&&o.done(sc,qs.length)}
+  return{finish};
+}
+const prep=q=>{const idx=shuffle(q[1].map((_,i)=>i));return{0:q[0],o:idx.map(i=>q[1][i]),a:idx.indexOf(q[2]),e:q[3]}};
+M.forEach(m=>m.qs=m.qs.map(q=>({0:q[0],o:q[1],a:q[2],e:q[3]})));
+
+function test(){
+  const d=doneCount(),t=allLessons.length,left=testTriesLeft();
+  let body;
+  if(S.test.passed)body=`<div class="note ok">You passed with <b>${S.test.best}%</b>. The final exam is open.</div><a class="btn big" href="#exam">Go to the final exam</a>`;
+  else if(d<t)body=`<div class="note">Read all ${t} lessons first. You have read ${d}.</div><a class="btn" href="#course">Back to lessons</a>`;
+  else if(left<=0)body=`<div class="note bad">You have used all your attempts. Best score: <b>${S.test.best}%</b>. Your trainer can give you another attempt.</div><p class="mute">Preview: open the Trainer tab and grant an attempt to "You (this browser)".</p>`;
+  else body=`<div class="facts"><div><b>${M.length*RULES.testPer}</b><span>questions</span></div><div><b>${RULES.pass}%</b><span>to pass</span></div><div><b>${left}</b><span>attempt${left>1?"s":""} left</span></div></div>${S.test.best!=null?`<p class="mute">Best so far: ${S.test.best}%</p>`:""}<button class="btn big" id="start">Start the level test</button><p class="mute">Questions come from every module, mixed up. You see the answers after you submit.</p>`;
+  app.innerHTML=`<div class="wrap narrow"><a class="back" href="#course">← Course</a><p class="kick">Step 2</p><h1 class="h1s">Foundation level test</h1><div class="card" id="tb">${body}</div></div>`;
+  const st=$("#start");if(!st)return;
+  st.onclick=()=>{
+    S.test.used++;save();
+    const qs=shuffle(M.flatMap(m=>shuffle(m.qs.slice(3)).slice(0,RULES.testPer).map(q=>prep([q[0],q.o,q.a,q.e]))));
+    $("#tb").innerHTML=`<p class="mute">Attempt ${S.test.used} of ${RULES.testTries+S.extra}</p><div id="tq"></div>`;
+    quiz($("#tq"),qs,{done:(sc,n)=>{const p=Math.round(sc/n*100);S.test.best=Math.max(S.test.best||0,p);if(p>=RULES.pass)S.test.passed=true;save();
+      $("#tb").insertAdjacentHTML("afterbegin",`<div class="note ${p>=RULES.pass?"ok":"bad"}">You scored <b>${p}%</b> (${sc} of ${n}). ${p>=RULES.pass?"You passed. The final exam is open.":testTriesLeft()>0?`You need ${RULES.pass}%. You have ${testTriesLeft()} attempt${testTriesLeft()>1?"s":""} left. Read the answers below, then try again.`:"That was your last attempt. Your trainer can give you another."}</div><div class="row">${p>=RULES.pass?`<a class="btn" href="#exam">Go to the final exam</a>`:testTriesLeft()>0?`<button class="btn" id="re">Try again</button>`:""}</div>`);
+      const re=$("#re");if(re)re.onclick=()=>go("test");window.scrollTo(0,0)}});
+  };
+}
+
+function exam(){
+  const ex=S.exam,left=RULES.examTries-ex.used;
+  let body;
+  if(ex.passed)body=`<div class="note ok">You passed with <b>${ex.best}%</b>.</div><a class="btn big" href="#certificate">See your certificate</a>`;
+  else if(!S.test.passed)body=`<div class="note">Pass the level test first. The exam opens after that.</div><a class="btn" href="#test">Go to the level test</a>`;
+  else if(!ex.paid||left<=0)body=`${ex.used?`<div class="note bad">You used both attempts. Best score: <b>${ex.best}%</b>. Pay again for ${RULES.examTries} more attempts.</div>`:""}
+    <div class="facts"><div><b>${COURSE.final.length}</b><span>questions</span></div><div><b>${RULES.examMins} min</b><span>time limit</span></div><div><b>${RULES.examTries}</b><span>attempts per payment</span></div></div>
+    <div class="pay"><div><b>Exam fee</b><span>Coach AY sets the price</span></div><button class="btn big" id="pay">Unlock exam</button></div>
+    <p class="mute small">Preview only: this button unlocks the exam without any payment. In the live version it opens Paystack checkout.</p>`;
+  else body=`<div class="facts"><div><b>${COURSE.final.length}</b><span>questions</span></div><div><b>${RULES.examMins} min</b><span>time limit</span></div><div><b>${left}</b><span>attempt${left>1?"s":""} left</span></div></div>
+    <ul class="mute"><li>Questions and answers come in a random order.</li><li>The timer keeps running if you leave the page.</li><li>You see your score at the end, not the answers.</li></ul><button class="btn big" id="start">Start the final exam</button>`;
+  app.innerHTML=`<div class="wrap narrow"><a class="back" href="#course">← Course</a><p class="kick">Step 3</p><h1 class="h1s">Foundation final exam</h1><div class="card" id="eb">${body}</div></div>`;
+  const pay=$("#pay");if(pay)pay.onclick=()=>{ex.paid=true;ex.used=0;save();go("exam")};
+  const st=$("#start");if(!st)return;
+  st.onclick=()=>{
+    ex.used++;save();
+    const qs=shuffle(COURSE.final).map(prep);let sec=RULES.examMins*60;
+    $("#eb").innerHTML=`<div class="bar"><span>Attempt ${ex.used} of ${RULES.examTries}</span><span class="clock" id="clk"></span><span id="cnt">0 of ${qs.length} answered</span></div><div id="eq"></div>`;
+    const q=quiz($("#eq"),qs,{explain:false,onPick:a=>{$("#cnt").textContent=a.filter(x=>x!==null).length+" of "+qs.length+" answered"},done:(sc,n)=>{
+      const p=Math.round(sc/n*100);ex.best=Math.max(ex.best||0,p);
+      if(p>=RULES.pass){ex.passed=true;S.cert=S.cert||{code:code(),date:new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}),score:p,name:""}}
+      save();
+      $("#eb").innerHTML=`<div class="note ${p>=RULES.pass?"ok":"bad"}">You scored <b>${p}%</b> (${sc} of ${n}). ${p>=RULES.pass?"Well done. You passed the Foundation exam.":RULES.examTries-ex.used>0?`You need ${RULES.pass}%. You have 1 attempt left.`:"That was your last paid attempt."}</div><div class="row">${p>=RULES.pass?`<a class="btn big" href="#certificate">Get your certificate</a>`:`<button class="btn" id="back">Back</button>`}</div>`;
+      const b=$("#back");if(b)b.onclick=()=>go("exam");window.scrollTo(0,0)}});
+    const tick=()=>{sec--;const c=$("#clk");if(!c){clearInterval(timer);return}c.textContent=Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0")+" left";c.classList.toggle("low",sec<120);if(sec<=0){clearInterval(timer);q.finish()}};
+    tick();timer=setInterval(tick,1000);
+  };
+}
+function code(){const a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let s="";for(let i=0;i<8;i++)s+=a[Math.floor(Math.random()*a.length)];return s}
+
+function cert(){
+  if(!S.cert){app.innerHTML=`<div class="wrap narrow"><a class="back" href="#course">← Course</a><h1 class="h1s">Certificate</h1><div class="card"><p>Pass the final exam to get your certificate.</p><a class="btn" href="#exam">Go to the final exam</a></div>${verifyBox()}</div>`;bindVerify();return}
+  const c=S.cert;
+  app.innerHTML=`<div class="wrap narrow"><a class="back" href="#course">← Course</a>
+   <div class="certc"><div class="cin">
+    <div class="cl">${LOGO}<span>QuizPadi Academy</span></div>
+    <p class="cs">Certificate of completion</p>
+    <p class="cn" id="cn"></p>
+    <p>has passed the <b>${esc(COURSE.title)}</b> final exam at <b>${COURSE.level}</b> level with a score of <b>${c.score}%</b>.</p>
+    <div class="cf"><div><span>Date</span><b>${esc(c.date)}</b></div><div><span>Trainer</span><b>Coach AY</b></div><div><span>Check code</span><b>${esc(c.code)}</b></div></div>
+    <p class="cv">Anyone can check this certificate at quizpadi.com/academy with the code above.</p></div></div>
+   <div class="card"><label for="nm"><b>Name on certificate</b></label><div class="row"><input id="nm" class="grow" maxlength="60" placeholder="Your full name" value="${esc(c.name||"")}"><button class="btn" id="sv">Save name</button></div><p class="mute small">In the live version students download a PDF and share it on LinkedIn.</p></div>
+   ${verifyBox()}</div>`;
+  $("#cn").textContent=c.name||"Your name here";
+  $("#sv").onclick=()=>{c.name=$("#nm").value.trim();save();$("#cn").textContent=c.name||"Your name here"};
+  bindVerify();
+}
+const verifyBox=()=>`<div class="card"><h3>Check a certificate</h3><div class="row"><input id="vc" class="grow" maxlength="8" placeholder="8-character code" autocapitalize="characters"><button class="btn line" id="vb">Check</button></div><p id="vr" class="mute"></p></div>`;
+function bindVerify(){$("#vb").onclick=()=>{const v=$("#vc").value.trim().toUpperCase(),r=$("#vr");if(S.cert&&v===S.cert.code){r.textContent=`Valid. ${S.cert.name||"This student"} passed ${COURSE.title} (${COURSE.level}) on ${S.cert.date} with ${S.cert.score}%.`;r.className="okt"}else if(v==="QPA7K2M9"){r.textContent="Valid. Chiamaka O. passed Cybersecurity Foundation (Foundation) with 82%. (sample)";r.className="okt"}else{r.textContent="No certificate found with that code.";r.className="badt"}}}
+
+function trainer(){
+  const me={name:"You (this browser)",lessons:doneCount(),test:[S.test.used,S.test.best],exam:S.exam.passed?"Certified":S.exam.paid?`Paid, ${RULES.examTries-S.exam.used} attempt${RULES.examTries-S.exam.used===1?"":"s"} left`:S.test.passed?"Ready to pay":"Not started",extra:S.extra,me:true};
+  const rows=[me,...S.students];const t=allLessons.length;
+  app.innerHTML=`<div class="wrap"><p class="kick">Trainer view</p><h1 class="h1s">Your Foundation students</h1>
+   <p class="mute">Sample students for the preview, plus you in this browser. Live, this lists your real students from QuizPadi.</p>
+   <div class="card scroll"><table class="stack"><thead><tr><th>Student</th><th>Lessons</th><th>Level test</th><th>Final exam</th><th></th></tr></thead><tbody>
+   ${rows.map((s,i)=>{const used=s.test[0],allowed=RULES.testTries+(s.extra||0);return `<tr><td><b>${esc(s.name)}</b></td><td><div class="mini"><div style="width:${Math.round(s.lessons/t*100)}%"></div></div>${s.lessons} of ${t}</td><td>${used} of ${allowed} used${s.test[1]!=null?` · best ${s.test[1]}%`:""}</td><td>${esc(s.exam)}</td><td><button class="btn sm line" data-i="${i}">Give 1 more test attempt</button></td></tr>`}).join("")}
+   </tbody></table></div>
+   <div class="row"><button class="btn line sm" id="rs">Reset this preview</button></div></div>`;
+  app.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(i===0)S.extra++;else S.students[i-1].extra=(S.students[i-1].extra||0)+1;save();trainer()});
+  $("#rs").onclick=()=>{if($("#rs").dataset.sure){S=fresh();S.students=SAMPLE.map(s=>Object.assign({extra:0},s));save();go("course")}else{$("#rs").dataset.sure=1;$("#rs").textContent="Tap again to clear all progress"}};
+}
+const LOGO=document.querySelector(".brand svg").outerHTML;
+addEventListener("hashchange",route);
+route();
+}
+
+</script>
+</body>
+</html>
