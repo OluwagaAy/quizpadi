@@ -29,7 +29,7 @@ create or replace function public.qa_progress(c text)
 returns public.qz_academy_progress language plpgsql security definer set search_path = public as $$
 declare r public.qz_academy_progress;
 begin
-  if public.qz_me() is null then raise exception 'SIGN_IN'; end if;
+  if coalesce(public.qz_me(), '') = '' then raise exception 'SIGN_IN'; end if;
   insert into qz_academy_progress(email, course_id) values (public.qz_me(), c)
     on conflict do nothing;
   select * into r from qz_academy_progress where email = public.qz_me() and course_id = c;
