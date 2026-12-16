@@ -540,7 +540,7 @@ function course(){
       <div class="card rules"><h3>How it works</h3><ul>
       <li>Each module ends with a free quick check. Get at least half right to open the next module, and retry as often as you need.</li>
       <li>Level test: ${RULES.testTries} attempts, ${RULES.pass}% to pass. Your trainer can give extra attempts.</li>
-      <li>Final exam: ₦${RULES.examPrice.toLocaleString("en-NG")} for ${RULES.examTries} attempts (free for December class students), ${RULES.examMins} minutes, ${RULES.examQs} questions picked at random, ${RULES.examTries} attempts per payment.</li>
+      <li>Final exam: ₦${RULES.examPrice.toLocaleString("en-NG")} for ${RULES.examTries} attempts (free for students who finish Coach AY's December class), ${RULES.examMins} minutes, ${RULES.examQs} questions picked at random, ${RULES.examTries} attempts per payment.</li>
       <li>Pass the exam and get a certificate with a check code.</li></ul></div>
     </aside></div>`;
   bindCh();const sk=$("#skip");if(sk)sk.onclick=()=>{allLessons.forEach(k=>S.done[k]=true);M.forEach(m=>{if(!passed(m.n))S.checks[m.n]={s:RULES.checkQs,t:RULES.checkQs,ok:true}});save();route()};
@@ -627,7 +627,7 @@ function exam(){
   else if(!ex.paid||left<=0)body=`${ex.used?`<div class="note bad">You used both attempts. Best score: <b>${ex.best}%</b>. Pay again for ${RULES.examTries} more attempts.</div>`:""}
     <div class="facts"><div><b>${RULES.examQs}</b><span>questions</span></div><div><b>${RULES.examMins} min</b><span>time limit</span></div><div><b>${RULES.examTries}</b><span>attempts per payment</span></div></div>
     <div class="pay"><div><b>Exam fee: ₦${RULES.examPrice.toLocaleString("en-NG")}</b><span>Covers ${RULES.examTries} attempts</span></div><button class="btn big" id="pay">Pay ₦${RULES.examPrice.toLocaleString("en-NG")} and unlock</button></div>
-    <p class="mute small">In Coach AY's December class? Your exam is free. It unlocks by itself once you sign in with the email on the class list.</p>
+    <p class="mute small">Finished Coach AY's December class to the end? Your exam is free. It unlocks by itself once you sign in with the email Coach AY has for you.</p>
     <p class="mute small">Preview only: this button unlocks the exam without any payment. In the live version it opens Paystack checkout.</p>`;
   else body=`<div class="facts"><div><b>${RULES.examQs}</b><span>questions</span></div><div><b>${RULES.examMins} min</b><span>time limit</span></div><div><b>${left}</b><span>attempt${left>1?"s":""} left</span></div></div>
     <ul class="mute"><li>Questions are picked at random from every module, and answers come in a random order.</li><li>The timer keeps running if you leave the page.</li><li>You see your score at the end, not the answers.</li></ul><button class="btn big" id="start">Start the final exam</button>`;
@@ -755,9 +755,9 @@ function liveExam(){
   else if(!PACK)body=`<div class="note">The final exam opens soon. Your progress is saved, so you can come back to it.</div>`;
   else{
     const facts=`<div class="facts"><div><b>${RULES.examQs}</b><span>questions</span></div><div><b>${RULES.examMins} min</b><span>time limit</span></div><div><b>${RULES.examTries}</b><span>attempts per payment</span></div></div>`;
-    if(PACK.my_until)body=`${facts}<div class="note ok">Your exam is unlocked${FREE?" (free for the December class)":""}.</div><a class="btn big" href="${examLink()}">Go to the final exam</a><p class="mute small">The exam and your certificate open on QuizPadi's exam page.</p>`;
-    else if(FREE)body=`${facts}<div class="note ok">You're on the December class list, so your exam is free.</div><a class="btn big" href="${examLink()}">Go to the final exam</a>`;
-    else body=`${facts}<div class="pay"><div><b>Exam fee: ₦${RULES.examPrice.toLocaleString("en-NG")}</b><span>Covers ${RULES.examTries} attempts</span></div><a class="btn big" href="${examLink()}">Pay and take the exam</a></div><p class="mute small">You pay securely by Paystack on the exam page. In Coach AY's December class? Sign in with the email on the class list and your exam is free.</p>`;
+    if(PACK.my_until)body=`${facts}<div class="note ok">Your exam is unlocked${FREE?" (free because you finished the December class)":""}.</div><a class="btn big" href="${examLink()}">Go to the final exam</a><p class="mute small">The exam and your certificate open on QuizPadi's exam page.</p>`;
+    else if(FREE)body=`${facts}<div class="note ok">You finished Coach AY's December class, so your exam is free.</div><a class="btn big" href="${examLink()}">Go to the final exam</a>`;
+    else body=`${facts}<div class="pay"><div><b>Exam fee: ₦${RULES.examPrice.toLocaleString("en-NG")}</b><span>Covers ${RULES.examTries} attempts</span></div><a class="btn big" href="${examLink()}">Pay and take the exam</a></div><p class="mute small">You pay securely by Paystack on the exam page. Finished Coach AY's December class to the end? Sign in with the email Coach AY has for you and your exam is free.</p>`;
   }
   app.innerHTML=`<div class="wrap narrow"><a class="back" href="#course">← Course</a><p class="kick">Step 3</p><h1 class="h1s">Foundation final exam</h1><div class="card" id="eb">${body}</div></div>`;
   const b=$("#lsi");if(b)b.onclick=()=>signIn("Sign in to take the final exam.");
@@ -770,6 +770,7 @@ function liveCert(){
 async function liveTrainer(){
   if(!USER){app.innerHTML=`<div class="wrap narrow"><p class="kick">Trainer view</p><h1 class="h1s">Your Foundation students</h1><div class="card"><p>Sign in with your trainer account to see your learners.</p><button class="btn" id="lsi">Sign in</button></div></div>`;$("#lsi").onclick=()=>signIn();return}
   app.innerHTML=`<div class="wrap"><p class="kick">Trainer view</p><h1 class="h1s">Your Foundation students</h1><div class="card"><p class="mute">Loading…</p></div></div>`;
+  freeBox();
   let rows=[];try{rows=await QZ.rpc("qa_students",{c:CID})||[]}catch(e){app.querySelector(".card").innerHTML=`<p class="bad">${esc(e.message)}</p>`;return}
   const t=allLessons.length;
   app.querySelector(".card").outerHTML=rows.length?`<p class="mute">Learners you added in My learners on QuizPadi who have started this course.</p><div class="card scroll"><table class="stack"><thead><tr><th>Student</th><th>Lessons</th><th>Checks passed</th><th>Level test</th><th></th></tr></thead><tbody>
@@ -777,6 +778,22 @@ async function liveTrainer(){
       return `<tr><td><b>${esc(r.email)}</b></td><td><div class="mini"><div style="width:${Math.round(l/t*100)}%"></div></div>${l} of ${t}</td><td>${c} of ${M.length}</td><td>${r.test_passed?`Passed, ${r.test_best}%`:`${r.test_used} of ${allowed} used${r.test_best!=null?` · best ${r.test_best}%`:""}`}</td><td>${r.test_passed?"":`<button class="btn sm line" data-e="${esc(r.email)}">Give 1 more test attempt</button>`}</td></tr>`}).join("")}
     </tbody></table></div>`:`<div class="card"><p>None of your learners has started the course yet. Add learners in My learners on QuizPadi, then share this page with them.</p></div>`;
   app.querySelectorAll("[data-e]").forEach(b=>b.onclick=async()=>{b.disabled=true;try{await QZ.rpc("qa_grant_attempt",{student:b.dataset.e,c:CID});QZ.toast("1 more attempt added");liveTrainer()}catch(e){b.disabled=false;QZ.toast(e.message)}});
+}
+
+/* Admin only: who gets the final exam free (students who finished the December class). */
+async function freeBox(){
+  let list;try{list=await QZ.rpc("qa_free_list",{c:CID})||[]}catch(e){return}
+  let box=$("#freebox");if(!box){box=document.createElement("div");box.id="freebox";box.className="card";const w=app.querySelector(".wrap");if(!w)return;w.appendChild(box)}
+  box.innerHTML=`<h3>Free final exam list <span class="mute small">(only you see this)</span></h3>
+    <p class="mute small">Students who attended the December class to the end. Each gets the exam free with ${RULES.examTries} attempts; everyone else pays ₦${RULES.examPrice.toLocaleString("en-NG")}.</p>
+    <textarea id="fe" rows="3" style="width:100%" placeholder="Paste emails, one per line or separated by commas"></textarea>
+    <button class="btn sm" id="fa" style="margin-top:8px">Add to free list</button>
+    <p class="mute small" style="margin-top:10px">${list.length} on the list</p>
+    ${list.length?`<table class="stack"><thead><tr><th>Email</th><th>Started course</th><th>Exam tries left</th><th></th></tr></thead><tbody>${list.map(r=>`<tr><td>${esc(r.email)}</td><td>${r.signed_up?"Yes":"Not yet"}</td><td>${r.tries_left==null?"-":r.tries_left}</td><td><button class="btn sm line" data-rm="${esc(r.email)}">Remove</button></td></tr>`).join("")}</tbody></table>`:""}`;
+  $("#fa").onclick=async()=>{const em=$("#fe").value.split(/[\s,;]+/).filter(x=>x.includes("@"));if(!em.length){QZ.toast("Paste at least one email");return}
+    try{const n=await QZ.rpc("qa_add_free",{emails:em,c:CID});QZ.toast(n+" added");freeBox()}catch(e){QZ.toast(e.message)}};
+  box.querySelectorAll("[data-rm]").forEach(b=>b.onclick=async()=>{b.disabled=true;try{const r=await QZ.rpc("qa_remove_free",{e:b.dataset.rm,c:CID});
+    QZ.toast(r==="REMOVED_KEPT_STARTED_EXAM"?"Removed. They already started the exam, so that exam stays open.":"Removed");freeBox()}catch(e){b.disabled=false;QZ.toast(e.message)}});
 }
 
 }

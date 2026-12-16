@@ -130,13 +130,14 @@ grant execute on function public.qa_progress(text), public.qa_lesson_done(text,t
   public.qa_can_manage(text)
   to authenticated;
 
--- Free exam access (for example, everyone in Coach AY's December 2026 class).
--- An admin adds emails; those learners skip the exam payment and get the
--- same 2 attempts a payment gives.
+-- Free exam access. Coach AY's rule (16 Dec 2026): only students who attended
+-- the December 2026 class to the end get the final exam free; everyone else
+-- pays on QuizPadi. An admin adds emails after the last class; those learners
+-- skip the exam payment and get the same 2 attempts a payment gives.
 create table if not exists public.qz_academy_free (
   email      text not null,
   course_id  text not null,
-  reason     text not null default 'December 2026 class',
+  reason     text not null default 'Finished the December 2026 class',
   added_at   timestamptz not null default now(),
   primary key (email, course_id)
 );
@@ -145,7 +146,7 @@ drop policy if exists qa_free_read on public.qz_academy_free;
 create policy qa_free_read on public.qz_academy_free for select
   using (email = public.qz_me() or public.qz_is_admin());
 
-create or replace function public.qa_add_free(emails text[], c text, why text default 'December 2026 class')
+create or replace function public.qa_add_free(emails text[], c text, why text default 'Finished the December 2026 class')
 returns int language plpgsql security definer set search_path = public as $$
 declare n int;
 begin
@@ -168,7 +169,45 @@ create or replace function public.qa_is_free(c text)
 returns boolean language sql stable security definer set search_path = public as $$
   select exists (select 1 from qz_academy_free where email = public.qz_me() and course_id = c) $$;
 
-grant execute on function public.qa_add_free(text[],text,text), public.qa_is_free(text) to authenticated;
+-- Admin: the free list, with whether each learner has used an exam attempt.
+create or replace function public.qa_free_list(c text)
+returns table(email text, reason text, added_at timestamptz, tries_left int, signed_up boolean)
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not public.qz_is_admin() then raise exception 'NOT_ALLOWED'; end if;
+  return query
+    select f.email, f.reason, f.added_at, a.attempts_left,
+           exists (select 1 from qz_academy_progress pr where pr.email = f.email and pr.course_id = c)
+      from qz_academy_free f
+      left join qz_packs p on p.slug = 'academy-' || c
+      left join qz_pack_access a on a.email = f.email and a.pack_id = p.id and a.source = 'free-class'
+     where f.course_id = c
+     order by f.email;
+end $$;
+
+-- Admin: take someone off the free list (for example, added by mistake).
+-- Their free unlock goes too, unless they already used an exam attempt,
+-- in which case it stays so nobody loses an exam they started.
+create or replace function public.qa_remove_free(e text, c text)
+returns text language plpgsql security definer set search_path = public as $$
+declare full_tries int; left_tries int; pid uuid;
+begin
+  if not public.qz_is_admin() then raise exception 'NOT_ALLOWED'; end if;
+  delete from qz_academy_free where email = lower(trim(e)) and course_id = c;
+  if not found then return 'NOT_ON_LIST'; end if;
+  select id, coalesce(attempts, 2) into pid, full_tries from qz_packs where slug = 'academy-' || c;
+  select attempts_left into left_tries from qz_pack_access
+   where email = lower(trim(e)) and pack_id = pid and source = 'free-class';
+  if left_tries is null then return 'REMOVED'; end if;
+  if left_tries >= full_tries then
+    delete from qz_pack_access where email = lower(trim(e)) and pack_id = pid and source = 'free-class';
+    return 'REMOVED';
+  end if;
+  return 'REMOVED_KEPT_STARTED_EXAM';
+end $$;
+
+grant execute on function public.qa_add_free(text[],text,text), public.qa_is_free(text),
+  public.qa_free_list(text), public.qa_remove_free(text,text) to authenticated;
 
 -- Exam pack: already inserted (15 Dec 2026, unpublished, admin-only) as
 -- qz_packs slug 'academy-cyber-foundation', N4,500, 2 attempts, 70% pass,
