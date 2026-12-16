@@ -38,11 +38,15 @@ end $$;
 
 create or replace function public.qa_lesson_done(c text, lesson text)
 returns void language plpgsql security definer set search_path = public as $$
+declare r public.qz_academy_progress;
 begin
-  perform public.qa_progress(c);
+  if lesson !~ '^[0-9]{1,2}-[0-9]$' then raise exception 'BAD_LESSON'; end if;
+  r := public.qa_progress(c);
+  if r.lessons ? lesson then return; end if;
   update qz_academy_progress
      set lessons = lessons || jsonb_build_object(lesson, true), updated_at = now()
    where email = public.qz_me() and course_id = c;
+  perform public.qa_point(c, 'L:' || lesson);
 end $$;
 
 -- Saves a module quick check. Pass mark: at least half right.
@@ -66,6 +70,8 @@ begin
      set checks = checks || jsonb_build_object(module::text, jsonb_build_object('s', best, 't', total, 'ok', ok)),
          updated_at = now()
    where email = public.qz_me() and course_id = c;
+  -- A pass on this try counts toward today's challenge, once per module a day.
+  if score * 100 >= total * pass_pct then perform public.qa_point(c, 'C:' || module); end if;
   return ok;
 end $$;
 
@@ -168,3 +174,105 @@ grant execute on function public.qa_add_free(text[],text,text), public.qa_is_fre
 -- qz_packs slug 'academy-cyber-foundation', N4,500, 2 attempts, 70% pass,
 -- with its own 30-question exam bank. Publish it at go-live:
 -- update qz_packs set published = true where slug = 'academy-cyber-foundation';
+
+-- ---------- Daily challenge, streak and weekly leaderboard ----------
+-- Each day (Lagos time) a learner meets the daily goal by doing 3 things:
+-- reading a lesson for the first time, or passing a module quick check
+-- (each module counts once a day, so passed checks can be retaken as review).
+-- Goals met on days in a row make a streak. Every 7 days of streak earns
+-- 1 free level-test attempt while the level test is not yet passed.
+-- It never gives a paid final-exam attempt.
+alter table public.qz_academy_progress
+  add column if not exists board_name   text,
+  add column if not exists board_hide   boolean not null default false,
+  add column if not exists streak       int  not null default 0,
+  add column if not exists streak_best  int  not null default 0,
+  add column if not exists goal_day     date,
+  add column if not exists reward_tries int  not null default 0;
+
+create table if not exists public.qz_academy_days (
+  email     text not null,
+  course_id text not null,
+  day       date not null,                          -- Lagos date
+  pts       int  not null default 0,
+  keys      jsonb not null default '{}'::jsonb,     -- what already counted today
+  primary key (email, course_id, day)
+);
+alter table public.qz_academy_days enable row level security;
+drop policy if exists qa_days_read on public.qz_academy_days;
+create policy qa_days_read on public.qz_academy_days for select
+  using (email = public.qz_me() or public.qz_is_admin());
+
+create or replace function public.qa_today()
+returns date language sql stable as $$ select (now() at time zone 'Africa/Lagos')::date $$;
+
+-- Internal: adds 1 point for today unless this thing already counted today.
+create or replace function public.qa_point(c text, k text)
+returns void language plpgsql security definer set search_path = public as $$
+declare d date := public.qa_today(); n int; r public.qz_academy_progress; s int; reward int;
+begin
+  insert into qz_academy_days(email, course_id, day) values (public.qz_me(), c, d) on conflict do nothing;
+  update qz_academy_days set pts = pts + 1, keys = keys || jsonb_build_object(k, true)
+   where email = public.qz_me() and course_id = c and day = d and not keys ? k
+   returning pts into n;
+  if n is distinct from 3 then return; end if;          -- goal is 3 a day
+  select * into r from qz_academy_progress where email = public.qz_me() and course_id = c for update;
+  if r.goal_day = d then return; end if;
+  s := case when r.goal_day = d - 1 then r.streak + 1 else 1 end;
+  reward := case when s % 7 = 0 and not r.test_passed then 1 else 0 end;
+  update qz_academy_progress
+     set streak = s, streak_best = greatest(streak_best, s), goal_day = d,
+         test_extra = test_extra + reward, reward_tries = reward_tries + reward, updated_at = now()
+   where email = public.qz_me() and course_id = c;
+end $$;
+revoke execute on function public.qa_point(text, text) from public, anon, authenticated;
+
+-- Today's challenge for the signed-in learner. A streak shows as 0 once a day is missed.
+create or replace function public.qa_challenge(c text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare r public.qz_academy_progress; t public.qz_academy_days; d date := public.qa_today();
+begin
+  r := public.qa_progress(c);
+  select * into t from qz_academy_days where email = public.qz_me() and course_id = c and day = d;
+  return jsonb_build_object(
+    'day', d, 'goal', 3, 'pts', coalesce(t.pts, 0), 'keys', coalesce(t.keys, '{}'::jsonb),
+    'streak', case when r.goal_day >= d - 1 then r.streak else 0 end,
+    'best', r.streak_best, 'goal_day', r.goal_day, 'rewards', r.reward_tries,
+    'test_extra', r.test_extra, 'board_name', r.board_name, 'board_hide', r.board_hide);
+end $$;
+
+-- The name shown on the leaderboard (first name and last initial by default), or hide it.
+create or replace function public.qa_set_name(c text, name text, hide boolean default false)
+returns void language plpgsql security definer set search_path = public as $$
+declare v text := rtrim(left(regexp_replace(trim(coalesce(name, '')), '\s+', ' ', 'g'), 24));
+begin
+  perform public.qa_progress(c);
+  update qz_academy_progress set board_name = nullif(v, ''), board_hide = coalesce(hide, false), updated_at = now()
+   where email = public.qz_me() and course_id = c;
+end $$;
+
+-- This week's top 10 (weeks start Monday, Lagos time), plus the learner's own row.
+-- Never returns emails. Hidden learners only see themselves.
+create or replace function public.qa_leaderboard(c text)
+returns table(rank int, name text, pts int, streak int, me boolean)
+language plpgsql stable security definer set search_path = public as $$
+declare d date := public.qa_today();
+begin
+  if coalesce(public.qz_me(), '') = '' then raise exception 'SIGN_IN'; end if;
+  return query
+  with w as (
+    select x.email, sum(x.pts)::int pts from qz_academy_days x
+     where x.course_id = c and x.day >= date_trunc('week', d)::date and x.pts > 0
+     group by x.email),
+  j as (
+    select w.email, w.pts, p.board_name, p.board_hide,
+           case when p.goal_day >= d - 1 then p.streak else 0 end s
+      from w join qz_academy_progress p on p.email = w.email and p.course_id = c
+     where not p.board_hide or w.email = public.qz_me()),
+  k as (select j.*, rank() over (order by j.pts desc, j.s desc)::int rk from j)
+  select k.rk, coalesce(nullif(k.board_name, ''), 'Learner'), k.pts, k.s, k.email = public.qz_me()
+    from k where k.rk <= 10 or k.email = public.qz_me()
+   order by k.rk, k.board_name limit 11;
+end $$;
+
+grant execute on function public.qa_challenge(text), public.qa_set_name(text,text,boolean), public.qa_leaderboard(text) to authenticated;

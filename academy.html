@@ -116,13 +116,14 @@ footer{text-align:center;font-size:13px;color:var(--mute);padding:10px 12px 30px
 .gbox{background:var(--card);color:var(--txt);border-radius:18px;max-width:440px;width:100%;padding:22px 22px 18px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
 .gbox h2{margin:4px 0 8px}.gbox p{line-height:1.6}
 .gdots{display:flex;gap:6px;margin:14px 0}.gdots span{width:8px;height:8px;border-radius:99px;background:var(--line)}.gdots span.on{background:var(--em);width:22px}
+.chal h3{margin:0}.flame{font-weight:700;color:var(--warn)}.dots{display:flex;gap:8px;margin:10px 0 6px}.dots span{flex:1;height:10px;border-radius:99px;background:var(--line)}.dots span.on{background:var(--em)}.chline{margin:0 0 10px;color:var(--em-d);font-weight:600}.board{width:100%;border-collapse:collapse}.board td,.board th{padding:9px 8px;border-bottom:1px solid var(--line);text-align:start}.board tr.me td{background:var(--em-l)}.badges{display:flex;flex-wrap:wrap;gap:8px}.badge{padding:6px 10px;border-radius:99px;background:var(--bg);color:var(--mute);font-size:13px;opacity:.6}.badge.got{background:var(--em-l);color:var(--em-d);opacity:1;font-weight:600}
 .mback{position:fixed;inset:0;background:rgba(0,0,0,.55);display:grid;place-items:center;z-index:70;padding:16px}.mbox{position:relative;background:var(--card);color:var(--txt);border-radius:18px;max-width:420px;width:100%;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.35)}.mbox .x{position:absolute;top:8px;right:10px;border:0;background:transparent;color:var(--mute);font-size:24px;cursor:pointer}.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#06130f;color:#fff;padding:10px 16px;border-radius:12px;z-index:80;max-width:92vw;transition:opacity .3s}.toast.hide{opacity:0;pointer-events:none}.acct{background:#0d2a21;color:#cfe3da;font-size:13px;text-align:center;padding:6px 12px}.acct a{color:#9fd8bd}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
 <header class="top"><div class="wrap">
  <a class="brand" href="#course"><svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="24" fill="#06130f"/><g transform="translate(4 4) scale(.92)"><circle cx="48" cy="48" r="28" fill="none" stroke="#fff" stroke-width="10"/><circle cx="39" cy="42" r="4.5" fill="#19c37d"/><circle cx="57" cy="42" r="4.5" fill="#19c37d"/><path d="M38 56 Q48 65 58 56 L82 82" fill="none" stroke="#19c37d" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g></svg>QuizPadi Academy <small>Preview</small></a>
- <nav class="tabs"><a href="#course">Course</a><a href="#test">Level test</a><a href="#exam">Final exam</a><a href="#certificate">Certificate</a><a href="#trainer">Trainer</a><button id="help" class="helpb" aria-label="Show the tips again">Help</button></nav>
+ <nav class="tabs"><a href="#course">Course</a><a href="#test">Level test</a><a href="#exam">Final exam</a><a href="#certificate">Certificate</a><a href="#leaderboard">Leaderboard</a><a href="#trainer">Trainer</a><button id="help" class="helpb" aria-label="Show the tips again">Help</button></nav>
 </div></header>
 <div class="acct" id="acct">Loading your account…</div>
 <main id="app"><div class="wrap narrow"><p>Loading the course…</p></div></main>
@@ -394,6 +395,84 @@ const SAMPLE=[
 {name:"Blessing N.",lessons:9,test:[0,null],exam:"Not started"}];
 if(!LIVE&&!S.students){S.students=SAMPLE.map(s=>Object.assign({extra:0},s));save()}
 
+/* ---------- daily challenge, streak and weekly leaderboard ---------- */
+const GOAL=3,REWARD_EVERY=7,BADGES=[3,7,14,30];
+const freshCh=()=>({day:"",pts:0,keys:{},streak:0,best:0,goalDay:"",rewards:0,hist:{}});
+if(!S.ch)S.ch=freshCh();if(!S.ch.hist)S.ch.hist={};
+const lagos=t=>new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Lagos"}).format(t);
+const addDays=(d,n)=>{const x=new Date(d+"T12:00:00Z");x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)};
+const today=()=>addDays(lagos(new Date()),LIVE?0:(S.dayOff||0));
+const weekStart=d=>{const x=new Date(d+"T12:00:00Z");return addDays(d,-((x.getUTCDay()+6)%7))};
+function chNow(){const c=S.ch,d=today();if(c.day!==d){c.day=d;c.pts=0;c.keys={}}return c}
+const streakNow=()=>{const c=chNow();return c.goalDay&&c.goalDay>=addDays(today(),-1)?c.streak:0};
+const weekPts=()=>{const w=weekStart(today());return Object.entries(S.ch.hist).reduce((a,[d,p])=>d>=w?a+p:a,0)};
+function say(m){if(LIVE)return QZ.toast(m);const t=document.createElement("div");t.className="toast";t.setAttribute("role","status");t.textContent=m;document.body.appendChild(t);setTimeout(()=>{t.classList.add("hide");setTimeout(()=>t.remove(),400)},3500)}
+/* Same rules as the server's qa_point: 1 point per new lesson, and per module check passed (once a module a day). */
+function point(k){
+  const c=chNow();if(c.keys[k])return;c.keys[k]=true;c.pts++;c.hist[c.day]=(c.hist[c.day]||0)+1;
+  if(c.pts!==GOAL||c.goalDay===c.day)return;
+  c.streak=c.goalDay===addDays(c.day,-1)?c.streak+1:1;c.best=Math.max(c.best,c.streak);c.goalDay=c.day;
+  let msg=`Daily challenge done. That's a ${c.streak}-day streak!`;
+  if(c.streak%REWARD_EVERY===0&&!S.test.passed){S.extra++;c.rewards++;msg=`${c.streak} days in a row! You earned 1 free level-test attempt.`}
+  say(msg);
+}
+/* After something that can earn a point: in live mode the server's count wins. */
+function counted(){if(LIVE&&USER)chain=chain.then(chSync);drawCh()}
+async function chSync(first){
+  if(!(LIVE&&USER))return;
+  try{
+    const r=await QZ.rpc("qa_challenge",{c:CID}),c=chNow(),was=streakNow();
+    Object.assign(c,{day:r.day,pts:r.pts,keys:r.keys||{},streak:r.streak,best:r.best,goalDay:r.goal_day||"",rewards:r.rewards});
+    c.hist[r.day]=r.pts;S.extra=r.test_extra;S.board={name:r.board_name,hide:r.board_hide};
+    try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+    if(first&&!r.board_name&&!r.board_hide){const md=USER.user_metadata||{},parts=String(md.full_name||md.name||"").trim().split(/\s+/).filter(Boolean);
+      if(parts.length){const nm=parts[0]+(parts.length>1?" "+parts[parts.length-1][0].toUpperCase()+".":"");await QZ.rpc("qa_set_name",{c:CID,name:nm,hide:false});S.board={name:nm,hide:false}}}
+    drawCh();
+  }catch(e){console.warn("Academy challenge:",e.message)}
+}
+function rewardLine(st,pts){
+  if(S.test.passed)return"Your level test is passed, so streaks now earn badges.";
+  const n=REWARD_EVERY-(st%REWARD_EVERY);
+  if(st&&st%REWARD_EVERY===0&&pts>=GOAL)return"You earned a free level-test attempt today. Keep going for the next one.";
+  return`${n} more day${n===1?"":"s"} in a row to earn a free level-test attempt.`;
+}
+function chCard(){
+  const c=chNow(),st=streakNow(),p=Math.min(c.pts,GOAL);
+  return`<div class="card chal" id="chal"><div class="row between"><h3>Today's challenge</h3><span class="flame" title="Days in a row">🔥 ${st} day${st===1?"":"s"}</span></div>
+   <p class="small">Do ${GOAL} things today: read a new lesson or pass a quick check. Retaking a check you already passed counts too, once per module a day.</p>
+   <div class="dots" role="img" aria-label="${p} of ${GOAL} done">${[...Array(GOAL)].map((_,i)=>`<span class="${i<p?"on":""}"></span>`).join("")}</div>
+   <p class="small"><b>${c.pts>=GOAL?"Done for today. Come back tomorrow to keep your streak.":`${p} of ${GOAL} done today`}</b></p>
+   <p class="small mute">${rewardLine(st,c.pts)}</p>
+   <div class="row between"><a href="#leaderboard">This week's leaderboard</a>${LIVE?"":`<button class="btn sm line" id="tmr">Preview shortcut: jump to tomorrow</button>`}</div></div>`;
+}
+const chLine=()=>{const c=chNow();return`Today's challenge: ${Math.min(c.pts,GOAL)} of ${GOAL} done · 🔥 ${streakNow()} day${streakNow()===1?"":"s"} in a row`};
+function drawCh(){
+  const a=$("#chal");if(a){a.outerHTML=chCard();bindCh()}
+  const l=$("#chline");if(l)l.textContent=chLine();
+}
+function bindCh(){const b=$("#tmr");if(b)b.onclick=()=>{S.dayOff=(S.dayOff||0)+1;save();say("It's now "+new Date(today()+"T12:00:00Z").toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"})+" in this preview.");drawCh()}}
+const BOARD_SAMPLE=[["Chiamaka O.",14,5],["Ibrahim S.",11,3],["Gift E.",8,2],["Tunde A.",5,0],["Blessing N.",3,1]];
+async function board(){
+  const head=`<div class="wrap narrow"><p class="kick">Leaderboard</p><h1 class="h1s">This week's top learners</h1>`;
+  const how=`<p class="mute small">You get 1 point for each lesson you read for the first time and each quick check you pass (once per module a day). The board starts fresh every Monday, Lagos time. Only your leaderboard name shows, never your email.</p>`;
+  if(LIVE&&!USER){app.innerHTML=head+`<div class="card"><p>Sign in to join the leaderboard and keep your streak on every device.</p><button class="btn" id="lsi">Sign in</button></div>${how}</div>`;$("#lsi").onclick=()=>signIn("Sign in to join the leaderboard.");return}
+  let rows;
+  if(LIVE){app.innerHTML=head+`<div class="card"><p class="mute">Loading…</p></div></div>`;try{rows=(await QZ.rpc("qa_leaderboard",{c:CID}))||[]}catch(e){app.querySelector(".card").innerHTML=`<p class="bad">${esc(e.message)}</p>`;return}}
+  else{const mine=weekPts(),all=BOARD_SAMPLE.map(([name,pts,streak])=>({name,pts,streak,me:false}));if(mine)all.push({name:(S.board&&S.board.name)||"You",pts:mine,streak:streakNow(),me:true});
+    all.sort((a,b)=>b.pts-a.pts||b.streak-a.streak);let r=0;rows=all.map((x,i)=>(i&&x.pts===all[i-1].pts&&x.streak===all[i-1].streak?0:r=i+1,Object.assign(x,{rank:r})))}
+  const bd=S.board||{name:"",hide:false},best=S.ch.best||0;
+  const table=rows.length?`<div class="card scroll"><table class="board"><thead><tr><th>#</th><th>Learner</th><th>Points</th><th>Streak</th></tr></thead><tbody>${rows.map(x=>`<tr class="${x.me?"me":""}"><td>${x.rank<=3?["🥇","🥈","🥉"][x.rank-1]:x.rank}</td><td><b>${esc(x.name)}</b>${x.me?" (you)":""}</td><td>${x.pts}</td><td>${x.streak?"🔥 "+x.streak:"–"}</td></tr>`).join("")}</tbody></table></div>`
+    :`<div class="card"><p>Nobody has points this week yet. Read a lesson or pass a check and you'll be first.</p></div>`;
+  app.innerHTML=head+(LIVE?"":`<p class="mute small">Preview: sample learners plus you in this browser.</p>`)+table+chCard()+
+   `<div class="card"><h3>Your badges</h3><div class="badges">${BADGES.map(n=>`<span class="badge ${best>=n?"got":""}">🔥 ${n}-day streak</span>`).join("")}</div><p class="small mute">Best streak so far: ${best} day${best===1?"":"s"}.</p></div>
+   <div class="card"><h3>Your leaderboard name</h3><div class="row"><input id="bn" class="grow" maxlength="24" value="${esc(bd.name||"")}" placeholder="For example, Ayo O."><button class="btn line" id="bs">Save</button></div>
+   <label class="small"><input type="checkbox" id="bh" ${bd.hide?"checked":""}> Hide me from the board (you still see your own points)</label></div>${how}</div>`;
+  bindCh();
+  $("#bs").onclick=async()=>{const name=$("#bn").value.trim(),hide=$("#bh").checked;
+    if(LIVE){try{await QZ.rpc("qa_set_name",{c:CID,name,hide})}catch(e){return say(e.message)}}
+    S.board={name,hide};save();say("Saved");board()};
+}
+
 function guide(){
   const steps=[
    ["Welcome to QuizPadi Academy","Short lessons in plain words, taught by Coach AY. Here is how it works in four quick tips."],
@@ -420,6 +499,7 @@ function route(){
   else if(h==="exam")exam();
   else if(h==="certificate")cert();
   else if(h==="trainer")trainer();
+  else if(h==="leaderboard")board();
   else course();
   nav();window.scrollTo(0,0);
 }
@@ -447,14 +527,14 @@ function course(){
   </div></section>
   <div class="wrap two">
     <section><h2>Modules</h2><div class="mods">${mods}${soon}</div></section>
-    <aside><h2>Levels</h2>${lv}
+    <aside>${chCard()}<h2>Levels</h2>${lv}
       <div class="card rules"><h3>How it works</h3><ul>
       <li>Each module ends with a free quick check. Get at least half right to open the next module, and retry as often as you need.</li>
       <li>Level test: ${RULES.testTries} attempts, ${RULES.pass}% to pass. Your trainer can give extra attempts.</li>
       <li>Final exam: ₦${RULES.examPrice.toLocaleString("en-NG")} for ${RULES.examTries} attempts (free for December class students), ${RULES.examMins} minutes, ${RULES.examQs} questions picked at random, ${RULES.examTries} attempts per payment.</li>
       <li>Pass the exam and get a certificate with a check code.</li></ul></div>
     </aside></div>`;
-  const sk=$("#skip");if(sk)sk.onclick=()=>{allLessons.forEach(k=>S.done[k]=true);M.forEach(m=>{if(!passed(m.n))S.checks[m.n]={s:m.qs.length,t:m.qs.length,ok:true}});save();route()};
+  bindCh();const sk=$("#skip");if(sk)sk.onclick=()=>{allLessons.forEach(k=>S.done[k]=true);M.forEach(m=>{if(!passed(m.n))S.checks[m.n]={s:m.qs.length,t:m.qs.length,ok:true}});save();route()};
 }
 
 function lesson(m){
@@ -469,6 +549,7 @@ function lesson(m){
   app.innerHTML=`<div class="wrap narrow">
    <a class="back" href="#course">← All modules</a>
    <div class="mtop"><div class="prog sm" role="progressbar" aria-valuenow="${cp}" aria-valuemin="0" aria-valuemax="100" aria-label="Course progress"><div style="width:${cp}%"></div></div><span>${cp}% of the course done</span></div>
+   <p class="chline small" id="chline">${chLine()}</p>
    <div class="lang" role="group" aria-label="Lesson language"><span>Read in:</span>${LANGS.map(([k,n])=>`<button class="${L===k?"on":""}" data-l="${k}" aria-pressed="${L===k}">${n}</button>`).join("")}</div>
    ${pg?`<p class="mute small">${DRAFT_LANG[L]?"Draft translation, still being checked by a fluent speaker. ":""}Questions and exam tips stay in English, because the real exams are in English.</p>`:""}
    <p class="kick">Module ${m.n}${m.draft?" · draft from the class plan, updated after the class":""}</p><h1 class="h1s">${esc(m.title)}</h1>
@@ -478,9 +559,11 @@ function lesson(m){
   const navRow=()=>{const ok=passed(m.n);$("#mnav").innerHTML=(m.n>1?`<a class="btn line" href="#module-${m.n-1}">Previous module</a>`:"<span></span>")+(!ok?`<span class="btn off" aria-disabled="true">${next?"Next module":"Level test"} opens when you pass the check</span>`:next?`<a class="btn" href="#module-${next.n}">Next module</a>`:`<a class="btn" href="#test">Go to the level test</a>`)};
   navRow();
   app.querySelectorAll(".lang button").forEach(b=>b.onclick=()=>{S.lang=b.dataset.l;save();const y=scrollY;lesson(m);window.scrollTo(0,y)});
-  app.querySelectorAll(".mark").forEach(b=>b.onclick=()=>{S.done[b.dataset.k]=true;save();b.textContent="Read ✓";b.classList.add("line")});
+  app.querySelectorAll(".mark").forEach(b=>b.onclick=()=>{const k=b.dataset.k,isNew=!S.done[k];S.done[k]=true;if(isNew)point("L:"+k);save();if(isNew)counted();b.textContent="Read ✓";b.classList.add("line")});
   const runCheck=()=>quiz($("#qcq"),shuffle(m.qs).map(q=>prep([q[0],q.o,q.a,q.e])),{instant:true,retry:runCheck,
-    done:(sc,n)=>{const was=passed(m.n),ok=sc>=needOf(n),c=chk(m.n);S.checks[m.n]={s:Math.max(sc,c&&c.ok?c.s:0),t:n,ok:was||ok};save();navRow()},
+    done:(sc,n)=>{const was=passed(m.n),ok=sc>=needOf(n),c=chk(m.n);S.checks[m.n]={s:Math.max(sc,c&&c.ok?c.s:0),t:n,ok:was||ok};if(ok)point("C:"+m.n);save();
+      if(ok&&was&&LIVE&&USER)chain=chain.then(()=>QZ.rpc("qa_check_score",{c:CID,module:m.n,score:sc,total:n,pass_pct:RULES.check})).catch(e=>console.warn(e));
+      if(ok)counted();navRow()},
     msg:(sc,n)=>sc>=needOf(n)?(next?"You passed. The next module is open.":"You passed. The level test is open once every check is passed."):`You need at least ${needOf(n)} of ${n} to move on. Read the answers above, then try again.`});
   runCheck();
 }
@@ -590,7 +673,7 @@ function trainer(){
    </tbody></table></div>
    <div class="row"><button class="btn line sm" id="rs">Reset this preview</button></div></div>`;
   app.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(i===0)S.extra++;else S.students[i-1].extra=(S.students[i-1].extra||0)+1;save();trainer()});
-  $("#rs").onclick=()=>{if($("#rs").dataset.sure){S=fresh();S.students=SAMPLE.map(s=>Object.assign({extra:0},s));save();go("course")}else{$("#rs").dataset.sure=1;$("#rs").textContent="Tap again to clear all progress"}};
+  $("#rs").onclick=()=>{if($("#rs").dataset.sure){S=fresh();S.ch=freshCh();S.students=SAMPLE.map(s=>Object.assign({extra:0},s));save();go("course")}else{$("#rs").dataset.sure=1;$("#rs").textContent="Tap again to clear all progress"}};
 }
 const LOGO=document.querySelector(".brand svg").outerHTML;
 addEventListener("hashchange",route);
@@ -651,7 +734,7 @@ async function liveBoot(){
     for(const n in r.checks){const a=chk(n),b=r.checks[n];if(!a||(b.ok&&!a.ok)||b.s>a.s)S.checks[n]=b}
     S.test={used:r.test_used,best:r.test_best,passed:r.test_passed};S.extra=r.test_extra;
     FREE=await QZ.rpc("qa_is_free",{c:CID}).catch(()=>false);
-    save();
+    save();await chSync(true);
   }catch(e){QZ.toast("Couldn't load your saved progress: "+e.message)}
   route();
 }
