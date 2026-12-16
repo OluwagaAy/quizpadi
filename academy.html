@@ -359,7 +359,7 @@ const LEVELS=[
 {id:"advanced",name:"Advanced",blurb:"Threat hunting, malware analysis basics, detection engineering, red and blue team labs, career capstone."}];
 
 {
-const RULES={pass:70,check:50,testTries:3,examTries:2,examMins:25,examPrice:4500,examQs:20,testPer:2};
+const RULES={pass:70,check:50,checkQs:5,testTries:3,examTries:2,examMins:25,examPrice:4500,examQs:20,testPer:2};
 const KEY="qpa_academy_v1";
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -452,23 +452,32 @@ function drawCh(){
 }
 function bindCh(){const b=$("#tmr");if(b)b.onclick=()=>{S.dayOff=(S.dayOff||0)+1;save();say("It's now "+new Date(today()+"T12:00:00Z").toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"})+" in this preview.");drawCh()}}
 const BOARD_SAMPLE=[["Chiamaka O.",14,5],["Ibrahim S.",11,3],["Gift E.",8,2],["Tunde A.",5,0],["Blessing N.",3,1]];
+const CLASS_SAMPLE=[["Chiamaka O.",13,26,true],["Ibrahim S.",13,26,true],["Gift E.",13,26,false],["Tunde A.",10,20,false],["Blessing N.",4,9,false]];
+const where=x=>x.test_passed?"Passed the level test":x.checks_passed>=M.length?"Finished all modules":x.checks_passed?`On Module ${Math.min(x.checks_passed+1,M.length)}`:"Just started";
 async function board(){
   const head=`<div class="wrap narrow"><p class="kick">Leaderboard</p><h1 class="h1s">This week's top learners</h1>`;
-  const how=`<p class="mute small">You get 1 point for each lesson you read for the first time and each quick check you pass (once per module a day). The board starts fresh every Monday, Lagos time. Only your leaderboard name shows, never your email.</p>`;
-  if(LIVE&&!USER){app.innerHTML=head+`<div class="card"><p>Sign in to join the leaderboard and keep your streak on every device.</p><button class="btn" id="lsi">Sign in</button></div>${how}</div>`;$("#lsi").onclick=()=>signIn("Sign in to join the leaderboard.");return}
-  let rows;
-  if(LIVE){app.innerHTML=head+`<div class="card"><p class="mute">Loading…</p></div></div>`;try{rows=(await QZ.rpc("qa_leaderboard",{c:CID}))||[]}catch(e){app.querySelector(".card").innerHTML=`<p class="bad">${esc(e.message)}</p>`;return}}
+  const how=`<p class="mute small">You get 1 point for each lesson you read for the first time and each quick check you pass (once per module a day). The board starts fresh every Monday, Lagos time. Only leaderboard names show, never emails.</p>`;
+  let rows,cls;
+  if(LIVE){app.innerHTML=head+`<div class="card"><p class="mute">Loading…</p></div></div>`;
+    try{[rows,cls]=await Promise.all([QZ.rpc("qa_leaderboard",{c:CID}),QZ.rpc("qa_class_board",{c:CID})]);rows=rows||[];cls=cls||[]}catch(e){app.querySelector(".card").innerHTML=`<p class="bad">${esc(e.message)}</p>`;return}}
   else{const mine=weekPts(),all=BOARD_SAMPLE.map(([name,pts,streak])=>({name,pts,streak,me:false}));if(mine)all.push({name:(S.board&&S.board.name)||"You",pts:mine,streak:streakNow(),me:true});
-    all.sort((a,b)=>b.pts-a.pts||b.streak-a.streak);let r=0;rows=all.map((x,i)=>(i&&x.pts===all[i-1].pts&&x.streak===all[i-1].streak?0:r=i+1,Object.assign(x,{rank:r})))}
-  const bd=S.board||{name:"",hide:false},best=S.ch.best||0;
+    all.sort((a,b)=>b.pts-a.pts||b.streak-a.streak);let r=0;rows=all.map((x,i)=>(i&&x.pts===all[i-1].pts&&x.streak===all[i-1].streak?0:r=i+1,Object.assign(x,{rank:r})));
+    cls=CLASS_SAMPLE.map(([name,checks_passed,lessons,test_passed])=>({name,checks_passed,lessons,test_passed,active_week:true,me:false}));
+    if(stepsDone())cls.push({name:(S.board&&S.board.name)||"You",checks_passed:passCount(),lessons:doneCount(),test_passed:S.test.passed,active_week:true,me:true});
+    cls.sort((a,b)=>(b.test_passed-a.test_passed)||b.checks_passed-a.checks_passed||b.lessons-a.lessons)}
+  const bd=S.board||{name:"",hide:false},best=S.ch.best||0,signedIn=!LIVE||USER;
   const table=rows.length?`<div class="card scroll"><table class="board"><thead><tr><th>#</th><th>Learner</th><th>Points</th><th>Streak</th></tr></thead><tbody>${rows.map(x=>`<tr class="${x.me?"me":""}"><td>${x.rank<=3?["🥇","🥈","🥉"][x.rank-1]:x.rank}</td><td><b>${esc(x.name)}</b>${x.me?" (you)":""}</td><td>${x.pts}</td><td>${x.streak?"🔥 "+x.streak:"–"}</td></tr>`).join("")}</tbody></table></div>`
     :`<div class="card"><p>Nobody has points this week yet. Read a lesson or pass a check and you'll be first.</p></div>`;
-  app.innerHTML=head+(LIVE?"":`<p class="mute small">Preview: sample learners plus you in this browser.</p>`)+table+chCard()+
-   `<div class="card"><h3>Your badges</h3><div class="badges">${BADGES.map(n=>`<span class="badge ${best>=n?"got":""}">🔥 ${n}-day streak</span>`).join("")}</div><p class="small mute">Best streak so far: ${best} day${best===1?"":"s"}.</p></div>
+  const done=cls.filter(x=>x.test_passed||x.checks_passed>=M.length).length;
+  const classT=cls.length?`<h2>Everyone on the course</h2><p class="mute small">${cls.length} learner${cls.length===1?"":"s"} so far · ${done} finished all ${M.length} modules</p><div class="card scroll"><table class="board"><thead><tr><th>Learner</th><th>Progress</th><th>Where they are</th></tr></thead><tbody>${cls.map(x=>`<tr class="${x.me?"me":""}"><td><b>${esc(x.name)}</b>${x.me?" (you)":""}${x.active_week&&!x.me?` <span class="small mute">· active this week</span>`:""}</td><td><div class="mini"><div style="width:${Math.round(Math.min(x.checks_passed,M.length)/M.length*100)}%"></div></div>${Math.min(x.checks_passed,M.length)} of ${M.length} modules</td><td>${where(x)}</td></tr>`).join("")}</tbody></table></div>`:"";
+  const mine=signedIn?`<div class="card"><h3>Your badges</h3><div class="badges">${BADGES.map(n=>`<span class="badge ${best>=n?"got":""}">🔥 ${n}-day streak</span>`).join("")}</div><p class="small mute">Best streak so far: ${best} day${best===1?"":"s"}.</p></div>
    <div class="card"><h3>Your leaderboard name</h3><div class="row"><input id="bn" class="grow" maxlength="24" value="${esc(bd.name||"")}" placeholder="For example, Ayo O."><button class="btn line" id="bs">Save</button></div>
-   <label class="small"><input type="checkbox" id="bh" ${bd.hide?"checked":""}> Hide me from the board (you still see your own points)</label></div>${how}</div>`;
+   <label class="small"><input type="checkbox" id="bh" ${bd.hide?"checked":""}> Hide me from the leaderboard and the course list</label></div>`
+   :`<div class="card"><p>Sign in to join the leaderboard, earn streak badges and keep your progress on every device.</p><button class="btn" id="lsi">Sign in</button></div>`;
+  app.innerHTML=head+(LIVE?"":`<p class="mute small">Preview: sample learners plus you in this browser.</p>`)+table+chCard()+classT+mine+how+`</div>`;
   bindCh();
-  $("#bs").onclick=async()=>{const name=$("#bn").value.trim(),hide=$("#bh").checked;
+  const si=$("#lsi");if(si)si.onclick=()=>signIn("Sign in to join the leaderboard.");
+  const bs=$("#bs");if(bs)bs.onclick=async()=>{const name=$("#bn").value.trim(),hide=$("#bh").checked;
     if(LIVE){try{await QZ.rpc("qa_set_name",{c:CID,name,hide})}catch(e){return say(e.message)}}
     S.board={name,hide};save();say("Saved");board()};
 }
@@ -477,7 +486,7 @@ function guide(){
   const steps=[
    ["Welcome to QuizPadi Academy","Short lessons in plain words, taught by Coach AY. Here is how it works in four quick tips."],
    ["Pick your language","At the top of every lesson, tap English, Pidgin, Yorùbá or Igbo. The lesson changes to that language. Questions stay in English, because the real exams are in English."],
-   ["Pass each check to move on","Every module ends with a quick check of 10 questions. Get at least 5 right and the next module opens. If you score less, read the answers and try again. It is free and you can retry as often as you need."],
+   ["Pass each check to move on","Every module ends with a quick check of 5 questions. Get at least 3 right and the next module opens. The questions change each time you try. If you score less, read the answers and try again. It is free and you can retry as often as you need."],
    ["Watch your progress bar","The green bar on the home page fills up as you read lessons and pass checks. When it reaches 100%, the level test opens."],
    ["Test, exam, certificate","Pass the level test (3 tries, 70%), then take the final exam. Pass it and you get a certificate anyone can check with its code. Tap Help at the top any time to see these tips again."]];
   let i=0;const ov=document.createElement("div");ov.className="guide";ov.setAttribute("role","dialog");ov.setAttribute("aria-modal","true");ov.setAttribute("aria-labelledby","gt");
@@ -511,7 +520,7 @@ function course(){
     const dn=m.lessons.filter((_,i)=>S.done[m.n+"-"+i]).length,ck=chk(m.n),ok=passed(m.n),open=unlocked(m);
     const mp=Math.round((dn+(ok?1:0))/(m.lessons.length+1)*100);
     const lab=!open?"Locked":ok?"Passed · "+ck.s+"/"+ck.t:ck?"Retry check · "+ck.s+"/"+ck.t:dn===m.lessons.length?"Take the check":dn+" of "+m.lessons.length+" read";
-    const sub=!open?`Pass the Module ${m.n-1} quick check to open`:`${m.lessons.length} short lessons and a ${m.qs.length}-question check${m.draft?" · draft from the class plan":""}`;
+    const sub=!open?`Pass the Module ${m.n-1} quick check to open`:`${m.lessons.length} short lessons and a ${RULES.checkQs}-question check${m.draft?" · draft from the class plan":""}`;
     return `<${open?"a":"div"} class="mod${open?"":" off"}"${open?` href="#module-${m.n}"`:""}><span class="num">${open?m.n:"🔒"}</span><span class="grow"><b>${esc(m.title)}</b><small>${sub}</small>${open?`<span class="mini"><span style="width:${mp}%"></span></span>`:""}</span><span class="st ${ok?"ok":ck&&!ok?"warn":""}">${lab}</span></${open?"a":"div"}>`}).join("");
   const nextM=M.find(m=>unlocked(m)&&(!passed(m.n)||m.lessons.some((_,i)=>!S.done[m.n+"-"+i])))||M[M.length-1];
   const soon=COURSE.coming.map(c=>`<div class="mod off"><span class="num">${c.n}</span><span class="grow"><b>Session ${c.n}</b><small>Added after the class is taught</small></span></div>`).join("");
@@ -534,7 +543,7 @@ function course(){
       <li>Final exam: ₦${RULES.examPrice.toLocaleString("en-NG")} for ${RULES.examTries} attempts (free for December class students), ${RULES.examMins} minutes, ${RULES.examQs} questions picked at random, ${RULES.examTries} attempts per payment.</li>
       <li>Pass the exam and get a certificate with a check code.</li></ul></div>
     </aside></div>`;
-  bindCh();const sk=$("#skip");if(sk)sk.onclick=()=>{allLessons.forEach(k=>S.done[k]=true);M.forEach(m=>{if(!passed(m.n))S.checks[m.n]={s:m.qs.length,t:m.qs.length,ok:true}});save();route()};
+  bindCh();const sk=$("#skip");if(sk)sk.onclick=()=>{allLessons.forEach(k=>S.done[k]=true);M.forEach(m=>{if(!passed(m.n))S.checks[m.n]={s:RULES.checkQs,t:RULES.checkQs,ok:true}});save();route()};
 }
 
 function lesson(m){
@@ -554,13 +563,13 @@ function lesson(m){
    ${pg?`<p class="mute small">${DRAFT_LANG[L]?"Draft translation, still being checked by a fluent speaker. ":""}Questions and exam tips stay in English, because the real exams are in English.</p>`:""}
    <p class="kick">Module ${m.n}${m.draft?" · draft from the class plan, updated after the class":""}</p><h1 class="h1s">${esc(m.title)}</h1>
    ${parts}
-   <section class="card" id="qc"><h2>Quick check</h2><p class="mute">${m.qs.length} questions. Get at least ${needOf(m.qs.length)} right to open the next module. Free, and you can retry as many times as you need.</p><div id="qcq"></div></section>
+   <section class="card" id="qc"><h2>Quick check</h2><p class="mute">${RULES.checkQs} questions, picked from a bigger set, so they change each time. Get at least ${needOf(RULES.checkQs)} right to open the next module. Free, and you can retry as many times as you need.</p><div id="qcq"></div></section>
    <div class="row between" id="mnav"></div></div>`;
   const navRow=()=>{const ok=passed(m.n);$("#mnav").innerHTML=(m.n>1?`<a class="btn line" href="#module-${m.n-1}">Previous module</a>`:"<span></span>")+(!ok?`<span class="btn off" aria-disabled="true">${next?"Next module":"Level test"} opens when you pass the check</span>`:next?`<a class="btn" href="#module-${next.n}">Next module</a>`:`<a class="btn" href="#test">Go to the level test</a>`)};
   navRow();
   app.querySelectorAll(".lang button").forEach(b=>b.onclick=()=>{S.lang=b.dataset.l;save();const y=scrollY;lesson(m);window.scrollTo(0,y)});
   app.querySelectorAll(".mark").forEach(b=>b.onclick=()=>{const k=b.dataset.k,isNew=!S.done[k];S.done[k]=true;if(isNew)point("L:"+k);save();if(isNew)counted();b.textContent="Read ✓";b.classList.add("line")});
-  const runCheck=()=>quiz($("#qcq"),shuffle(m.qs).map(q=>prep([q[0],q.o,q.a,q.e])),{instant:true,retry:runCheck,
+  const runCheck=()=>quiz($("#qcq"),shuffle(m.qs).slice(0,RULES.checkQs).map(q=>prep([q[0],q.o,q.a,q.e])),{instant:true,retry:runCheck,
     done:(sc,n)=>{const was=passed(m.n),ok=sc>=needOf(n),c=chk(m.n);S.checks[m.n]={s:Math.max(sc,c&&c.ok?c.s:0),t:n,ok:was||ok};if(ok)point("C:"+m.n);save();
       if(ok&&was&&LIVE&&USER)chain=chain.then(()=>QZ.rpc("qa_check_score",{c:CID,module:m.n,score:sc,total:n,pass_pct:RULES.check})).catch(e=>console.warn(e));
       if(ok)counted();navRow()},

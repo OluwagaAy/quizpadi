@@ -252,13 +252,13 @@ begin
 end $$;
 
 -- This week's top 10 (weeks start Monday, Lagos time), plus the learner's own row.
--- Never returns emails. Hidden learners only see themselves.
+-- Anyone can see it, signed in or not (Ayomide's choice, 16 Dec 2026).
+-- Never returns emails. Learners who chose to hide are left out.
 create or replace function public.qa_leaderboard(c text)
 returns table(rank int, name text, pts int, streak int, me boolean)
 language plpgsql stable security definer set search_path = public as $$
 declare d date := public.qa_today();
 begin
-  if coalesce(public.qz_me(), '') = '' then raise exception 'SIGN_IN'; end if;
   return query
   with w as (
     select x.email, sum(x.pts)::int pts from qz_academy_days x
@@ -275,4 +275,23 @@ begin
    order by k.rk, k.board_name limit 11;
 end $$;
 
-grant execute on function public.qa_challenge(text), public.qa_set_name(text,text,boolean), public.qa_leaderboard(text) to authenticated;
+-- Everyone on the course and how far they are: who is going through it and who
+-- has finished. Anyone can see it. Names only, never emails; hidden learners are left out.
+create or replace function public.qa_class_board(c text)
+returns table(name text, checks_passed int, lessons int, test_passed boolean, active_week boolean, me boolean)
+language sql stable security definer set search_path = public as $$
+  select coalesce(nullif(p.board_name, ''), 'Learner'),
+         (select count(*) from jsonb_each(p.checks) e where (e.value ->> 'ok')::boolean)::int,
+         (select count(*) from jsonb_object_keys(p.lessons))::int,
+         p.test_passed,
+         exists (select 1 from qz_academy_days x where x.email = p.email and x.course_id = c
+                  and x.day >= public.qa_today() - 6 and x.pts > 0),
+         p.email = coalesce(public.qz_me(), '')
+    from qz_academy_progress p
+   where p.course_id = c and (not p.board_hide or p.email = coalesce(public.qz_me(), ''))
+     and (p.lessons <> '{}'::jsonb or p.checks <> '{}'::jsonb)
+   order by p.test_passed desc, 2 desc, 3 desc, p.updated_at desc
+   limit 100 $$;
+
+grant execute on function public.qa_challenge(text), public.qa_set_name(text,text,boolean) to authenticated;
+grant execute on function public.qa_leaderboard(text), public.qa_class_board(text) to anon, authenticated;
