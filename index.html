@@ -55,6 +55,11 @@ body{background:var(--ink);color:#fff;min-height:100vh}
 .join input.code{font:800 34px Sora;text-align:center;letter-spacing:.35em;background:#f3f7f5;border:2px dashed #bfe9d6;border-radius:16px;height:66px}
 .join input.code:focus{border-style:solid;border-color:var(--em);background:#fff}
 .panel{background:#fff;color:var(--txt);border-radius:18px;padding:18px}
+.ordl{list-style:none;padding:0;margin:10px 0 0}.ordi{display:flex;gap:8px;align-items:center;background:#fff;border:2px solid #dfe8e3;border-radius:12px;padding:8px 10px;margin-top:8px;font-weight:600}
+.ordi .k{flex:none;width:28px;height:28px;border-radius:8px;background:#10201a;color:#fff;display:grid;place-items:center;font-weight:800}.ordi .grow{flex:1}
+.ordi .mv{flex:none;width:40px;height:40px;border-radius:10px;border:2px solid #10201a;background:#fff;font-size:16px;cursor:pointer}.ordi .mv:disabled{opacity:.3}
+.mtch{display:grid;gap:10px;margin-top:12px}.mrow{display:grid;gap:6px;background:#f6faf8;border:2px solid #dfe8e3;border-radius:12px;padding:10px 12px;font-weight:700}
+.mrow select{font-size:16px;padding:10px;border-radius:10px;border:2px solid #10201a;background:#fff;width:100%}
 .hud{display:flex;align-items:center;gap:10px;margin-bottom:12px;font-weight:600;color:#cfe3da;font-size:14px;flex-wrap:wrap}
 .hud .sc{margin-left:auto;background:#ffffff14;border-radius:99px;padding:4px 12px;color:#fff}
 .big{font:800 clamp(26px,5vw,40px)/1.15 Sora;text-align:center}
@@ -253,14 +258,14 @@ function renderRace(){
   if(R.status === "play"){
     holTheme(false);
     const q = R.q;
-    const ord = R.shuffle_opts && q.type!=="poll" ? shuffle(q.options.map((_,i)=>i), ME.player+q.id) : null;
+    const ord = R.shuffle_opts && CHOICE(q.type) && q.type!=="poll" ? shuffle(optIdx(q), ME.player+q.id) : null;
     app.innerHTML = raceHud() + (R.total_min ? "" : `<div class="timer" id="tm"><i></i></div>`) + `${PW.bar(q)}<div class="panel" style="margin-top:12px" id="qp">${qBody(q, ord)}</div>`;
     PW.bindBar(q, app);
     bindAnswer(q, async resp => {
-      app.querySelectorAll(".opt,button.sub,.ans").forEach(b => b.disabled = true);
+      app.querySelectorAll(".opt,button.sub,.ans,.mv,select[data-m]").forEach(b => b.disabled = true);
       let r;
       try{ r = await rpc("qz_race_answer", { p_player: ME.player, p_token: ME.token, p_question: q.id, p_response: resp }); }
-      catch(e){ if(/Network/.test(e.message)){ toast("No network. Try that answer again."); app.querySelectorAll(".opt,button.sub,.ans").forEach(b => b.disabled = false); return; }
+      catch(e){ if(/Network/.test(e.message)){ toast("No network. Try that answer again."); app.querySelectorAll(".opt,button.sub,.ans,.mv,select[data-m]").forEach(b => b.disabled = false); return; }
         toast(e.message); rKey = ""; return raceNext(); }
       if(r && r.retry){ PW.retryUI(app, resp); return; }
       R.me.score = r.total_score; R.me.rank = r.rank; R.me.streak = r.streak;
@@ -280,7 +285,7 @@ function renderRace(){
       }
       if(r.answer && Array.isArray(r.answer) && q.type!=="blank") qp.querySelectorAll(".opt").forEach(b => { const i=+b.dataset.i; b.classList.remove("dim"); b.classList.add(r.answer.includes(i)?"right":"wrong"); });
       qp.insertAdjacentHTML("beforeend", `<div class="res ${r.correct===true?"good":r.correct===false?"badr":"neutral"} pop" style="margin-top:14px;padding:14px">
-        <b style="font:800 22px Sora">${r.correct===true?"Correct! +"+r.score:r.correct===false?"Not quite":"Answer saved"}</b>${fun}${R.show_lb?`<div>You're #${r.rank} of ${r.players}</div>`:""}</div>
+        <b style="font:800 22px Sora">${r.correct===true?"Correct! +"+r.score:r.correct===false?"Not quite":"Answer saved"}</b>${fun}${r.correct===false && (q.type==="order"||q.type==="match") && r.answer ? `<div style="white-space:pre-wrap;font-size:14px;margin-top:6px">Answer:\n${esc(ansText(q, r.answer))}</div>`:""}${R.show_lb?`<div>You're #${r.rank} of ${r.players}</div>`:""}</div>
         ${r.explain && r.correct===false?`<div class="explain">${esc(r.explain)}</div>`:""}`);
       setTimeout(() => { rKey = ""; raceNext(); }, r.correct===false && r.explain ? 3200 : 1400);
     });
@@ -316,7 +321,7 @@ function raceTimer(){
   t.firstElementChild.style.width = (100*left/qt) + "%"; t.classList.toggle("low", left < 5);
   if(!app.querySelector(".res") && !(app.querySelector(".opt") && app.querySelector(".opt").disabled)) QZ.countdown.update("R" + R.index, left);
   if(left <= 0 && !app.querySelector(".res")){
-    app.querySelectorAll(".opt,button.sub,.ans").forEach(b => b.disabled = true);
+    app.querySelectorAll(".opt,button.sub,.ans,.mv,select[data-m]").forEach(b => b.disabled = true);
     QZ.sfx.play("timeout"); $("qp").insertAdjacentHTML("beforeend", `<div class="res neutral pop" style="margin-top:14px;padding:14px"><b style="font:800 22px Sora">Time's up</b></div>`);
     R.status = "wait"; setTimeout(() => { rKey = ""; raceNext(); }, 3500);
   }
@@ -599,8 +604,19 @@ async function submitLive(q, resp){
 }
 
 /* --------- question body + answer binding (shared) --------- */
+const CHOICE = t => t==="mcq" || t==="msq" || t==="poll";
+const optIdx = q => Array.isArray(q.options) ? q.options.map((_,i)=>i) : [];
+// drag-and-drop style questions, made phone friendly: order uses up/down buttons, match uses a dropdown per item
+const ordItems = (q, r) => r.map((k,pos) => `<li class="ordi"><span class="k">${pos+1}</span><span class="grow">${esc(q.options[k])}</span><button type="button" class="mv" data-up="${pos}" ${pos?"":"disabled"} aria-label="Move up">▲</button><button type="button" class="mv" data-dn="${pos}" ${pos<r.length-1?"":"disabled"} aria-label="Move down">▼</button></li>`).join("");
+function ansText(q, a){
+  if(!Array.isArray(a) || !a.length) return "";
+  if(q.type === "order") return a.map((k,i) => `${i+1}. ${(q.options||[])[k] ?? "?"}`).join("   ");
+  if(q.type === "match"){ const it = (q.options||{}).items||[], tg = (q.options||{}).targets||[]; return it.map((x,i) => `${x} → ${a[i]==null ? "(not matched)" : (tg[a[i]] ?? "?")}`).join("\n"); }
+  if(q.type === "blank") return a.join(" / ");
+  return Array.isArray(q.options) ? a.map(i => q.options[i]).join("; ") : "";
+}
 function qBody(q, order, chosen){
-  order = order || q.options.map((_,i)=>i);
+  order = order || optIdx(q);
   const multi = q.type === "msq";
   let h = `<div class="qtext">${esc(q.text)}</div>${q.image?`<img class="qimg" src="${esc(q.image)}" alt="">`:""}`;
   if(q.type === "mcq" || q.type === "poll" || q.type === "msq"){
@@ -615,6 +631,12 @@ function qBody(q, order, chosen){
       <div class="rate-ends"><span>${esc(q.options[0]||"")}</span><span>${esc(q.options[1]||"")}</span></div>`;
   } else if(q.type === "wall" || q.type === "qa"){
     h += `<textarea class="ans" rows="3" maxlength="280" style="margin-top:14px" placeholder="Type your answer (no names shown)"></textarea><button class="btn big sub" style="width:100%;margin-top:10px">Post it 📝</button>`;
+  } else if(q.type === "order"){
+    const n = (q.options||[]).length, r = Array.isArray(chosen) && chosen.length === n ? chosen.slice() : optIdx(q);
+    h += `<p class="note" style="margin:8px 0 0">Use ▲ ▼ to put them in the right order, then press Submit.</p><ol class="ordl" data-ord="${r.join(",")}">${ordItems(q, r)}</ol><button class="btn big sub" style="width:100%;margin-top:12px">Submit</button>`;
+  } else if(q.type === "match"){
+    const it = (q.options||{}).items||[], tg = (q.options||{}).targets||[], r = Array.isArray(chosen) ? chosen : [];
+    h += `<p class="note" style="margin:8px 0 0">Choose the right match for each item, then press Submit.</p><div class="mtch">${it.map((x,i) => `<label class="mrow"><span>${esc(x)}</span><select data-m="${i}"><option value="">Choose…</option>${tg.map((t,j) => `<option value="${j}" ${r[i]===j?"selected":""}>${esc(t)}</option>`).join("")}</select></label>`).join("")}</div><button class="btn big sub" style="width:100%;margin-top:12px" disabled>Submit</button>`;
   } else if(q.type === "blank"){
     h += `<input class="ans" style="margin-top:14px;font-size:20px" placeholder="Type your answer" value="${esc(chosen||"")}" autocomplete="off"><button class="btn big sub" style="width:100%;margin-top:10px">Submit</button>`;
   } else {
@@ -643,6 +665,18 @@ function bindAnswer(q, send, opts){
     sub.onclick = () => { const w = ins.map(x => x.value.trim()).filter(Boolean); if(!w.length) return ins[0].focus(); send(w); };
   } else if(q.type === "rating"){
     root.querySelectorAll(".rate").forEach(b => b.onclick = () => { root.querySelectorAll(".rate").forEach(x => x.classList.toggle("dim", x !== b)); send([+b.dataset.r]); });
+  } else if(q.type === "order"){
+    const ol = root.querySelector(".ordl"); const r = ol.dataset.ord.split(",").map(Number);
+    const draw = () => { ol.innerHTML = ordItems(q, r);
+      ol.querySelectorAll("[data-up]").forEach(b => b.onclick = () => mv(+b.dataset.up, -1));
+      ol.querySelectorAll("[data-dn]").forEach(b => b.onclick = () => mv(+b.dataset.dn, 1)); };
+    const mv = (a, d) => { const b = a + d; if(b < 0 || b >= r.length) return; [r[a], r[b]] = [r[b], r[a]]; draw(); };
+    draw(); if(sub) sub.onclick = () => send(r.slice());
+  } else if(q.type === "match"){
+    const sels = [...root.querySelectorAll("select[data-m]")];
+    const val = () => sels.map(x => x.value === "" ? null : +x.value);
+    const upd = () => { if(sub) sub.disabled = val().some(v => v === null); };
+    sels.forEach(x => x.onchange = upd); upd(); if(sub) sub.onclick = () => send(val());
   } else {
     const inp = root.querySelector(".ans");
     sub.onclick = () => { const v = inp.value.trim(); if(!v) return inp.focus(); send(q.type==="blank" ? [v] : v); };
@@ -651,6 +685,7 @@ function bindAnswer(q, send, opts){
 }
 function correctText(q, ans){
   if(!ans || !Array.isArray(ans) || !ans.length) return "";
+  if(q.type === "order" || q.type === "match") return `<p style="margin-top:10px;white-space:pre-wrap"><b>Answer:</b>\n${esc(ansText(q, ans))}</p>`;
   if(q.type === "blank") return `<p style="margin-top:10px"><b>Answer:</b> ${esc(ans.join(" / "))}</p>`;
   return `<p style="margin-top:10px"><b>Answer:</b> ${ans.map(i=>esc(q.options[i])).join("; ")}</p>`;
 }
@@ -678,7 +713,7 @@ async function startPaper(){
   offset = Date.parse(P.now) - Date.now();
   const S = P.settings || {};
   ORDER = S.shuffle_q ? shuffle(P.questions, ME.player) : P.questions.slice();
-  ORDER.forEach(q => { OPTORD[q.id] = S.shuffle_opts && q.type!=="poll" ? shuffle(q.options.map((_,i)=>i), ME.player+q.id) : q.options.map((_,i)=>i); });
+  ORDER.forEach(q => { OPTORD[q.id] = S.shuffle_opts && CHOICE(q.type) && q.type!=="poll" ? shuffle(optIdx(q), ME.player+q.id) : optIdx(q); });
   if(P.mode === "exam"){
     cur = 0;
     document.addEventListener("visibilitychange", onHide);
@@ -698,7 +733,7 @@ function homework(){
     <div class="timer"><i style="width:${100*cur/ORDER.length}%"></i></div>
     <div class="panel" style="margin-top:12px" id="qp">${qBody(q, OPTORD[q.id])}</div>`;
   bindAnswer(q, async resp => {
-    app.querySelectorAll(".opt,button.sub,.ans").forEach(b=>b.disabled=true);
+    app.querySelectorAll(".opt,button.sub,.ans,.mv,select[data-m]").forEach(b=>b.disabled=true);
     let r;
     try{ r = await rpc("qz_answer", { p_player: ME.player, p_token: ME.token, p_question: q.id, p_response: resp }); }
     catch(e){ toast(e.message); if(/deadline|closed|submitted/i.test(e.message)) return finish(); if(!/already answered/i.test(e.message)) return homework(); r = {}; }
@@ -710,7 +745,7 @@ function homework(){
       else if(r.answer && Array.isArray(r.answer) && q.type!=="blank") qp.querySelectorAll(".opt").forEach(b => { const i=+b.dataset.i; b.classList.remove("dim"); if(r.answer.includes(i)) b.classList.add("right"); else b.classList.add("wrong"); });
       qp.insertAdjacentHTML("beforeend", `<div class="res ${r.correct===true?"good":r.correct===false?"badr":"neutral"} pop" style="margin-top:14px;padding:14px">
         <b style="font:800 20px Sora">${r.correct===true?"Correct! +"+r.score:r.correct===false?"Not quite":"Answer saved"}</b>
-        ${r.correct===false && q.type==="blank" && S.feedback!=="quick" ? `<div>Answer: ${esc((r.answer||[]).join(" / "))}</div>`:""}</div>${r.explain?`<div class="explain">${esc(r.explain)}</div>`:""}`);
+        ${r.correct===false && (q.type==="blank"||q.type==="order"||q.type==="match") && S.feedback!=="quick" ? `<div style="white-space:pre-wrap">Answer: ${q.type==="blank"?"":"\n"}${esc(ansText(q, r.answer))}</div>`:""}</div>${r.explain?`<div class="explain">${esc(r.explain)}</div>`:""}`);
     }
     qp.insertAdjacentHTML("beforeend", `<button class="btn big dark" id="nx" style="width:100%;margin-top:12px">${cur+1<ORDER.length?"Next question":"See my result"}</button>`);
     $("nx").onclick = () => { cur++; while(cur < ORDER.length && ORDER[cur].id in P.answered) cur++; cur < ORDER.length ? homework() : finish(); };
@@ -759,7 +794,7 @@ function exam(){
     await flush();
   };
   bindAnswer(q, async resp => { await save(resp); if(q.type!=="msq" && q.type!=="mcq" && q.type!=="poll") toast("Saved"); }, { keep:true, auto:true, chosen: Array.isArray(chosen)?chosen:[] });
-  if(q.type==="blank"||q.type==="open"){ const sb3 = app.querySelector("button.sub"); if(sb3) sb3.textContent = "Save answer"; }
+  if(q.type==="blank"||q.type==="open"||q.type==="order"||q.type==="match"){ const sb3 = app.querySelector("button.sub"); if(sb3) sb3.textContent = "Save answer"; }
   $("fg").onclick = () => { const f = getFlags(); if(f.has(q.id)) f.delete(q.id); else f.add(q.id); setFlags(f); exam(); };
   if($("nf")) $("nf").onclick = () => { const f = getFlags(); for(let k = 1; k <= ORDER.length; k++){ const j = (cur + k) % ORDER.length; if(f.has(ORDER[j].id)){ cur = j; break; } } exam(); };
   if($("pv")) $("pv").onclick = () => { cur--; exam(); };
@@ -854,6 +889,7 @@ function downloadResult(r){
   const row = (q,i) => { const ans = q.answer || [], resp = q.response;
     const opts = (q.type==="mcq"||q.type==="msq"||q.type==="poll") ? q.options.map((o,k) => { const mine = Array.isArray(resp)&&resp.includes(k), ok = ans.includes(k);
         return `<li class="${ok?"c":mine?"x":""}">${ok?"✓":mine?"✗":"•"} ${esc(o)}${mine?" <i>(your answer)</i>":""}</li>`; }).join("")
+      : q.type==="order"||q.type==="match" ? `<li class="${q.correct?"c":"x"}" style="white-space:pre-wrap">Your answer:\n${esc(ansText(q, resp)||"(none)")}</li>${q.correct?"":`<li class="c" style="white-space:pre-wrap">Answer:\n${esc(ansText(q, ans))}</li>`}`
       : `<li class="${q.correct?"c":"x"}">Your answer: ${esc(Array.isArray(resp)?resp[0]:resp||"(none)")}</li>${q.type==="blank"?`<li class="c">Answer: ${esc(ans.join(" / "))}</li>`:""}`;
     return `<div class="q"><p><b>${i+1}. ${q.correct===true?"✅":q.correct===false?"❌":"–"}</b> ${esc(q.text)}</p><ul>${opts}</ul>${q.explain?`<p class="e">${esc(q.explain)}</p>`:""}</div>`; };
   const doc = `<!doctype html><html><head><meta charset="utf-8"><title>${esc(r.name)} - ${esc(r.title)}</title><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -886,7 +922,8 @@ function review(q, i){
     body = q.options.map((o,k) => { const mine = Array.isArray(resp) && resp.includes(k), ok = ans.includes(k);
       return `<div class="o ${ok?"c":mine?"x":""}">${ok?"✓ ":mine?"✗ ":""}${esc(o)}${mine?" <span class='note'>(your answer)</span>":""}</div>`; }).join("");
   } else {
-    body = `<div class="o ${q.correct?"c":q.correct===false?"x":""}">Your answer: ${esc(Array.isArray(resp)?resp[0]:resp||"(none)")}</div>${q.type==="blank"?`<div class="o c">Answer: ${esc(ans.join(" / "))}</div>`:""}`;
+    body = q.type==="order"||q.type==="match" ? `<div class="o ${q.correct?"c":q.correct===false?"x":""}" style="white-space:pre-wrap">Your answer:\n${esc(ansText(q, resp)||"(none)")}</div>${q.correct?"":`<div class="o c" style="white-space:pre-wrap">Answer:\n${esc(ansText(q, ans))}</div>`}`
+      : `<div class="o ${q.correct?"c":q.correct===false?"x":""}">Your answer: ${esc(Array.isArray(resp)?resp[0]:resp||"(none)")}</div>${q.type==="blank"?`<div class="o c">Answer: ${esc(ans.join(" / "))}</div>`:""}`;
   }
   return `<div class="rev"><b>${i+1}. ${q.correct===true?"✅":q.correct===false?"❌":"•"}</b> <span style="white-space:pre-wrap">${esc(q.text)}</span>${body}${q.explain?`<div class="explain">${esc(q.explain)}</div>`:""}</div>`;
 }
