@@ -90,11 +90,22 @@ body{background:var(--ink);color:#fff;min-height:100vh}
 .podium{display:flex;justify-content:center;align-items:flex-end;gap:10px;margin:22px 0}
 .podium div{background:#ffffff12;border-radius:12px 12px 0 0;width:min(30%,170px);text-align:center;padding:10px 6px;font-weight:700}
 .podium div b{display:block;font:800 26px Sora;color:var(--em)}
+.about{position:relative;z-index:1;max-width:640px;margin:0 auto;padding:8px max(4vw,14px) 10px;color:#cfe3da;font-size:15px;line-height:1.6}
+.about h2{font:800 22px Sora;color:#fff;margin:0 0 8px}.about p{margin:0 0 10px}.about b{color:#fff}
+.about .alinks{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.about .alinks a{background:#ffffff10;border:1px solid #ffffff1f;border-radius:99px;padding:8px 14px;color:#9fd8bd;text-decoration:none;font-weight:600}
+.about .alinks a:hover{background:#ffffff1c}
 </style>
 </head>
 <body>
 <header class="top"><div class="in"><a class="brand" href="/" aria-label="QuizPadi home"><span id="logo"></span><b style="font:inherit;color:#fff">Quiz<span>Padi</span></b></a><span id="who" class="note" style="color:#9fb8ad"></span></div></header>
 <main class="stage" id="app"></main>
+<section class="about" id="about" aria-labelledby="aboutH">
+  <h2 id="aboutH">What is QuizPadi?</h2>
+  <p>QuizPadi is a live quiz game platform for classes, trainings and schools. Students join from any phone with a game code. They don't need an app or an account.</p>
+  <p><b>For trainers and teachers:</b> you can turn a topic or your notes into a live game in 2 minutes with the AI quiz maker. QuizPadi also runs homework, timed exams and polls, and it gives you a report for every game. You get 2 free live games to start.</p>
+  <p><b>For learners:</b> there are free practice questions for CompTIA Security+, ISC2 CC, AZ-900 and AZ-104, with every answer explained.</p>
+  <div class="alinks"><a href="free">Try free practice</a><a href="trainers">For trainers</a></div>
+</section>
 <footer class="lfoot"><a href="terms">Terms</a> · <a href="privacy">Privacy</a> · <a href="refunds">Refunds</a> · <a href="mailto:hello@quizpadi.com">hello@quizpadi.com</a></footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -119,6 +130,7 @@ const lastName = () => { try{ return localStorage.getItem("qz_name")||""; }catch
 /* ---------------- join ---------------- */
 function showJoin(err){
   stopLive();
+  { const ab = $("about"); if(ab) ab.hidden = false; }
   const code = (params.get("code")||"").replace(/\D/g,"").slice(0,6);
   app.innerHTML = `<div class="jbg" id="jbg"></div><div class="join">
     <svg class="mascot" id="padi" viewBox="0 0 100 100" role="img" aria-label="Padi, the QuizPadi mascot"><rect width="100" height="100" rx="26" fill="#0b1f19" stroke="#ffffff22"/><g transform="translate(4 4) scale(.92)"><circle cx="48" cy="48" r="28" fill="none" stroke="#fff" stroke-width="10"/><g class="eyes"><g class="lids"><circle cx="39" cy="42" r="4.5" fill="#19c37d"/><circle cx="57" cy="42" r="4.5" fill="#19c37d"/></g></g><path class="tail" d="M38 56 Q48 65 58 56 L82 82" fill="none" stroke="#19c37d" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
@@ -196,6 +208,7 @@ async function showSignin(code, info){
 
 /* ---------------- router ---------------- */
 function start(){
+  { const ab = $("about"); if(ab) ab.hidden = true; }
   $("who").textContent = ME.name ? ME.name : "";
   if(ME.trial && !document.getElementById("trialTag")) document.body.insertAdjacentHTML("beforeend", `<div id="trialTag" style="position:fixed;left:50%;transform:translateX(-50%);bottom:8px;z-index:60;background:#ffffffe6;color:#10201a;font:600 12px Inter,system-ui,sans-serif;padding:5px 12px;border-radius:99px;box-shadow:0 4px 14px #0004">Free trial · QuizPadi · <a href="/host" style="color:#0b6b43">Host your own</a></div>`);
   if(ME.mode === "live") startLive(); else if(ME.mode === "race") startRace(); else startPaper();
