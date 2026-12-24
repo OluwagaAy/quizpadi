@@ -1494,8 +1494,8 @@ function removeFun(){ const e = $("funhud"); if(e) e.remove(); FUN.lastDmg = nul
 const TRK = {};
 const LANE_COLORS = ["#38d9a9","#4dabf7","#f783ac","#ffd43b","#9775fa","#ff922b","#63e6be","#ff6b6b","#74c0fc","#da77f2","#a9e34b","#ffa94d"];
 const laneColor = (p, i) => LANE_COLORS[i % LANE_COLORS.length];
-function trackHTML(players){ const top = players.slice().sort((a, b) => b.score - a.score).slice(0, 12), max = Math.max(1, ...top.map(p => p.score || 0));
-  return `<div class="track" data-rk="track">${top.map((p, i) => { const to = 4 + 84 * (p.score || 0) / max, from = TRK[p.id] ?? 4; TRK[p.id] = to;
+function trackHTML(players, nq){ const top = players.slice().sort((a, b) => b.score - a.score).slice(0, 12), max = Math.max(1, ...top.map(p => p.score || 0));
+  return `<div class="track" data-rk="track">${top.map((p, i) => { const to = 4 + 84 * (nq ? Math.min(1, (p.finished_at ? nq : p.cur_index || 0) / nq) : (p.score || 0) / max), from = TRK[p.id] ?? 4; TRK[p.id] = to;
     return `<div class="lane${i < 3 ? " rank" + (i + 1) : ""}" data-pid="${p.id}" style="--lc:${laneColor(p, i)}"><span class="lrank">${i + 1}</span><div class="runway"><i class="fill" data-to="${to}" style="width:${from}%"></i><i class="gates"></i><div class="runner pet walk" data-to="${to}" style="left:${from}%"><div class="pet-av"><div class="pet-body"><i class="leg ll"></i><i class="leg lr"></i><i class="arm al"></i><i class="arm ar"></i>${QZ.avatar(p.name, 40)}</div></div></div><span class="finish">🏁</span></div><span class="lname">${esc(p.name)}${fire(p)}</span><b class="lscore">${p.score}</b></div>`; }).join("")}</div>`; }
 /* overtaking: rows slide from their old place to the new one, and climbers glow with a ⬆️ */
 const RANKS = {};
@@ -1738,7 +1738,7 @@ async function race(sid){
   chan.on("broadcast", { event:"steal" }, m => stealAlert(m.payload));
   const ping = () => chan.send({ type:"broadcast", event:"sync", payload:{} });
   const pull = async () => { const { data } = await sb.from("qz_players").select("id,name,score,correct_count,cur_index,finished_at,joined_at,team,streak,best_streak").eq("session_id", sid).order("score", { ascending:false }).order("joined_at"); players = data || [];
-    if(view === "qs" && S.status === "open"){ await loadQs(); RA = await fetchAll(() => sb.from("qz_answers").select("id,question_id,correct").eq("session_id", sid).order("id")).catch(() => RA); } };
+    if(view === "qs" && S.status === "open"){ await loadQs(); RA = await fetchAll(() => sb.from("qz_answers").select("id,question_id,correct").eq("session_id", sid).order("id")).then(x => x.data || []).catch(() => RA); } };
   const act = async a => { try{ S = await rpc("qz_host", { p_session: sid, p_action: a }); await pull(); draw(true); ping(); setTimeout(ping, 1000); setTimeout(ping, 3000); }catch(e){ toast(e.message); } };
   let tot = S.settings.total_min, lastN = -1, fanned = false;
   const addTime = async () => {
@@ -1817,7 +1817,7 @@ async function race(sid){
           <button class="btn big" id="en">${fin && fin===players.length?"Show the winners":"End game"}</button></div>
         <div class="row" style="margin:0 0 12px"><div class="vsw dark"><button data-rv="list" class="${view==="list"?"on":""}">📋 Leaderboard</button><button data-rv="track" class="${view==="track"?"on":""}">🏁 Race track</button><button data-rv="qs" class="${view==="qs"?"on":""}">❓ Questions</button></div>
           ${view === "qs" ? `<button class="btn sm ${showAns?"":"line"}" id="sa" style="${showAns?"":"background:transparent;color:#fff;border-color:#ffffff55"}">${showAns ? "🙈 Hide answers" : "👁 Show answers"}</button><span style="color:#9fb8ad;font-size:14px">${showAns ? "Answers are visible on screen" : "Answers hidden, safe to project"}</span>` : ""}</div>
-        ${view === "track" ? trackHTML(players) : view === "qs" ? qsHTML() : `<ol style="list-style:none;padding:0;margin:0" data-rk="list">${rows || `<p style="color:#9fb8ad">Nobody has joined.</p>`}</ol>`}`;
+        ${view === "track" ? trackHTML(players, NQ) : view === "qs" ? qsHTML() : `<ol style="list-style:none;padding:0;margin:0" data-rk="list">${rows || `<p style="color:#9fb8ad">Nobody has joined.</p>`}</ol>`}`;
       app.querySelectorAll("[data-rv]").forEach(b => b.onclick = async () => { view = b.dataset.rv; showAns = false; openQ = -1; lastKey = ""; if(view === "qs"){ await pull(); } draw(true); });
       if($("sa")) $("sa").onclick = () => { showAns = !showAns; draw(true); };
       if(keepScroll && app.querySelector(".rqlist")) app.querySelector(".rqlist").scrollTop = keepScroll;
