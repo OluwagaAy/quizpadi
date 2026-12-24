@@ -1,0 +1,969 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<script>if(location.protocol==="http:"&&/quizpadi\.com$/.test(location.hostname))location.replace("https://"+location.host+location.pathname+location.search+location.hash);</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>QuizPadi · Join a quiz</title>
+
+<meta name="description" content="QuizPadi: join a live quiz, homework or exam with your game code. Fun leaderboards for classes and trainings.">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml"><link rel="icon" href="icons/favicon-32.png" sizes="32x32">
+<meta property="og:title" content="QuizPadi">
+<meta property="og:description" content="Enter your code and play.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<meta name="theme-color" content="#06130f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="QuizPadi">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icons/apple-180.png">
+<link rel="stylesheet" href="qz.css?v=14">
+<style>
+.lfoot{text-align:center;font-size:13px;padding:18px 12px 28px;color:#6f877d}.lfoot a{color:inherit}
+body{background:var(--ink);color:#fff;min-height:100vh}
+.stage{max-width:880px;margin:0 auto;padding:18px max(4vw,14px) 40px}
+.join{max-width:440px;margin:4vh auto 0;text-align:center;position:relative;z-index:1}
+.jbg{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0;background:radial-gradient(900px 500px at 10% -10%,#1d6b4c66,transparent 60%),radial-gradient(700px 500px at 110% 110%,#19c37d33,transparent 60%)}
+.jbg span{position:absolute;bottom:-50px;font-size:28px;opacity:.9;animation:fUp linear forwards}
+@keyframes fUp{to{transform:translateY(-110vh) rotate(30deg);opacity:0}}
+.mascot{width:96px;height:96px;animation:mBob 3s ease-in-out infinite;filter:drop-shadow(0 16px 26px rgba(25,195,125,.3));cursor:pointer}
+.mascot .eyes{transform-box:fill-box;transform-origin:center;animation:mLook 7s ease-in-out infinite}
+.mascot .lids{transform-box:fill-box;transform-origin:center;animation:pdBlink 4.5s infinite}
+.mascot .tail{transform-box:view-box;transform-origin:62px 70px;animation:mWag 2.4s ease-in-out infinite}
+.mascot.happy{animation:mJump .7s cubic-bezier(.3,1.6,.5,1)}
+@keyframes mBob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-10px) rotate(2deg)}}
+@keyframes mLook{0%,30%,100%{transform:translateX(0)}38%,52%{transform:translateX(-5px)}60%,74%{transform:translateX(5px)}}
+@keyframes mWag{0%,100%{transform:rotate(0)}50%{transform:rotate(9deg)}}
+@keyframes mJump{0%{transform:scale(1)}40%{transform:scale(1.18) rotate(-8deg)}100%{transform:scale(1)}}
+@keyframes pdBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+.say{display:inline-block;background:#fff;color:#06130f;font:700 14px Inter;border-radius:14px;padding:7px 12px;margin-top:6px;position:relative;animation:pop .4s cubic-bezier(.2,1.4,.4,1)}
+.say::before{content:"";position:absolute;top:-7px;left:50%;margin-left:-7px;border:7px solid transparent;border-bottom-color:#fff;border-top:0}
+.join .card{border-radius:22px;box-shadow:0 30px 70px #0007;padding:22px}
+.avbox{display:flex;gap:12px;align-items:center;background:#f3f7f5;border-radius:16px;padding:10px 12px;margin-top:6px}
+.avbox #jav{transition:transform .3s cubic-bezier(.3,1.6,.5,1)}.avbox #jav.pop{transform:scale(1.25) rotate(-8deg)}
+.jlinks{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.jlinks a{display:flex;gap:10px;align-items:center;background:#ffffff10;border:1px solid #ffffff1f;border-radius:16px;padding:12px;color:#e3efe9;text-decoration:none;text-align:left;font-size:14px;transition:background .2s}
+.jlinks .gamecard{grid-column:1/-1;display:block;position:relative;padding:0;overflow:hidden;aspect-ratio:5/2;border-color:#19c37d88}.jlinks .gamecard img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.jlinks .gamecard span{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:3px;padding:14px 46% 14px 18px;color:#fff;background:linear-gradient(90deg,#06130fe8,#06130f99 50%,#06130f00 75%);line-height:1.35}.jlinks .gamecard b{font:800 22px/1.1 Sora}.jlinks .gamecard em{font-style:normal;font-weight:700;color:#4fe3a4}
+.jlinks a:hover{background:#ffffff1c}.jlinks a b{display:block;color:#fff}.jlinks a i{font-style:normal;font-size:24px}
+.confetti{position:fixed;width:9px;height:14px;border-radius:2px;pointer-events:none;z-index:99;animation:cf 1.1s cubic-bezier(.2,.7,.4,1) forwards}
+@keyframes cf{to{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:0}}
+@media (max-width:520px){.jlinks{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.mascot,.mascot *,.jbg span{animation:none!important}}
+.join h1{font-size:clamp(30px,6vw,44px)}
+.join .card{color:var(--txt);margin-top:22px;text-align:left}
+.join input.code{font:800 34px Sora;text-align:center;letter-spacing:.35em;background:#f3f7f5;border:2px dashed #bfe9d6;border-radius:16px;height:66px}
+.join input.code:focus{border-style:solid;border-color:var(--em);background:#fff}
+.panel{background:#fff;color:var(--txt);border-radius:18px;padding:18px}
+.ordl{list-style:none;padding:0;margin:10px 0 0}.ordi{display:flex;gap:8px;align-items:center;background:#fff;border:2px solid #dfe8e3;border-radius:12px;padding:8px 10px;margin-top:8px;font-weight:600}
+.ordi .k{flex:none;width:28px;height:28px;border-radius:8px;background:#10201a;color:#fff;display:grid;place-items:center;font-weight:800}.ordi .grow{flex:1}
+.ordi .mv{flex:none;width:40px;height:40px;border-radius:10px;border:2px solid #10201a;background:#fff;font-size:16px;cursor:pointer}.ordi .mv:disabled{opacity:.3}
+.mtch{display:grid;gap:10px;margin-top:12px}.mrow{display:grid;gap:6px;background:#f6faf8;border:2px solid #dfe8e3;border-radius:12px;padding:10px 12px;font-weight:700}
+.mrow select{font-size:16px;padding:10px;border-radius:10px;border:2px solid #10201a;background:#fff;width:100%}
+.hud{display:flex;align-items:center;gap:10px;margin-bottom:12px;font-weight:600;color:#cfe3da;font-size:14px;flex-wrap:wrap}
+.hud .sc{margin-left:auto;background:#ffffff14;border-radius:99px;padding:4px 12px;color:#fff}
+.big{font:800 clamp(26px,5vw,40px)/1.15 Sora;text-align:center}
+.centre{text-align:center;margin-top:10vh}
+.wait{display:inline-block;width:46px;height:46px;border-radius:50%;border:5px solid #ffffff22;border-top-color:var(--em);animation:spin 1s linear infinite;margin:18px auto}
+@keyframes spin{to{transform:rotate(360deg)}}
+.res{border-radius:18px;padding:26px 18px;text-align:center;margin-top:6vh}
+.res.good{background:var(--em);color:var(--ink)}.res.badr{background:var(--bad)}.res.neutral{background:var(--ink3)}
+.res .pts{font:800 40px Sora}
+.nav{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.nav button{width:38px;height:38px;border-radius:9px;border:1.5px solid var(--line);background:#fff;font-weight:700;cursor:pointer}
+.nav button.done{background:var(--em-l);border-color:var(--em)}
+.nav button.cur{outline:3px solid var(--ink)}
+.nav button{position:relative}
+.nav button.flag{background:#fff3df;border-color:#f08c00;color:#a35a00}
+.nav button.flag::after{content:"";position:absolute;top:-5px;right:-5px;width:13px;height:13px;border-radius:50%;background:#f08c00;border:2px solid #fff}
+.flagbtn{border:1.5px solid #f2c27a;background:#fff;color:#a35a00;border-radius:10px;padding:8px 12px;font-weight:700;cursor:pointer}
+.flagbtn.on{background:#f08c00;border-color:#f08c00;color:#fff}
+.legend{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-top:16px;font-size:13px;color:var(--mut,#5a6b63)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px;border:1.5px solid var(--line)}
+.clock{font:800 20px Sora;font-variant-numeric:tabular-nums;background:#ffffff14;border-radius:10px;padding:4px 12px}
+.clock.low{background:var(--bad)}
+.rev{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px}
+.rev .o{padding:6px 10px;border-radius:8px;margin-top:5px;background:#f5f8f6;font-size:15px}
+.rev .o.c{background:var(--em-l);font-weight:600}.rev .o.x{background:#fde8e9}
+.foot{text-align:center;color:#7f978d;font-size:13px;margin-top:30px}
+.foot a{color:#9fd8bd}
+.podium{display:flex;justify-content:center;align-items:flex-end;gap:10px;margin:22px 0}
+.podium div{background:#ffffff12;border-radius:12px 12px 0 0;width:min(30%,170px);text-align:center;padding:10px 6px;font-weight:700}
+.podium div b{display:block;font:800 26px Sora;color:var(--em)}
+.about{position:relative;z-index:1;max-width:640px;margin:0 auto;padding:8px max(4vw,14px) 10px;color:#cfe3da;font-size:15px;line-height:1.6}
+.about h2{font:800 22px Sora;color:#fff;margin:0 0 8px}.about p{margin:0 0 10px}.about b{color:#fff}
+.about .alinks{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.about .alinks a{background:#ffffff10;border:1px solid #ffffff1f;border-radius:99px;padding:8px 14px;color:#9fd8bd;text-decoration:none;font-weight:600}
+.about .alinks a:hover{background:#ffffff1c}
+</style>
+<link rel="stylesheet" href="world.css?v=1">
+</head>
+<body class="play">
+<header class="top"><div class="in"><a class="brand" href="/next/" aria-label="QuizPadi home"><span id="logo"></span><b style="font:inherit;color:#fff">Quiz<span>Padi</span></b></a><span id="who" class="note" style="color:#9fb8ad"></span></div></header>
+<main class="stage" id="app"></main>
+<section class="about" id="about" aria-labelledby="aboutH">
+  <h2 id="aboutH">What is QuizPadi?</h2>
+  <p>QuizPadi is a live quiz game platform for classes, trainings and schools. Students join from any phone with a game code. They don't need an app or an account.</p>
+  <p><b>For trainers and teachers:</b> you can turn a topic or your notes into a live game in 2 minutes with the AI quiz maker. QuizPadi also runs homework, timed exams and polls, and it gives you a report for every game. You get 2 free live games to start.</p>
+  <p><b>For learners:</b> there are free practice questions for CompTIA Security+, ISC2 CC, AZ-900 and AZ-104, with every answer explained.</p>
+  <div class="alinks"><a href="/play/">Play Padi Patrol</a><a href="free">Try free practice</a><a href="trainers">For trainers</a></div>
+</section>
+<footer class="lfoot"><a href="terms">Terms</a> · <a href="privacy">Privacy</a> · <a href="refunds">Refunds</a> · <a href="mailto:hello@quizpadi.com">hello@quizpadi.com</a></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="qz.js?v=14"></script>
+<script>
+(function(){
+"use strict";
+const { sb, $, esc, KEYS, rpc, toast, shuffle, LOGO, modal, closeModal } = QZ;
+$("logo").outerHTML = LOGO;
+const app = $("app");
+const params = new URLSearchParams(location.search);
+let ME = null;              // {player, token, name, session, mode, title, code}
+let chan = null, poll = null, tick = null, offset = 0, last = "", ST = null, picked = [];
+
+const store = {
+  get(code){ try{ return JSON.parse(localStorage.getItem("qz_"+code)||"null"); }catch(e){ return null; } },
+  set(code,v){ try{ localStorage.setItem("qz_"+code, JSON.stringify(v)); }catch(e){} },
+  del(code){ try{ localStorage.removeItem("qz_"+code); }catch(e){} }
+};
+const lastName = () => { try{ return localStorage.getItem("qz_name")||""; }catch(e){ return ""; } };
+
+/* ---------------- join ---------------- */
+function showJoin(err){
+  stopLive();
+  { const ab = $("about"); if(ab) ab.hidden = false; }
+  const code = (params.get("code")||"").replace(/\D/g,"").slice(0,6);
+  app.innerHTML = `<div class="jbg" id="jbg"></div><div class="join">
+    <svg class="mascot" id="padi" viewBox="0 0 100 100" role="img" aria-label="Padi, the QuizPadi mascot"><rect width="100" height="100" rx="26" fill="#0b1f19" stroke="#ffffff22"/><g transform="translate(4 4) scale(.92)"><circle cx="48" cy="48" r="28" fill="none" stroke="#fff" stroke-width="10"/><g class="eyes"><g class="lids"><circle cx="39" cy="42" r="4.5" fill="#19c37d"/><circle cx="57" cy="42" r="4.5" fill="#19c37d"/></g></g><path class="tail" d="M38 56 Q48 65 58 56 L82 82" fill="none" stroke="#19c37d" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+    <div><span class="say" id="say">Ready to play? 🎮</span></div>
+    <h1 style="margin-top:12px">Join the quiz</h1><p style="color:#a9c2b7;margin-top:6px">Type the code your teacher shows you.</p>
+    <form class="card" id="jf" autocomplete="off">
+      <label for="jc">Game code</label><input id="jc" class="code" inputmode="numeric" maxlength="6" placeholder="••••••" value="${esc(code)}" required>
+      <label for="jn">Your name or nickname</label>
+      <div class="avbox"><span id="jav" title="Your character">${QZ.avatar(lastName()||"?",52)}</span><input id="jn" maxlength="24" placeholder="This shows on the leaderboard" value="${esc(lastName())}" style="flex:1;background:#fff"></div>
+      <p class="note" style="color:#7f978d;margin:6px 0 0;font-size:13px">🎭 Your cartoon character comes from your nickname. Try another nickname to get a different one.</p>
+      <button class="btn big" style="width:100%;margin-top:16px" id="jb">Let's go! 🚀</button>
+      <div class="err" id="je">${esc(err||"")}</div>
+    </form>
+    <div class="jlinks">${code ? "" : `<a class="gamecard" href="/play/"><img src="img/padi-patrol.webp" alt="" width="880" height="352"><span><b>Padi Patrol</b>Save the city from hackers in our free 3D game<em>Play now</em></span></a>`}<a href="practice"><i>📚</i><span><b>Practice for exams</b>Certification questions with explanations</span></a>
+      <a href="trainers"><i>🧑‍🏫</i><span><b>Teacher or trainer?</b>See QuizPadi and try it free</span></a></div>
+    <p class="foot">No account needed to join a game.</p></div>`;
+  $(code ? "jn" : "jc").focus();
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches, E = ["🎉","🔥","👏","💯","🧠","⭐","🏆","✅","🎯","😄"];
+  const lines = ["Ready to play? 🎮","You've got this! 💪","Type the code 👆","Pick a fun nickname 😄","Let's gooo! 🚀"]; let li = 0;
+  const t1 = reduce ? 0 : setInterval(() => { const b = $("jbg"); if(!b || document.hidden) return; const f = document.createElement("span"); f.textContent = E[Math.floor(Math.random()*E.length)];
+    f.style.left = (Math.random()*96) + "%"; f.style.animationDuration = (7 + Math.random()*5) + "s"; b.appendChild(f); setTimeout(() => f.remove(), 12500); }, 1100);
+  const t2 = setInterval(() => { const s = $("say"); if(!s) return; li = (li+1) % lines.length; s.textContent = lines[li]; s.style.animation = "none"; void s.offsetWidth; s.style.animation = ""; }, 3500);
+  const stopFx = () => { clearInterval(t1); clearInterval(t2); };
+  window.addEventListener("hashchange", stopFx, { once:true });
+  $("padi").onclick = () => { const m = $("padi"); m.classList.remove("happy"); void m.getBoundingClientRect(); m.classList.add("happy"); $("say").textContent = ["Hehe 😄","Yay! 🎉","Boop! 👆"][Math.floor(Math.random()*3)]; };
+  let tav; $("jn").oninput = () => { const a = $("jav"); a.innerHTML = QZ.avatar($("jn").value.trim()||"?",52); a.classList.add("pop"); clearTimeout(tav); tav = setTimeout(() => a.classList.remove("pop"), 250); };
+  const party = el => { const r = el.getBoundingClientRect(); for(let i=0;i<30;i++){ const c = document.createElement("i"); c.className = "confetti";
+      c.style.left = (r.left + r.width/2) + "px"; c.style.top = (r.top + r.height/2) + "px"; c.style.background = ["#19c37d","#ffd43b","#ff6b6b","#4dabf7","#fff"][i%5];
+      c.style.setProperty("--dx", (Math.random()*360-180)+"px"); c.style.setProperty("--dy", (Math.random()*-260-40)+"px"); c.style.setProperty("--r", (Math.random()*720)+"deg");
+      document.body.appendChild(c); setTimeout(() => c.remove(), 1200); } };
+  $("jf").onsubmit = async e => { e.preventDefault(); if(!reduce) party($("jb")); stopFx(); await join($("jc").value.replace(/\D/g,""), $("jn").value.trim()); };
+}
+
+async function join(code, name){
+  const b = $("jb"); if(b){ b.disabled = true; b.textContent = "Joining…"; }
+  try{
+    if(code.length !== 6) throw new Error("The code has 6 digits.");
+    const saved = store.get(code);
+    if(saved){ try{ await resume(saved); return; }catch(e){ store.del(code); } }
+    try{ localStorage.setItem("qz_name", name); }catch(e){}
+    const r = await rpc("qz_join", { p_code: code, p_name: name });
+    if(r.need_signin) return showSignin(code, r);
+    ME = { ...r }; store.set(code, ME); if(r.rejoined) setTimeout(() => toast("👋 Welcome back! Your points are safe."), 600);
+    history.replaceState(null, "", "?code="+code);
+    start();
+  }catch(e){ showJoin(e.message); }
+}
+
+async function resume(saved){
+  ME = saved;
+  if(ME.mode === "live"){ await rpc("qz_state", { p_player: ME.player, p_token: ME.token }); }
+  start();
+}
+
+/* ---------- sign-in for exams ---------- */
+async function showSignin(code, info){
+  const { data:{ session } } = await sb.auth.getSession();
+  if(session){ // signed in but join still said sign in? shouldn't happen
+    return showJoin("Please sign in again.");
+  }
+  app.innerHTML = `<div class="join"><h1>${esc(info.title)}</h1><p style="color:#a9c2b7;margin-top:8px">This is an exam, so sign in first. That way your result is saved to you and nobody can sit it in your name.</p>
+    <div class="card">
+      <button class="btn line" style="width:100%" id="gIn"><svg width="18" height="18" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2c-2 1.5-4.5 2.4-7.2 2.4-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Continue with Google</button>
+      <p class="note" style="text-align:center;margin:12px 0">or get a sign-in link by email</p>
+      <form id="mf" class="row"><input id="me" type="email" required placeholder="you@email.com" class="grow"><button class="btn dark">Send link</button></form>
+      <div id="mm" class="ok"></div>
+      <p class="note" style="margin-top:12px">Same account as CV Tailor works here.</p>
+    </div></div>`;
+  const back = location.origin + location.pathname + "?code=" + code;
+  try{ sessionStorage.setItem("qz_signin", code); }catch(e){}
+  $("gIn").onclick = async () => { const { error } = await sb.auth.signInWithOAuth({ provider:"google", options:{ redirectTo: back } }); if(error) toast(error.message); };
+  $("mf").onsubmit = async e => { e.preventDefault(); const { error } = await sb.auth.signInWithOtp({ email: $("me").value.trim(), options:{ emailRedirectTo: back } });
+    $("mm").className = error ? "err" : "ok"; $("mm").textContent = error ? QZ.friendly(error) : "Check your inbox (and spam) for the sign-in link, then open it on this device."; };
+}
+
+/* ---------------- router ---------------- */
+function start(){
+  { const ab = $("about"); if(ab) ab.hidden = true; }
+  $("who").textContent = ME.name ? ME.name : "";
+  if(ME.trial && !document.getElementById("trialTag")) document.body.insertAdjacentHTML("beforeend", `<div id="trialTag" style="position:fixed;left:50%;transform:translateX(-50%);bottom:8px;z-index:60;background:#ffffffe6;color:#10201a;font:600 12px Inter,system-ui,sans-serif;padding:5px 12px;border-radius:99px;box-shadow:0 4px 14px #0004">Free trial · QuizPadi · <a href="/next/host" style="color:#0b6b43">Host your own</a></div>`);
+  if(ME.mode === "live") startLive(); else if(ME.mode === "race") startRace(); else startPaper();
+}
+
+const sendReact = m => { if(chan) chan.send({ type:"broadcast", event:"react", payload:m }); };
+/* Emojis: the teacher can switch them off for everyone; each student can hide them on their own phone;
+   and nobody sees them while they are still answering. */
+let rxTeacherOff = false, rxMeOff = (() => { try{ return localStorage.getItem("qz_rx_me") === "0"; }catch(e){ return false; } })();
+function applyRx(on){ if(on === undefined || on === null) return; rxTeacherOff = !on; document.body.classList.toggle("rx-off", rxTeacherOff); }
+function rxFloat(m, answering){ if(rxTeacherOff || rxMeOff || answering) return; QZ.react.float(m); }
+const rxBtn = () => `<button class="rxb" id="rxb" type="button" title="${rxMeOff?"Show":"Hide"} emojis on my phone" aria-label="Toggle emojis">${rxMeOff?"🙈":"😀"}</button>`;
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("#rxb"); if(!b) return;
+  rxMeOff = !rxMeOff; try{ localStorage.setItem("qz_rx_me", rxMeOff ? "0" : "1"); }catch(x){}
+  document.querySelectorAll("#rxb").forEach(x => { x.textContent = rxMeOff ? "🙈" : "😀"; x.title = (rxMeOff?"Show":"Hide") + " emojis on my phone"; });
+  if(rxMeOff) document.querySelectorAll(".qz-float").forEach(x => x.remove());
+  toast(rxMeOff ? "🙈 Emojis hidden on your phone" : "😀 Emojis are back"); });
+/* ================= SELF-PACED LIVE GAME ================= */
+let R = null, rBusy = false, rTimer = null, rClock = null;
+function startRace(){
+  stopLive();
+  chan = sb.channel("qz-"+ME.code, { config:{ broadcast:{ self:false } } }).on("broadcast", { event:"sync" }, () => { if(!R || R.status !== "play") raceNext(); })
+    .on("broadcast", { event:"react" }, m => rxFloat(m.payload, R && R.status === "play"))
+    .on("broadcast", { event:"rx" }, m => applyRx((m.payload||{}).on))
+    .on("broadcast", { event:"hol" }, m => { HOLON = (m.payload||{}).on !== false; holTheme(HOLFALL); })
+    .on("broadcast", { event:"time" }, m => { const p = m.payload || {}; if(R){ if("total_min" in p) R.total_min = p.total_min; if("extra" in p) R.extra = p.extra; } toast(p.msg || "Your teacher added more time ⏱"); }).subscribe();
+  LG.attach(chan); PW.load();
+  poll = setInterval(() => { if(!R || R.status !== "play") raceNext(); }, 3500);
+  tick = setInterval(raceTimer, 200);
+  raceNext();
+}
+async function raceNext(){
+  if(rBusy) return; rBusy = true;
+  try{ R = await rpc("qz_race_next", { p_player: ME.player, p_token: ME.token }); offset = Date.parse(R.now || new Date().toISOString()) - Date.now(); }
+  catch(e){ rBusy = false;
+    if(/Network/.test(e.message)) return offlineScreen(raceNext);
+    if(/not in this quiz/i.test(e.message)){ store.del(ME.code); stopLive(); return showJoin("You were removed from the game. Join again with the code."); }
+    return toast(e.message); }
+  rBusy = false; applyRx(R.reactions); renderRace();
+}
+function raceHud(){ return `<div class="hud"><span>${esc(R.title)}</span>${R.status==="play"?`<span>· ${R.index+1}/${R.total}</span>`:""}
+  ${R.total_min&&R.status==="play"?`<span class="clock" id="rcl"></span>`:""}${QZ.sfx.button()}${rxBtn()}${teamChip(R.me.team)}${streakChip(R.me.streak||0)}<span class="sc">${QZ.avatar(R.me.name,22)} ${esc(R.me.name)} · ${R.me.score||0} pts${R.show_lb&&R.me.rank?` · #${R.me.rank}`:""}</span></div>`; }
+let rKey = "";
+/* holiday theme on fun screens; the teacher can switch it off for everyone */
+let HOLON = true, HOLFALL = false;
+function holTheme(fall){ HOLFALL = fall; const t = QZ.holiday.apply({ fall, few:true, on: HOLON }); document.querySelectorAll(".hol-greet").forEach(g => g.style.display = t ? "" : "none"); return t; }
+const holLine = () => QZ.holiday.active ? `<div class="hol-greet">${QZ.holiday.greet()}</div>` : "";
+function renderRace(){
+  const k = R.status + "|" + (R.index ?? "") + "|" + (R.status!=="play" ? (R.players+"|"+(R.finished||"")+"|"+R.me.rank) : "");
+  if(k === rKey) return; rKey = k;
+  if(R.status !== "lobby") LG.clear();
+  if(R.status === "lobby"){
+    holTheme(true);
+    app.innerHTML = raceHud() + `<div class="centre">${holLine()}<div class="pop">${QZ.avatar(R.me.name,110)}</div><div class="big pop">You're in, ${esc(R.me.name)}!</div>${R.me.team && TEAMS[R.me.team] ? `<div class="tbanner" style="--tc:${TEAMS[R.me.team][1]}">${TEAMS[R.me.team][2]} You're on the ${TEAMS[R.me.team][0]} team!</div>` : ""}
+      <p style="color:#a9c2b7;margin-top:10px">Look for your name on the screen. The game starts when your teacher presses Start.</p>
+      <p class="note" style="color:#7f978d">${R.players} player(s) in · ${R.total} questions</p>
+      ${LG.panel()}<p class="rx-say" style="color:#a9c2b7;margin-top:18px;font-size:14px">Say hi to the class 👇</p>${QZ.react.bar()}</div>`;
+    QZ.react.bind(app, R.me.name, sendReact); LG.mount(); return;
+  }
+  if(R.status === "play"){
+    holTheme(false);
+    const q = R.q;
+    const ord = R.shuffle_opts && CHOICE(q.type) && q.type!=="poll" ? shuffle(optIdx(q), ME.player+q.id) : null;
+    app.innerHTML = raceHud() + (R.total_min ? "" : `<div class="timer" id="tm"><i></i></div>`) + `${PW.bar(q)}<div class="panel" style="margin-top:12px" id="qp">${qBody(q, ord)}</div>`;
+    PW.bindBar(q, app);
+    bindAnswer(q, async resp => {
+      app.querySelectorAll(".opt,button.sub,.ans,.mv,select[data-m]").forEach(b => b.disabled = true);
+      let r;
+      try{ r = await rpc("qz_race_answer", { p_player: ME.player, p_token: ME.token, p_question: q.id, p_response: resp }); }
+      catch(e){ if(/Network/.test(e.message)){ toast("No network. Try that answer again."); app.querySelectorAll(".opt,button.sub,.ans,.mv,select[data-m]").forEach(b => b.disabled = false); return; }
+        toast(e.message); rKey = ""; return raceNext(); }
+      if(r && r.retry){ PW.retryUI(app, resp); return; }
+      R.me.score = r.total_score; R.me.rank = r.rank; R.me.streak = r.streak;
+      const fun = PW.after(r);
+      const fb = R.feedback || "explain", qp = $("qp");
+      if(fb === "none"){
+        qp.insertAdjacentHTML("beforeend", `<div class="res neutral pop" style="margin-top:14px;padding:12px"><b style="font:800 20px Sora">Answer saved ✓</b></div>`);
+        setTimeout(() => { rKey = ""; raceNext(); }, 550); return;
+      }
+      QZ.sfx.play(r.correct===true ? "correct" : r.correct===false ? "wrong" : "join");
+      if(fb === "quick"){
+        const mine = Array.isArray(resp) ? resp : [];
+        if(q.type!=="blank") qp.querySelectorAll(".opt").forEach(b => { const i=+b.dataset.i; if(mine.includes(i)){ b.classList.remove("dim"); b.classList.add(r.correct===true?"right":"wrong"); } });
+        qp.insertAdjacentHTML("beforeend", `<div class="res ${r.correct===true?"good":r.correct===false?"badr":"neutral"} pop" style="margin-top:14px;padding:12px">
+          <b style="font:800 22px Sora">${r.correct===true?"✅ Correct! +"+r.score:r.correct===false?"❌ Wrong":"Answer saved"}</b>${fun}</div>`);
+        setTimeout(() => { rKey = ""; raceNext(); }, 1100); return;
+      }
+      if(r.answer && Array.isArray(r.answer) && q.type!=="blank") qp.querySelectorAll(".opt").forEach(b => { const i=+b.dataset.i; b.classList.remove("dim"); b.classList.add(r.answer.includes(i)?"right":"wrong"); });
+      qp.insertAdjacentHTML("beforeend", `<div class="res ${r.correct===true?"good":r.correct===false?"badr":"neutral"} pop" style="margin-top:14px;padding:14px">
+        <b style="font:800 22px Sora">${r.correct===true?"Correct! +"+r.score:r.correct===false?"Not quite":"Answer saved"}</b>${fun}${r.correct===false && (q.type==="order"||q.type==="match") && r.answer ? `<div style="white-space:pre-wrap;font-size:14px;margin-top:6px">Answer:\n${esc(ansText(q, r.answer))}</div>`:""}${R.show_lb?`<div>You're #${r.rank} of ${r.players}</div>`:""}</div>
+        ${r.explain && r.correct===false?`<div class="explain">${esc(r.explain)}</div>`:""}`);
+      setTimeout(() => { rKey = ""; raceNext(); }, r.correct===false && r.explain ? 3200 : 1400);
+    });
+    raceTimer(); return;
+  }
+  // done / ended
+  const ended = R.status === "ended"; holTheme(true);
+  if(!R._fan){ R._fan = 1; if(!window._qzFan){ window._qzFan = 1; QZ.sfx.play("fanfare"); } }
+  app.innerHTML = raceHud() + `<div class="centre" style="margin-top:5vh"><div class="big pop">${R.timeup?"Time's up!":ended?"That's a wrap!":"You finished!"}</div>
+    ${R.show_lb?`<p style="font:800 22px Sora;margin-top:12px">You're #${R.me.rank} of ${R.players}</p>`:""}
+    <p style="color:#a9c2b7">${R.me.score} points · ${R.me.correct} of ${R.total} correct</p>
+    ${!ended?`<p class="note" style="color:#7f978d;margin-top:6px">${R.finished} of ${R.players} finished. Your rank updates as others finish.</p>`:""}
+    ${R.show_lb && R.leaders ? `<div class="panel" style="text-align:left;max-width:420px;margin:18px auto 0"><ol class="lb">${R.leaders.map((l,i)=>`<li class="${l.name===R.me.name?"me":""}"><b>${i+1}</b>${QZ.avatar(l.name,28)}<span>${esc(l.name)}</span><em>${l.score}</em></li>`).join("")}</ol></div>`:""}
+    <div class="row" style="justify-content:center;gap:10px;margin-top:22px"><button class="btn" id="smr">📋 See my answers</button></div>
+    <p class="foot">Made with <a href="/next/">QuizPadi</a> · <a href="/next/host">Host your own quiz</a> · <a href="mailto:hello@quizpadi.com?subject=QuizPadi%20help">Help</a></p></div>`;
+  if(!ended){ $("smr").parentElement.insertAdjacentHTML("afterend", QZ.react.bar()); QZ.react.bind(app, R.me.name, sendReact); }
+  const me = { p: ME.player, t: ME.token };
+  $("smr").onclick = () => { stopLive(); openResult(me.p, me.t); };
+  if(ended){ store.del(ME.code); stopLive(); }
+}
+function raceTimer(){
+  if(!R || R.status !== "play") return;
+  const now = Date.now() + offset;
+  if(R.total_min){
+    const left = Math.max(0, Math.round((Date.parse(R.game_started) + R.total_min*60000 - now)/1000)), c = $("rcl");
+    if(c){ c.textContent = Math.floor(left/60)+":"+String(left%60).padStart(2,"0"); c.classList.toggle("low", left < 120); }
+    QZ.countdown.update("RT", left);
+    if(left <= 0){ R.status = "wait"; rKey = ""; raceNext(); }
+    return;
+  }
+  const t = $("tm"); if(!t) return;
+  const qt = R.q.time + (R.extra||0), left = Math.max(0, qt - (now - Date.parse(R.started))/1000);
+  t.firstElementChild.style.width = (100*left/qt) + "%"; t.classList.toggle("low", left < 5);
+  if(!app.querySelector(".res") && !(app.querySelector(".opt") && app.querySelector(".opt").disabled)) QZ.countdown.update("R" + R.index, left);
+  if(left <= 0 && !app.querySelector(".res")){
+    app.querySelectorAll(".opt,button.sub,.ans,.mv,select[data-m]").forEach(b => b.disabled = true);
+    QZ.sfx.play("timeout"); $("qp").insertAdjacentHTML("beforeend", `<div class="res neutral pop" style="margin-top:14px;padding:14px"><b style="font:800 22px Sora">Time's up</b></div>`);
+    R.status = "wait"; setTimeout(() => { rKey = ""; raceNext(); }, 3500);
+  }
+}
+
+/* ================= POWER-UPS ================= */
+const TEAMS = [null, ["Red","#e5484d","🔴"], ["Blue","#3b82f6","🔵"], ["Green","#22c55e","🟢"], ["Gold","#f5a524","🟡"]];
+const teamChip = t => t && TEAMS[t] ? `<span class="tchip" style="--tc:${TEAMS[t][1]}">${TEAMS[t][2]} ${TEAMS[t][0]}</span>` : "";
+const streakChip = n => n >= 2 ? `<span class="schip">🔥${n}</span>` : "";
+const PW = (() => {
+  let st = null;
+  const KIND = {
+    fifty:["✂️","50/50","Removes two wrong answers"], hint:["💡","Hint","Removes one wrong answer"],
+    double:["✖️2","Double points","Double points if you get it right"], retry:["🔁","Second chance","Wrong? One more try for half points"],
+    freeze:["❄️","Freeze","+10 seconds on one question"], shield:["🛡️","Shield","Saves your 🔥 streak once, by itself"],
+    mystery:["🎁","Mystery box","A surprise power-up!"], steal:["🧲","Steal","Take 100 points from the leader"] };
+  const ORDER = ["fifty","hint","double","retry","freeze","shield","mystery","steal"];
+  const load = async () => { try{ st = await rpc("qz_power_get", { p_player: ME.player, p_token: ME.token }); }catch(e){} return st; };
+  const kinds = () => ORDER.filter(k => st && (st.kinds||[]).includes(k));
+  const chips = () => kinds().filter(k => st[k] > 0).map(k => `<span class="pw-chip">${KIND[k][0]} ${KIND[k][1]}${st[k]>1?` ×${st[k]}`:""}</span>`).join("") || `<span style="color:#7f978d">all used</span>`;
+  async function mountPick(){
+    if(!st) await load(); const el = $("pwslot"); if(!el || !st || !st.on) return;
+    if(st.picked){ el.innerHTML = `<div class="pw-have">⚡ Your power-ups: ${chips()}<small>Use them from the buttons above each question. Get 3 right in a row to earn more! 🔥</small></div>`; return; }
+    el.innerHTML = `<div class="pw-pick"><b>⚡ Pick your power-up</b><p>Choose one now. Earn more during the game with 🔥 streaks.</p>
+      <div class="pw-opts">${kinds().map(k => `<button data-pk="${k}"><i>${KIND[k][0]}</i><b>${KIND[k][1]}</b><span>${KIND[k][2]}</span></button>`).join("")}</div></div>`;
+    el.querySelectorAll("[data-pk]").forEach(b => b.onclick = async () => {
+      el.querySelectorAll("[data-pk]").forEach(x => x.disabled = true);
+      try{ st = await rpc("qz_power_pick", { p_player: ME.player, p_token: ME.token, p_kind: b.dataset.pk }); QZ.sfx.play("join"); toast(`${KIND[b.dataset.pk][0]} ${KIND[b.dataset.pk][1]} is yours!`); }
+      catch(e){ toast(e.message); await load(); }
+      mountPick(); });
+  }
+  function bar(q){
+    if(!st || !st.on || !q) return "";
+    const scored = !QZ.act.is(q.type) && q.type !== "open", choice = q.type === "mcq" && (q.options||[]).length >= 3;
+    const can = { fifty: choice, hint: choice, double: scored && st.armed !== q.id, retry: scored && st.retrying !== q.id, freeze: st.frozen !== q.id, mystery: true, steal: true };
+    const btns = kinds().filter(k => k !== "shield" && st[k] > 0 && can[k]).map(k => `<button data-pu="${k}" title="${KIND[k][2]}">${KIND[k][0]} ${KIND[k][1]}${st[k]>1?` ×${st[k]}`:""}</button>`);
+    const flags = [st.armed === q.id ? `<span class="pw-armed">✖️2 armed!</span>` : "", st.retrying === q.id ? `<span class="pw-armed">🔁 Second chance ready</span>` : "",
+      st.frozen === q.id ? `<span class="pw-armed">❄️ +10s</span>` : "", st.shield > 0 ? `<span class="pw-armed pw-sh">🛡️${st.shield>1?"×"+st.shield:""}</span>` : ""].join("");
+    if(!btns.length && !flags) return "";
+    return `<div class="pw-bar" id="pwb">${btns.join("")}${flags}</div>`;
+  }
+  function bindBar(q, root){
+    root.querySelectorAll("[data-pu]").forEach(b => b.onclick = async () => {
+      b.disabled = true; const k = b.dataset.pu;
+      try{ const r = await rpc("qz_power_use", { p_player: ME.player, p_token: ME.token, p_question: (k === "mystery" || k === "steal") ? null : q.id, p_kind: k }); st = r;
+        if(r.hide) r.hide.forEach(i => { const o = root.querySelector(`.opt[data-i="${i}"]`); if(o){ o.disabled = true; o.classList.add("cut"); } });
+        if(k === "freeze"){ try{ if(R && R.q && R.q.id === q.id) R.extra = (R.extra||0) + (r.freeze_sec||10); }catch(e){} }
+        if(k === "steal"){ try{ chan && chan.send({ type:"broadcast", event:"steal", payload:{ from: ME.player, fromName: ME.name, to: r.from_id, toName: r.from, amt: r.stole } }); }catch(e){} QZ.play.confetti(30); }
+        toast({ fifty:"✂️ Two wrong answers gone!", hint:"💡 One wrong answer gone!", double:"✖️2 Double points armed!", retry:"🔁 Second chance ready. If you're wrong, you can try again.",
+          freeze:"❄️ Time frozen: +10 seconds!", mystery:`🎁 It's ${r.mystery_gave && KIND[r.mystery_gave] ? KIND[r.mystery_gave][0]+" "+KIND[r.mystery_gave][1] : "a surprise"}!`,
+          steal:`🧲 You stole ${r.stole} points from ${r.from}!` }[k]); QZ.sfx.play("join");
+        const nb = $("pwb"); if(nb){ nb.outerHTML = bar(q) || "<span></span>"; bindBar(q, root); } }
+      catch(e){ toast(e.message); b.disabled = false; } });
+  }
+  /* streaks, earned power-ups, shields and second chances after an answer */
+  function after(r){
+    if(!r) return "";
+    let line = "";
+    if(r.shielded){ toast("🛡️ Your shield saved your streak!"); line += `<div class="funline">🛡️ Shield saved your streak</div>`; }
+    if(r.streak >= 3){ line += `<div class="funline">🔥 ${r.streak} in a row!${r.streak_bonus?` +${r.streak_bonus} bonus`:""}</div>`; if(r.streak % 3 === 0) QZ.play.confetti(40); }
+    if(r.award && KIND[r.award]){ line += `<div class="funline">🎁 Streak reward: ${KIND[r.award][0]} ${KIND[r.award][1]}</div>`; toast(`🎁 You earned ${KIND[r.award][0]} ${KIND[r.award][1]}!`); }
+    if(r.award || r.shielded) load();
+    return line;
+  }
+  function retryUI(root, resp){
+    const mine = Array.isArray(resp) ? resp : [];
+    root.querySelectorAll(".opt").forEach(o => { const i = +o.dataset.i; if(mine.includes(i)){ o.classList.add("wrong"); o.disabled = true; } else if(!o.classList.contains("cut")){ o.disabled = false; o.classList.remove("dim","sel"); } });
+    root.querySelectorAll("button.sub, .ans, .cw").forEach(x => x.disabled = false);
+    QZ.sfx.play("wrong"); toast("🔁 Not quite! Try once more for half points.");
+    if(st) st.retrying = null;
+  }
+  return { load, mountPick, bar, bindBar, after, retryUI, get: () => st };
+})();
+
+/* ================= LOBBY BATTLE (phones) ================= */
+const LG = (() => {
+  let roster = [], pts = 0, kind = "bonk", lastAtk = 0, starId = null, bound = null, inT = null;
+  const KINDS = [["bonk","🥊","Bonk"],["chomp","😋","Chomp"],["pillow","🪶","Pillow"],["tickle","🤣","Tickle"]];
+  const KV = Object.fromEntries(KINDS.map(k => [k[0], k]));
+  const live = () => !!$("lgp");
+  const nm = id => (roster.find(p => p.id === id) || {}).name || "Someone";
+  const send = (e, p) => { if(chan) try{ chan.send({ type:"broadcast", event:e, payload:p }); }catch(x){} };
+  const setPts = () => { const e = $("lgpts"); if(e) e.textContent = pts; };
+  function flash(t, good){ const m = $("lgmsg"); if(!m) return; m.textContent = t; m.className = "lg-msg " + (good === true ? "good" : good === false ? "bad" : ""); }
+  function closeIn(){ clearTimeout(inT); const e = $("lgin"); if(e) e.remove(); }
+  function hideStar(){ const e = $("lgstar"); if(e) e.remove(); }
+  const on = {
+    roster(p){ roster = (p && p.list) || []; draw(); },
+    atk(a){ if(!a || a.to !== ME.player || !live()) return; closeIn();
+      document.body.insertAdjacentHTML("beforeend", `<div class="lg-in" id="lgin"><p>😱 <b>${esc(nm(a.from))}</b> is coming to ${KV[a.kind]?KV[a.kind][1]+" "+KV[a.kind][2].toLowerCase():"bonk"} you!</p><button id="lgd">🛡️ DODGE!</button><i></i></div>`);
+      try{ navigator.vibrate && navigator.vibrate([80,40,80]); }catch(e){}
+      $("lgd").onclick = () => { send("dodge", { id: a.id, pid: ME.player }); $("lgd").disabled = true; $("lgd").textContent = "🛡️ Dodging…"; };
+      inT = setTimeout(closeIn, 1700); },
+    res(r){ if(!r || !live()) return;
+      if(r.pts && ME.player in r.pts){ pts = r.pts[ME.player]; setPts(); }
+      if(r.from === ME.player) flash(r.hit ? `💥 You got ${nm(r.to)}! +1` : `😤 ${nm(r.to)} dodged you!`, r.hit);
+      else if(r.to === ME.player){ closeIn(); flash(r.hit ? `😵 ${nm(r.from)} got you! Hit back 👊` : `😎 You dodged ${nm(r.from)}! +1`, !r.hit); } },
+    star(p){ if(!live() || !p) return; starId = p.id; hideStar();
+      document.body.insertAdjacentHTML("beforeend", `<button class="lg-star" id="lgstar">⭐ GRAB THE STAR!</button>`);
+      $("lgstar").onclick = () => { send("grab", { id: starId, pid: ME.player }); $("lgstar").disabled = true; $("lgstar").textContent = "⭐ Grabbing…"; }; },
+    starwon(w){ hideStar(); starId = null; if(!w || !w.pid || !live()) return;
+      if(w.pid === ME.player){ pts = w.pts; setPts(); flash("⭐ You caught the star! +3", true); QZ.play.confetti(40); }
+      else flash(`⭐ ${w.name} caught the star`); },
+    champ(c){ if(!c) return; if(c.pid === ME.player){ toast("🏆 You won the lobby battle! Bonus power-up added ⚡"); PW.load(); } },
+    steal(x){ if(x && x.to === ME.player){ toast(`🧲 ${x.fromName} stole ${x.amt} points from you! Get them back 💪`); QZ.sfx.play("wrong"); } }
+  };
+  function attach(c){ if(!c || bound === c) return; bound = c;
+    Object.keys(on).forEach(ev => c.on("broadcast", { event: ev }, m => on[ev](m.payload))); }
+  const panel = () => `<div class="lg-how"><b>🎮 While you wait</b><ol><li>⚡ Pick a power-up</li><li>👊 Pick a move, tap a classmate</li><li>🛡️ Attacked? Hit DODGE fast</li><li>⭐ Grab the falling stars</li></ol></div>
+    <div id="pwslot"></div>
+    <div class="lg" id="lgp"><div class="lg-h"><b>👊 Lobby battle</b><span class="lg-pts">🏆 <b id="lgpts">${pts}</b> pts</span></div>
+      <div class="lg-k">${KINDS.map(k => `<button data-k="${k[0]}" class="${k[0]===kind?"on":""}"><i>${k[1]}</i>${k[2]}</button>`).join("")}</div>
+      <div class="lg-grid" id="lgg"></div><div class="lg-msg" id="lgmsg">Watch the big screen to see your moves!</div></div>`;
+  function draw(){
+    const g = $("lgg"); if(!g) return;
+    const others = roster.filter(p => p.id !== ME.player);
+    g.innerHTML = others.length ? others.map(p => `<button data-p="${p.id}">${QZ.avatar(p.name, 44)}<br>${esc(p.name.split(" ")[0])}</button>`).join("")
+      : `<div class="empty">Waiting for classmates to join… 👀</div>`;
+    g.querySelectorAll("[data-p]").forEach(b => b.onclick = () => {
+      if(Date.now() - lastAtk < 1500) return flash("😮‍💨 Catch your breath…");
+      lastAtk = Date.now(); b.classList.remove("hit"); void b.offsetWidth; b.classList.add("hit");
+      send("atk", { id: Math.random().toString(36).slice(2, 10), from: ME.player, to: b.dataset.p, kind });
+      flash(`${KV[kind][1]} Going for ${nm(b.dataset.p)}…`); });
+  }
+  function mount(){
+    const p = $("lgp"); if(!p) return;
+    p.querySelectorAll("[data-k]").forEach(b => b.onclick = () => { kind = b.dataset.k; p.querySelectorAll("[data-k]").forEach(x => x.classList.toggle("on", x === b)); });
+    draw(); PW.mountPick();
+  }
+  function clear(){ closeIn(); hideStar(); }
+  return { attach, panel, mount, clear, on };
+})();
+window.__qzLG = LG;
+
+/* ================= LIVE GAME ================= */
+function startLive(){
+  stopLive();
+  chan = sb.channel("qz-"+ME.code, { config:{ broadcast:{ self:false } } })
+    .on("broadcast", { event:"react" }, m => rxFloat(m.payload, ST && ST.status === "question"))
+    .on("broadcast", { event:"rx" }, m => applyRx((m.payload||{}).on))
+    .on("broadcast", { event:"hol" }, m => { HOLON = (m.payload||{}).on !== false; holTheme(HOLFALL); })
+    .on("broadcast", { event:"sync" }, () => refresh())
+    .subscribe();
+  LG.attach(chan); PW.load();
+  poll = setInterval(refresh, 2500);
+  tick = setInterval(drawTimer, 200);
+  refresh();
+}
+function stopLive(){ if(chan){ sb.removeChannel(chan); chan = null; } clearInterval(poll); clearInterval(tick); poll = null; }
+
+let busy = false;
+async function refresh(){
+  if(busy) return; busy = true;
+  try{
+    const st = await rpc("qz_state", { p_player: ME.player, p_token: ME.token });
+    offset = Date.parse(st.now) - Date.now();
+    const key = [st.status, st.index, st.answered].join("|");
+    ST = st; applyRx(st.reactions);
+    if(key !== last){ last = key; renderLive(); }
+    else if(st.agg && $("actv")) drawAct();
+    else if(st.status === "lobby"){ const n = $("pc"); if(n) n.textContent = st.players; }
+  }catch(e){
+    if(/not in this quiz/i.test(e.message)){ store.del(ME.code); stopLive(); return showJoin("You were removed from the game. Join again with the code."); }
+  }finally{ busy = false; }
+}
+
+function hud(){ const s = ST; return `<div class="hud"><span>${esc(s.title)}</span>${s.total && s.index>=0?`<span>· Q${s.index+1}/${s.total}</span>`:""}${QZ.sfx.button()}${rxBtn()}${teamChip(s.me.team)}${streakChip(s.me.streak||0)}<span class="sc">${QZ.avatar(s.me.name,22)} ${esc(s.me.name)} · ${s.me.score} pts</span></div>`; }
+
+let VOTED = new Set(), MYQ = 0;
+function drawAct(){
+  const s = ST, el = $("actv"); if(!el || !s.q) return;
+  if(!s.agg){ el.innerHTML = QZ.act.waiting(false); return; }
+  QZ.act.render(el, s.q, s.agg, { mine: window._qzMine || (s.mine && s.mine.response),
+    voted: VOTED, onVote: s.q.type==="qa" && s.status==="question" ? async (id, b) => {
+      if(b) b.disabled = true;
+      try{ await rpc("qz_qa_vote", { p_player: ME.player, p_token: ME.token, p_id: id }); VOTED.has(id) ? VOTED.delete(id) : VOTED.add(id); }
+      catch(e){ toast(e.message); }
+      if(b) b.disabled = false; refresh(); } : null });
+}
+function renderAct(s){
+  const q = s.q, t = q.type, rev = s.status === "reveal";
+  if(window._qzActQ !== s.index){ window._qzActQ = s.index; window._qzMine = null; VOTED = new Set(); MYQ = 0; }
+  const badge = `<span class="act-badge">${QZ.act.label[t]}</span>`;
+  if(t === "qa"){
+    app.innerHTML = hud() + (rev?"":`<div class="timer" id="tm"><i></i></div>`) + `<div class="panel" style="margin-top:12px">${badge}<div class="qtext" style="margin-top:8px">${esc(q.text)}</div>
+      ${rev ? `<p style="color:#a9c2b7;margin-top:8px">Questions are closed. Here's what the class asked 👇</p>` : `<textarea class="ans" id="qaT" rows="2" maxlength="200" style="margin-top:12px" placeholder="Type your question…"></textarea>
+      <button class="btn big sub" id="qaS" style="width:100%;margin-top:8px">Send question 🙋</button><p class="note" style="margin-top:6px">Tap 👍 on the questions you want answered too.</p>`}
+      <div id="actv" style="margin-top:14px"></div></div>`;
+    if(!rev){ const send = async () => { const v = $("qaT").value.trim(); if(!v) return $("qaT").focus(); $("qaS").disabled = true;
+        try{ await rpc("qz_qa_post", { p_player: ME.player, p_token: ME.token, p_text: v }); $("qaT").value = ""; MYQ++; toast("Question sent ✨"); QZ.sfx.play("join"); }
+        catch(e){ toast(e.message); } $("qaS").disabled = false; refresh(); };
+      $("qaS").onclick = send; }
+    drawAct(); drawTimer(); return;
+  }
+  if(s.status === "question" && !s.answered){
+    picked = [];
+    app.innerHTML = hud() + `<div class="timer" id="tm"><i></i></div><div class="panel" style="margin-top:12px">${badge}<div style="margin-top:8px">${qBody(q)}</div></div>`;
+    bindAnswer(q, resp => { window._qzMine = resp; submitLive(q, resp); });
+    drawTimer(); return;
+  }
+  const head = rev ? `<div class="res neutral pop"><div class="big">Results are in 🎉</div><p>Here's what everyone said.</p></div>`
+                   : `<div class="res good pop"><div class="big">✨ Sent!</div><p>Watch the results come in live.</p></div>`;
+  app.innerHTML = hud() + head + `<div class="panel" style="margin-top:14px">${badge}<div class="qtext" style="font-size:18px;margin-top:8px">${esc(q.text)}</div><div id="actv" style="margin-top:12px"></div></div>`;
+  drawAct();
+}
+function renderLive(){
+  const s = ST;
+  if(s.status !== "lobby") LG.clear();
+  if(s.status === "question" || s.status === "reveal") holTheme(false);
+  if((s.status === "question" || s.status === "reveal") && s.q && QZ.act.is(s.q.type)) return renderAct(s);
+  if(s.status === "lobby"){
+    holTheme(true);
+    app.innerHTML = hud() + `<div class="centre">${holLine()}<div class="pop"><button id="meav" class="alive" title="Tap me!" style="background:none;border:0;cursor:pointer;padding:0">${QZ.avatar(s.me.name,110)}</button></div><div class="big pop">You're in, ${esc(s.me.name.split(" ")[0])}!</div>${s.me.team && TEAMS[s.me.team] ? `<div class="tbanner" style="--tc:${TEAMS[s.me.team][1]}">${TEAMS[s.me.team][2]} You're on the ${TEAMS[s.me.team][0]} team!</div>` : ""}
+      <p style="color:#a9c2b7;margin-top:10px">See your name on the screen? Wait for your teacher to start.</p>
+      <p class="note" style="color:#7f978d"><span id="pc">${s.players}</span> player(s) in</p>
+      ${LG.panel()}<p class="rx-say" style="color:#a9c2b7;margin-top:18px;font-size:14px">Say hi to the class 👇</p>${QZ.react.bar()}</div>`;
+    QZ.react.bind(app, s.me.name, sendReact); LG.mount();
+    const tr = QZ.play.SOLO; $("meav").onclick = () => { const t = tr[Math.floor(Math.random()*tr.length)]; QZ.play.trick($("meav"), t[0], 1600); };
+    return;
+  }
+  if(s.status === "question"){
+    if(s.answered){
+      app.innerHTML = hud() + `<div class="centre"><div class="big pop">Answer locked in</div>${window._qzFun||""}<p style="color:#a9c2b7;margin-top:10px">Waiting for everyone else…</p><div class="wait"></div></div>`;
+      return;
+    }
+    picked = [];
+    app.innerHTML = hud() + `<div class="timer" id="tm"><i></i></div>${PW.bar(s.q)}<div class="panel" style="margin-top:12px">${qBody(s.q)}</div>`;
+    bindAnswer(s.q, resp => submitLive(s.q, resp)); PW.bindBar(s.q, app);
+    drawTimer();
+    return;
+  }
+  if(s.status === "reveal"){
+    const r = s.result, q = s.q;
+    if(window._qzRev !== s.index){ window._qzRev = s.index; QZ.sfx.play(!r ? "timeout" : r.correct===true ? "correct" : r.correct===false ? "wrong" : "join"); }
+    let head;
+    if(!r) head = `<div class="res neutral pop"><div class="big">Time's up</div><p>No answer this time.</p></div>`;
+    else if(r.correct === true) head = `<div class="res good pop"><div class="big">Correct!</div><div class="pts">+${r.score}</div></div>`;
+    else if(r.correct === false) head = `<div class="res badr pop"><div class="big">Not quite</div><p>Keep going, the next one is yours.</p></div>`;
+    else head = `<div class="res neutral pop"><div class="big">Thanks!</div><p>Your answer was recorded.</p></div>`;
+    app.innerHTML = hud() + head + `<div class="panel" style="margin-top:14px"><div class="qtext" style="font-size:18px">${esc(q.text)}</div>${correctText(q, s.answer)}${s.explain?`<div class="explain">${esc(s.explain)}</div>`:""}
+      ${s.show_lb?`<p style="margin-top:14px;font-weight:700">You're <span class="pill">#${s.me.rank}</span> of ${s.players}</p>`:""}</div>`;
+    return;
+  }
+  if(s.status === "ended"){
+    holTheme(true);
+    const M = s.masters, inM = M && M.list && M.list.find(m => m.name === s.me.name), onlyAct = M && M.graded === 0;
+    const mBox = M && M.graded && M.threshold ? (inM
+        ? `<div class="masters"><div class="dance" style="display:inline-block">${QZ.avatar(s.me.name,80)}</div><h2 style="margin-top:6px">🏅 You made the Masters list!</h2><p style="color:#cfe3da">You scored ${inM.pct}%. Brilliant work!</p></div>`
+        : `<div class="masters"><h2>🏅 The Masters (${M.threshold}%+)</h2>${M.list.length?`<div class="mchips">${M.list.slice(0,30).map(m=>`<span class="mchip alive">${QZ.avatar(m.name,28)}${esc(m.name)} <em>${m.pct}%</em></span>`).join("")}</div><p style="color:#a9c2b7;margin-top:10px">You're next! Keep practising 💪</p>`:`<p style="color:#cfe3da">Nobody hit ${M.threshold}% this time.</p>`}</div>`) : "";
+    if(window._qzEnd !== ME.code){ window._qzEnd = ME.code; if(inM || onlyAct){ QZ.play.confetti(110); } if(inM) QZ.play.parade([inM], 9000); }
+    if(onlyAct){
+      app.innerHTML = hud() + `<div class="centre" style="margin-top:8vh"><div class="dance pop" style="display:inline-block">${QZ.avatar(s.me.name,110)}</div><div class="big pop">Thanks for taking part! 🎉</div>
+        <p style="color:#a9c2b7;margin-top:10px">Your answers helped shape today's class.</p>
+        <p class="foot">Made with <a href="/next/">QuizPadi</a> · <a href="/next/host">Host your own quiz</a></p></div>`;
+      store.del(ME.code); stopLive(); return;
+    }
+    app.innerHTML = hud() + `<div class="centre" style="margin-top:6vh"><div class="big pop">That's a wrap!</div>${mBox}
+      ${s.show_lb?`<p style="font:800 22px Sora;margin-top:14px">You finished #${s.me.rank} of ${s.players}</p>`:""}<p style="color:#a9c2b7">${s.me.score} points</p>
+      ${s.show_lb && s.leaders ? `<div class="panel" style="text-align:left;max-width:420px;margin:20px auto 0"><ol class="lb">${s.leaders.map((l,i)=>`<li class="${l.name===s.me.name?"me":""}"><b>${i+1}</b>${QZ.avatar(l.name,28)}<span>${esc(l.name)}</span><em>${l.score}</em></li>`).join("")}</ol></div>`:""}
+      <p class="foot">Made with <a href="/next/">QuizPadi</a> · <a href="/next/host">Host your own quiz</a> · <a href="mailto:hello@quizpadi.com?subject=QuizPadi%20help">Help</a></p></div>`;
+    store.del(ME.code); stopLive();
+  }
+}
+
+function drawTimer(){
+  const t = $("tm"); if(!t || !ST || ST.status !== "question" || !ST.q) return;
+  const el = (Date.now() + offset - Date.parse(ST.started)) / 1000, left = Math.max(0, ST.q.time - el);
+  t.firstElementChild.style.width = (100 * left / ST.q.time) + "%";
+  t.classList.toggle("low", left < 5);
+  if(!ST.answered) QZ.countdown.update("L" + ST.index, left);
+  if(left <= 0){ document.querySelectorAll("#app .opt, #app button.sub").forEach(b => b.disabled = true); }
+}
+
+async function submitLive(q, resp){
+  document.querySelectorAll("#app .opt, #app button.sub, #app input, #app textarea").forEach(b => b.disabled = true);
+  try{ const r = await rpc("qz_answer", { p_player: ME.player, p_token: ME.token, p_question: q.id, p_response: resp });
+    if(r && r.retry){ PW.retryUI(app, resp); return; }
+    window._qzFun = PW.after(r); ST.answered = true; last = ""; refresh(); }
+  catch(e){ toast(e.message); last = ""; refresh(); }
+}
+
+/* --------- question body + answer binding (shared) --------- */
+const CHOICE = t => t==="mcq" || t==="msq" || t==="poll";
+const optIdx = q => Array.isArray(q.options) ? q.options.map((_,i)=>i) : [];
+// drag-and-drop style questions, made phone friendly: order uses up/down buttons, match uses a dropdown per item
+const ordItems = (q, r) => r.map((k,pos) => `<li class="ordi"><span class="k">${pos+1}</span><span class="grow">${esc(q.options[k])}</span><button type="button" class="mv" data-up="${pos}" ${pos?"":"disabled"} aria-label="Move up">▲</button><button type="button" class="mv" data-dn="${pos}" ${pos<r.length-1?"":"disabled"} aria-label="Move down">▼</button></li>`).join("");
+function ansText(q, a){
+  if(!Array.isArray(a) || !a.length) return "";
+  if(q.type === "order") return a.map((k,i) => `${i+1}. ${(q.options||[])[k] ?? "?"}`).join("   ");
+  if(q.type === "match"){ const it = (q.options||{}).items||[], tg = (q.options||{}).targets||[]; return it.map((x,i) => `${x} → ${a[i]==null ? "(not matched)" : (tg[a[i]] ?? "?")}`).join("\n"); }
+  if(q.type === "blank") return a.join(" / ");
+  return Array.isArray(q.options) ? a.map(i => q.options[i]).join("; ") : "";
+}
+function qBody(q, order, chosen){
+  order = order || optIdx(q);
+  const multi = q.type === "msq";
+  let h = `<div class="qtext">${esc(q.text)}</div>${q.image?`<img class="qimg" src="${esc(q.image)}" alt="">`:""}`;
+  if(q.type === "mcq" || q.type === "poll" || q.type === "msq"){
+    if(multi) h += `<p class="note" style="margin:8px 0 0">Pick ${q.pick||"all that apply"}${q.pick?" answers":""}.</p>`;
+    h += `<div class="opts" style="margin-top:14px">` + order.map((oi,k)=>`<button class="opt o${k%8} ${chosen&&chosen.includes(oi)?"sel":""}" data-i="${oi}"><span class="k">${KEYS[k]}</span>${esc(q.options[oi])}</button>`).join("") + `</div>`;
+    if(multi) h += `<button class="btn big sub" style="width:100%;margin-top:12px" disabled>Submit</button>`;
+  } else if(q.type === "cloud"){
+    h += `<p class="note" style="margin-top:8px">Up to 3 words. Popular words grow bigger on the screen!</p><div style="display:grid;gap:8px;margin-top:10px">${[0,1,2].map(i=>`<input class="cw" maxlength="25" autocomplete="off" placeholder="${["Word 1","Word 2 (optional)","Word 3 (optional)"][i]}" style="font-size:18px">`).join("")}</div><button class="btn big sub" style="width:100%;margin-top:10px">Send ☁️</button>`;
+  } else if(q.type === "rating"){
+    const mx = q.max || 5;
+    h += `<div class="rate-row" style="margin-top:16px">${Array.from({length:mx},(_,i)=>`<button class="rate" data-r="${i+1}" style="background:hsl(${Math.round(i*120/(mx-1))},70%,45%)">${i+1}</button>`).join("")}</div>
+      <div class="rate-ends"><span>${esc(q.options[0]||"")}</span><span>${esc(q.options[1]||"")}</span></div>`;
+  } else if(q.type === "wall" || q.type === "qa"){
+    h += `<textarea class="ans" rows="3" maxlength="280" style="margin-top:14px" placeholder="Type your answer (no names shown)"></textarea><button class="btn big sub" style="width:100%;margin-top:10px">Post it 📝</button>`;
+  } else if(q.type === "order"){
+    const n = (q.options||[]).length, r = Array.isArray(chosen) && chosen.length === n ? chosen.slice() : optIdx(q);
+    h += `<p class="note" style="margin:8px 0 0">Use ▲ ▼ to put them in the right order, then press Submit.</p><ol class="ordl" data-ord="${r.join(",")}">${ordItems(q, r)}</ol><button class="btn big sub" style="width:100%;margin-top:12px">Submit</button>`;
+  } else if(q.type === "match"){
+    const it = (q.options||{}).items||[], tg = (q.options||{}).targets||[], r = Array.isArray(chosen) ? chosen : [];
+    h += `<p class="note" style="margin:8px 0 0">Choose the right match for each item, then press Submit.</p><div class="mtch">${it.map((x,i) => `<label class="mrow"><span>${esc(x)}</span><select data-m="${i}"><option value="">Choose…</option>${tg.map((t,j) => `<option value="${j}" ${r[i]===j?"selected":""}>${esc(t)}</option>`).join("")}</select></label>`).join("")}</div><button class="btn big sub" style="width:100%;margin-top:12px" disabled>Submit</button>`;
+  } else if(q.type === "blank"){
+    h += `<input class="ans" style="margin-top:14px;font-size:20px" placeholder="Type your answer" value="${esc(chosen||"")}" autocomplete="off"><button class="btn big sub" style="width:100%;margin-top:10px">Submit</button>`;
+  } else {
+    h += `<textarea class="ans" rows="4" style="margin-top:14px" placeholder="Type your answer">${esc(chosen||"")}</textarea><button class="btn big sub" style="width:100%;margin-top:10px">Submit</button>`;
+  }
+  return h;
+}
+function bindAnswer(q, send, opts){
+  opts = opts || {};
+  const root = opts.root || app;
+  const sub = root.querySelector("button.sub");
+  if(q.type === "mcq" || q.type === "poll"){
+    root.querySelectorAll(".opt").forEach(b => b.onclick = () => {
+      root.querySelectorAll(".opt").forEach(x => { x.classList.toggle("sel", x===b); if(!opts.keep) x.classList.toggle("dim", x!==b); });
+      send([+b.dataset.i]);
+    });
+  } else if(q.type === "msq"){
+    let sel = (opts.chosen||[]).slice();
+    const upd = () => { if(sub) sub.disabled = !sel.length; };
+    root.querySelectorAll(".opt").forEach(b => b.onclick = () => { const i = +b.dataset.i; sel = sel.includes(i) ? sel.filter(x=>x!==i) : sel.concat(i); b.classList.toggle("sel"); upd(); if(opts.auto) send(sel.slice().sort((a,c)=>a-c)); });
+    if(sub) sub.onclick = () => send(sel.slice().sort((a,c)=>a-c));
+    upd(); if(opts.auto && sub) sub.remove();
+  } else if(q.type === "cloud"){
+    const ins = [...root.querySelectorAll(".cw")];
+    ins.forEach((x,i) => x.onkeydown = e => { if(e.key === "Enter"){ if(ins[i+1] && !ins[i+1].value) ins[i+1].focus(); else sub.click(); } });
+    sub.onclick = () => { const w = ins.map(x => x.value.trim()).filter(Boolean); if(!w.length) return ins[0].focus(); send(w); };
+  } else if(q.type === "rating"){
+    root.querySelectorAll(".rate").forEach(b => b.onclick = () => { root.querySelectorAll(".rate").forEach(x => x.classList.toggle("dim", x !== b)); send([+b.dataset.r]); });
+  } else if(q.type === "order"){
+    const ol = root.querySelector(".ordl"); const r = ol.dataset.ord.split(",").map(Number);
+    const draw = () => { ol.innerHTML = ordItems(q, r);
+      ol.querySelectorAll("[data-up]").forEach(b => b.onclick = () => mv(+b.dataset.up, -1));
+      ol.querySelectorAll("[data-dn]").forEach(b => b.onclick = () => mv(+b.dataset.dn, 1)); };
+    const mv = (a, d) => { const b = a + d; if(b < 0 || b >= r.length) return; [r[a], r[b]] = [r[b], r[a]]; draw(); };
+    draw(); if(sub) sub.onclick = () => send(r.slice());
+  } else if(q.type === "match"){
+    const sels = [...root.querySelectorAll("select[data-m]")];
+    const val = () => sels.map(x => x.value === "" ? null : +x.value);
+    const upd = () => { if(sub) sub.disabled = val().some(v => v === null); };
+    sels.forEach(x => x.onchange = upd); upd(); if(sub) sub.onclick = () => send(val());
+  } else {
+    const inp = root.querySelector(".ans");
+    sub.onclick = () => { const v = inp.value.trim(); if(!v) return inp.focus(); send(q.type==="blank" ? [v] : v); };
+    if(q.type === "blank") inp.onkeydown = e => { if(e.key === "Enter") sub.click(); };
+  }
+}
+function correctText(q, ans){
+  if(!ans || !Array.isArray(ans) || !ans.length) return "";
+  if(q.type === "order" || q.type === "match") return `<p style="margin-top:10px;white-space:pre-wrap"><b>Answer:</b>\n${esc(ansText(q, ans))}</p>`;
+  if(q.type === "blank") return `<p style="margin-top:10px"><b>Answer:</b> ${esc(ans.join(" / "))}</p>`;
+  return `<p style="margin-top:10px"><b>Answer:</b> ${ans.map(i=>esc(q.options[i])).join("; ")}</p>`;
+}
+
+/* ================= HOMEWORK & EXAM ================= */
+let P = null, ORDER = [], OPTORD = {}, cur = 0, clockT = null, finishing = false;
+
+let paperBusy = false;
+async function startPaper(){
+  if(paperBusy) return; paperBusy = true;
+  if(!P || !P.waiting) app.innerHTML = `<div class="centre"><div class="wait"></div></div>`;
+  try{ P = await rpc("qz_paper", { p_player: ME.player, p_token: ME.token }); }
+  catch(e){ paperBusy = false;
+    if(/Network/.test(e.message)) return offlineScreen(startPaper);
+    store.del(ME.code); stopLive(); return showJoin(e.message); }
+  paperBusy = false;
+  if(P.waiting){   // exam waits for the teacher to press Start
+    if(!poll){ chan = sb.channel("qz-"+ME.code, { config:{ broadcast:{ self:false } } }).on("broadcast", { event:"sync" }, () => startPaper()).subscribe(); poll = setInterval(startPaper, 4000); }
+    app.innerHTML = `<div class="centre"><div class="big pop">You're in, ${esc(P.name.split(" ")[0])}!</div><p style="color:#a9c2b7;margin-top:10px">${esc(P.title)}${P.settings.duration_min?` · ${P.settings.duration_min} minutes`:""}${P.settings.pass_pct?` · pass mark ${P.settings.pass_pct}%`:""}</p>
+      <div class="wait"></div><p style="color:#a9c2b7">The exam starts when your teacher presses Start. Keep this page open.</p><p class="note" style="color:#7f978d">${P.players} student(s) ready</p></div>`;
+    return;
+  }
+  stopLive();
+  if(P.finished) return finish();
+  offset = Date.parse(P.now) - Date.now();
+  const S = P.settings || {};
+  ORDER = S.shuffle_q ? shuffle(P.questions, ME.player) : P.questions.slice();
+  ORDER.forEach(q => { OPTORD[q.id] = S.shuffle_opts && CHOICE(q.type) && q.type!=="poll" ? shuffle(optIdx(q), ME.player+q.id) : optIdx(q); });
+  if(P.mode === "exam"){
+    cur = 0;
+    document.addEventListener("visibilitychange", onHide);
+    if(S.duration_min) clockT = setInterval(drawClock, 500);
+    flushT = setInterval(flush, 5000); window.addEventListener("online", flush);
+    S.start_together ? exam() : examIntro();
+  } else {
+    cur = ORDER.findIndex(q => !(q.id in P.answered)); if(cur < 0) return finish();
+    homework();
+  }
+}
+
+/* homework: one at a time, instant feedback */
+function homework(){
+  const q = ORDER[cur], S = P.settings || {};
+  app.innerHTML = `<div class="hud"><span>${esc(P.title)}</span><span>· ${cur+1} of ${ORDER.length}</span>${S.deadline?`<span class="sc">Due ${new Date(S.deadline).toLocaleString([], {dateStyle:"medium",timeStyle:"short"})}</span>`:""}</div>
+    <div class="timer"><i style="width:${100*cur/ORDER.length}%"></i></div>
+    <div class="panel" style="margin-top:12px" id="qp">${qBody(q, OPTORD[q.id])}</div>`;
+  bindAnswer(q, async resp => {
+    app.querySelectorAll(".opt,button.sub,.ans,.mv,select[data-m]").forEach(b=>b.disabled=true);
+    let r;
+    try{ r = await rpc("qz_answer", { p_player: ME.player, p_token: ME.token, p_question: q.id, p_response: resp }); }
+    catch(e){ toast(e.message); if(/deadline|closed|submitted/i.test(e.message)) return finish(); if(!/already answered/i.test(e.message)) return homework(); r = {}; }
+    P.answered[q.id] = resp;
+    const qp = $("qp");
+    if("correct" in r){
+      QZ.sfx.play(r.correct===true ? "correct" : r.correct===false ? "wrong" : "join");
+      if(S.feedback === "quick"){ r.explain = null; const mine = Array.isArray(resp) ? resp : []; if(q.type!=="blank") qp.querySelectorAll(".opt").forEach(b => { if(mine.includes(+b.dataset.i)){ b.classList.remove("dim"); b.classList.add(r.correct?"right":"wrong"); } }); }
+      else if(r.answer && Array.isArray(r.answer) && q.type!=="blank") qp.querySelectorAll(".opt").forEach(b => { const i=+b.dataset.i; b.classList.remove("dim"); if(r.answer.includes(i)) b.classList.add("right"); else b.classList.add("wrong"); });
+      qp.insertAdjacentHTML("beforeend", `<div class="res ${r.correct===true?"good":r.correct===false?"badr":"neutral"} pop" style="margin-top:14px;padding:14px">
+        <b style="font:800 20px Sora">${r.correct===true?"Correct! +"+r.score:r.correct===false?"Not quite":"Answer saved"}</b>
+        ${r.correct===false && (q.type==="blank"||q.type==="order"||q.type==="match") && S.feedback!=="quick" ? `<div style="white-space:pre-wrap">Answer: ${q.type==="blank"?"":"\n"}${esc(ansText(q, r.answer))}</div>`:""}</div>${r.explain?`<div class="explain">${esc(r.explain)}</div>`:""}`);
+    }
+    qp.insertAdjacentHTML("beforeend", `<button class="btn big dark" id="nx" style="width:100%;margin-top:12px">${cur+1<ORDER.length?"Next question":"See my result"}</button>`);
+    $("nx").onclick = () => { cur++; while(cur < ORDER.length && ORDER[cur].id in P.answered) cur++; cur < ORDER.length ? homework() : finish(); };
+    $("nx").focus();
+  });
+}
+
+/* exam: free navigation, change answers until submit */
+function examIntro(){
+  const S = P.settings || {};
+  if(P.answered && Object.keys(P.answered).length) return exam();
+  app.innerHTML = `<div class="panel" style="margin-top:6vh"><h2>${esc(P.title)}</h2>
+    <ul style="line-height:1.9;margin-top:12px">
+      <li>${ORDER.length} questions${S.duration_min?`, <b>${S.duration_min} minutes</b>. The clock keeps running if you leave the page.`:""}</li>
+      ${S.pass_pct?`<li>Pass mark: <b>${S.pass_pct}%</b></li>`:""}
+      <li>You can move between questions and change answers until you press <b>Submit</b>.</li>
+      <li>Stay on this page. Switching tabs or apps is recorded and your teacher sees it.</li>
+      <li>One attempt only.</li></ul>
+    <button class="btn big" id="go" style="width:100%;margin-top:10px">Start exam</button></div>`;
+  $("go").onclick = exam;
+}
+// Questions a student flagged to come back to (kept on this phone)
+const flagKey = () => "qz_flags_" + (ME && ME.player);
+function getFlags(){ try{ return new Set(JSON.parse(localStorage.getItem(flagKey()) || "[]")); }catch(e){ return new Set(); } }
+function setFlags(f){ try{ localStorage.setItem(flagKey(), JSON.stringify([...f])); }catch(e){} }
+function exam(){
+  const q = ORDER[cur], S = P.settings || {};
+  const FL = getFlags(), flagged = FL.has(q.id), nFl = ORDER.filter(x => FL.has(x.id)).length;
+  const prev = P.answered[q.id];
+  const chosen = Array.isArray(prev) ? (q.type==="blank" ? prev[0] : prev) : prev;
+  const done = ORDER.filter(x => x.id in P.answered).length;
+  app.innerHTML = `<div class="hud"><span>${esc(P.title)}</span><span>· <span id="acnt">${done}</span>/${ORDER.length} answered</span>${S.duration_min?`<span class="clock" id="clk" style="margin-left:auto"></span>`:""}</div>
+    <div class="panel" id="qp"><p class="note" style="margin:0 0 6px">Question ${cur+1} of ${ORDER.length}</p>${qBody(q, OPTORD[q.id], chosen)}
+      <div class="row" style="margin-top:14px;gap:8px"><button class="btn line" id="pv" ${cur?"":"disabled"}>← Back</button>
+      <button class="flagbtn ${flagged?"on":""}" id="fg" title="Mark this question to come back to it">🚩 ${flagged?"Flagged":"Flag"}</button><span class="grow"></span>
+      ${cur+1<ORDER.length?`<button class="btn dark" id="nx">Next →</button>`:`<button class="btn" id="sb2">Submit exam</button>`}</div>
+      <div class="legend"><span><i style="background:var(--em-l);border-color:var(--em)"></i>Answered</span><span><i style="background:#fff3df;border-color:#f08c00"></i>Flagged</span><span><i style="background:#fff"></i>Not answered</span>
+        ${nFl?`<button class="btn sm line" id="nf" style="margin-left:auto">Next flagged (${nFl}) →</button>`:""}</div>
+      <div class="nav">${ORDER.map((x,i)=>`<button data-i="${i}" class="${x.id in P.answered?"done":""} ${FL.has(x.id)?"flag":""} ${i===cur?"cur":""}" ${FL.has(x.id)?'title="Flagged for review"':""}>${i+1}</button>`).join("")}</div>
+      <button class="btn red sm" id="sb" style="margin-top:14px">Submit exam</button></div>`;
+  drawClock();
+  const save = async resp => {
+    P.answered[q.id] = resp; PENDING[q.id] = resp;
+    const nb = app.querySelector(`.nav button[data-i="${cur}"]`); if(nb) nb.classList.add("done");
+    const ac = $("acnt"); if(ac) ac.textContent = ORDER.filter(x => x.id in P.answered).length;
+    await flush();
+  };
+  bindAnswer(q, async resp => { await save(resp); if(q.type!=="msq" && q.type!=="mcq" && q.type!=="poll") toast("Saved"); }, { keep:true, auto:true, chosen: Array.isArray(chosen)?chosen:[] });
+  if(q.type==="blank"||q.type==="open"||q.type==="order"||q.type==="match"){ const sb3 = app.querySelector("button.sub"); if(sb3) sb3.textContent = "Save answer"; }
+  $("fg").onclick = () => { const f = getFlags(); if(f.has(q.id)) f.delete(q.id); else f.add(q.id); setFlags(f); exam(); };
+  if($("nf")) $("nf").onclick = () => { const f = getFlags(); for(let k = 1; k <= ORDER.length; k++){ const j = (cur + k) % ORDER.length; if(f.has(ORDER[j].id)){ cur = j; break; } } exam(); };
+  if($("pv")) $("pv").onclick = () => { cur--; exam(); };
+  if($("nx")) $("nx").onclick = () => { cur++; exam(); };
+  app.querySelectorAll(".nav button").forEach(b => b.onclick = () => { cur = +b.dataset.i; exam(); });
+  const ask = () => { const left = ORDER.length - ORDER.filter(x => x.id in P.answered).length, fl = getFlags();
+    const flIdx = ORDER.map((x,i) => fl.has(x.id) ? i : -1).filter(i => i >= 0);
+    modal(`<h3>Submit your exam?</h3><p style="margin-top:8px">${left?`<b>${left} question(s) unanswered.</b> `:""}You can't change anything after you submit.</p>
+      ${flIdx.length?`<div style="margin-top:12px;background:#fff3df;border:1px solid #f2c27a;border-radius:10px;padding:10px 12px"><b style="color:#a35a00">🚩 You flagged ${flIdx.length} question(s) to review:</b>
+        <div class="nav" style="margin-top:8px">${flIdx.map(i=>`<button class="flag" data-j="${i}">${i+1}</button>`).join("")}</div></div>`:""}
+      <div class="row" style="margin-top:16px"><button class="btn line" onclick="QZ.closeModal()">Keep working</button><button class="btn" id="yes">Submit</button></div>`);
+    $("yes").onclick = () => { closeModal(); finish(); };
+    document.querySelectorAll("#qzModal [data-j]").forEach(b => b.onclick = () => { closeModal(); cur = +b.dataset.j; exam(); }); };
+  $("sb").onclick = ask; if($("sb2")) $("sb2").onclick = ask;
+  if(Object.keys(PENDING).length) flush();
+}
+/* answers are kept on the phone and sent again until the server has them (bad network) */
+let PENDING = {}, flushT = null, flushing = false;
+async function flush(){
+  if(flushing) return true; flushing = true;
+  let ok = true;
+  for(const id of Object.keys(PENDING)){
+    try{ await rpc("qz_answer", { p_player: ME.player, p_token: ME.token, p_question: id, p_response: PENDING[id] }); delete PENDING[id]; }
+    catch(e){
+      if(/Network/.test(e.message)){ ok = false; break; }
+      delete PENDING[id]; toast(e.message); if(/time is up|closed|submitted/i.test(e.message)){ flushing = false; finish(); return false; }
+    }
+  }
+  flushing = false;
+  const n = Object.keys(PENDING).length, b = $("offl");
+  if(n){ if(!b) app.insertAdjacentHTML("afterbegin", `<div id="offl" class="pill warn" style="display:block;margin-bottom:10px;padding:8px 12px">You're offline. ${n} answer(s) are saved on this phone and will be sent when you're back online. Don't close this page.</div>`);
+    else b.innerHTML = `You're offline. ${n} answer(s) are saved on this phone and will be sent when you're back online. Don't close this page.`; }
+  else if(b) b.remove();
+  return ok && !n;
+}
+function offlineScreen(retry){
+  app.innerHTML = `<div class="centre"><div class="big">Connection lost</div><p style="color:#a9c2b7;margin-top:10px">Your answers are safe. We'll carry on as soon as you're back online.</p><div class="wait"></div></div>`;
+  setTimeout(retry, 4000);
+}
+function drawClock(){
+  const c = $("clk"), S = P && P.settings || {}; if(!S.duration_min || !P) return;
+  const end = Date.parse(P.started) + S.duration_min*60000, left = Math.max(0, Math.round((end - Date.now() - offset)/1000));
+  if(c){ c.textContent = Math.floor(left/60) + ":" + String(left%60).padStart(2,"0"); c.classList.toggle("low", left < 120); }
+  if(left <= 0 && !finishing){ toast("Time is up. Submitting…"); finish(); }
+}
+async function onHide(){ if(document.hidden && P && !finishing){ try{ await rpc("qz_flag", { p_player: ME.player, p_token: ME.token }); }catch(e){} toast("Leaving the exam page is recorded."); } }
+
+/* results */
+async function finish(){
+  finishing = true;
+  clearInterval(clockT); document.removeEventListener("visibilitychange", onHide); closeModal();
+  app.innerHTML = `<div class="centre"><div class="wait"></div></div>`;
+  if(Object.keys(PENDING).length && !(await flush())) return offlineScreen(finish);   // send saved answers first
+  clearInterval(flushT);
+  let r;
+  try{ r = await rpc("qz_finish", { p_player: ME.player, p_token: ME.token }); }
+  catch(e){ if(/Network/.test(e.message)) return offlineScreen(finish); return showJoin(e.message); }
+  showResult(r);
+}
+/* ---------------- results: see, filter and download ---------------- */
+let RES = null;
+function showResult(r, intoEl){
+  RES = r;
+  const pct = r.pct, good = r.passed !== false && (pct==null || pct >= 50);
+  const pass = r.passed === true ? `<span class="pill" style="font-size:15px">PASSED</span>` : r.passed === false ? `<span class="pill bad" style="font-size:15px">Not passed yet · pass mark ${r.pass_pct}%</span>` : "";
+  const rv = r.review || [], nR = rv.filter(q=>q.correct===true).length, nW = rv.filter(q=>q.correct===false).length, nS = rv.filter(q=>q.correct==null && q.response==null).length;
+  const html = `<div class="res ${good?"good":"neutral"} pop" style="margin-top:3vh;padding:26px 18px">
+      <div>${QZ.avatar(r.name,84)}</div>
+      <div style="font-weight:600;margin-top:6px">${esc(r.title)}</div>
+      <div class="pts" style="font-size:60px;line-height:1.1;margin:8px 0">${pct==null?"Done":pct+"%"}</div>
+      <div style="font-size:17px">${r.marks} of ${r.total} marks${r.show_lb && r.mode!=="exam" && r.rank?` · #${r.rank} of ${r.players}`:""}</div>
+      ${pass?`<div style="margin-top:12px">${pass}</div>`:""}
+      <div class="row" style="justify-content:center;gap:10px;margin-top:18px">
+        <button class="btn" id="dlr" style="background:#fff;color:#0b6b43">⬇ Download my result</button>
+      </div></div>
+    ${rv.length ? `<div class="panel" style="margin-top:18px">
+        <h3 style="margin-bottom:12px">Review your answers</h3>
+        <div class="tabs" id="rvt" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+          <button class="btn sm" data-f="all">All ${rv.length}</button><button class="btn sm line" data-f="right">✅ Right ${nR}</button><button class="btn sm line" data-f="wrong">❌ Wrong ${nW}</button>${nS?`<button class="btn sm line" data-f="skip">Skipped ${nS}</button>`:""}
+        </div><div id="rvl"></div></div>`
+      : `<p class="foot">Your teacher will share the full review.</p>`}
+    <p class="foot">Well done, ${esc((r.name||"").split(" ")[0])}. <a href="/next/host">Teachers: host your own quiz on QuizPadi</a></p>`;
+  const box = intoEl || app; box.innerHTML = html;
+  const draw = f => { $("rvl").innerHTML = rv.map((q,i)=>({q,i})).filter(({q}) => f==="all" || (f==="right"&&q.correct===true) || (f==="wrong"&&q.correct===false) || (f==="skip"&&q.correct==null&&q.response==null))
+      .map(({q,i}) => review(q,i)).join("") || `<p class="note">Nothing here.</p>`;
+    $("rvt").querySelectorAll("button").forEach(b => b.classList.toggle("line", b.dataset.f !== f)); };
+  if(rv.length){ $("rvt").querySelectorAll("button").forEach(b => b.onclick = () => draw(b.dataset.f)); draw(nW ? "wrong" : "all"); }
+  $("dlr").onclick = () => downloadResult(r);
+}
+function downloadResult(r){
+  const rv = r.review || [], dt = new Date(r.date || Date.now()).toLocaleString([], {dateStyle:"long", timeStyle:"short"});
+  const row = (q,i) => { const ans = q.answer || [], resp = q.response;
+    const opts = (q.type==="mcq"||q.type==="msq"||q.type==="poll") ? q.options.map((o,k) => { const mine = Array.isArray(resp)&&resp.includes(k), ok = ans.includes(k);
+        return `<li class="${ok?"c":mine?"x":""}">${ok?"✓":mine?"✗":"•"} ${esc(o)}${mine?" <i>(your answer)</i>":""}</li>`; }).join("")
+      : q.type==="order"||q.type==="match" ? `<li class="${q.correct?"c":"x"}" style="white-space:pre-wrap">Your answer:\n${esc(ansText(q, resp)||"(none)")}</li>${q.correct?"":`<li class="c" style="white-space:pre-wrap">Answer:\n${esc(ansText(q, ans))}</li>`}`
+      : `<li class="${q.correct?"c":"x"}">Your answer: ${esc(Array.isArray(resp)?resp[0]:resp||"(none)")}</li>${q.type==="blank"?`<li class="c">Answer: ${esc(ans.join(" / "))}</li>`:""}`;
+    return `<div class="q"><p><b>${i+1}. ${q.correct===true?"✅":q.correct===false?"❌":"–"}</b> ${esc(q.text)}</p><ul>${opts}</ul>${q.explain?`<p class="e">${esc(q.explain)}</p>`:""}</div>`; };
+  const doc = `<!doctype html><html><head><meta charset="utf-8"><title>${esc(r.name)} - ${esc(r.title)}</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{font:15px/1.55 system-ui,Segoe UI,Arial,sans-serif;color:#10201a;max-width:760px;margin:0 auto;padding:28px 20px}
+.top{display:flex;gap:16px;align-items:center;border-bottom:3px solid #19c37d;padding-bottom:16px;margin-bottom:20px}.top h1{font-size:22px;margin:0}.top p{margin:2px 0;color:#5a6b63}
+.big{font-size:44px;font-weight:800;color:#0f8f5a;margin-left:auto;text-align:right}.big small{display:block;font-size:14px;color:#5a6b63;font-weight:600}
+.q{border:1px solid #dfe8e3;border-radius:10px;padding:12px 14px;margin:0 0 12px;break-inside:avoid}.q p{margin:0 0 6px}ul{margin:0;padding-left:4px;list-style:none}li{padding:3px 8px;border-radius:6px;margin:2px 0}
+li.c{background:#e3f8ee;color:#0b6b43;font-weight:600}li.x{background:#fde8e8;color:#a32020}.e{background:#f4f7f6;border-left:3px solid #19c37d;padding:8px 10px;color:#33443d;font-size:14px;margin-top:8px!important}
+.foot{color:#7a8a83;font-size:12px;text-align:center;margin-top:24px}@media print{body{padding:0}}</style></head><body>
+<div class="top">${QZ.avatar(r.name,64)}<div><h1>${esc(r.title)}</h1><p><b>${esc(r.name)}</b> · ${dt}</p><p>${r.marks} of ${r.total} marks${r.correct!=null?` · ${r.correct} correct`:""}${r.show_lb&&r.mode!=="exam"&&r.rank?` · rank #${r.rank} of ${r.players}`:""}${r.passed===true?" · PASSED":r.passed===false?` · pass mark ${r.pass_pct}%`:""}</p></div>
+<div class="big">${r.pct==null?"Done":r.pct+"%"}<small>score</small></div></div>
+${rv.length?rv.map(row).join(""):"<p>Your teacher will share the full review.</p>"}
+<p class="foot">QuizPadi · quizpadi.com</p><script>setTimeout(function(){window.print()},400)<\/script>
+</body></html>`;
+  const blob = new Blob([doc], { type:"text/html" }), url = URL.createObjectURL(blob);
+  const w = window.open(url, "_blank");
+  if(!w){ const a = document.createElement("a"); a.href = url; a.download = `${(r.name||"result").replace(/[^\w ]+/g,"")} - ${(r.title||"quiz").replace(/[^\w ]+/g,"")}.html`; document.body.appendChild(a); a.click(); a.remove(); }
+  toast("Choose “Save as PDF” to keep a copy");
+}
+async function openResult(player, token){
+  app.innerHTML = `<div class="centre"><div class="wait"></div></div>`;
+  try{ showResult(await rpc("qz_result", { p_player: player, p_token: token })); }
+  catch(e){ app.innerHTML = `<div class="centre"><p class="err">${esc(e.message)}</p><p class="foot"><a href="/next/">Join a quiz</a></p></div>`; }
+}
+
+function review(q, i){
+  const resp = q.response, ans = q.answer || [];
+  let body = "";
+  if(q.type === "mcq" || q.type === "msq" || q.type === "poll"){
+    body = q.options.map((o,k) => { const mine = Array.isArray(resp) && resp.includes(k), ok = ans.includes(k);
+      return `<div class="o ${ok?"c":mine?"x":""}">${ok?"✓ ":mine?"✗ ":""}${esc(o)}${mine?" <span class='note'>(your answer)</span>":""}</div>`; }).join("");
+  } else {
+    body = q.type==="order"||q.type==="match" ? `<div class="o ${q.correct?"c":q.correct===false?"x":""}" style="white-space:pre-wrap">Your answer:\n${esc(ansText(q, resp)||"(none)")}</div>${q.correct?"":`<div class="o c" style="white-space:pre-wrap">Answer:\n${esc(ansText(q, ans))}</div>`}`
+      : `<div class="o ${q.correct?"c":q.correct===false?"x":""}">Your answer: ${esc(Array.isArray(resp)?resp[0]:resp||"(none)")}</div>${q.type==="blank"?`<div class="o c">Answer: ${esc(ans.join(" / "))}</div>`:""}`;
+  }
+  return `<div class="rev"><b>${i+1}. ${q.correct===true?"✅":q.correct===false?"❌":"•"}</b> <span style="white-space:pre-wrap">${esc(q.text)}</span>${body}${q.explain?`<div class="explain">${esc(q.explain)}</div>`:""}</div>`;
+}
+
+/* ---------------- boot ---------------- */
+(async function boot(){
+  const rp = (params.get("result")||"").split(".");
+  if(rp.length === 2 && rp[0].length > 30){ return openResult(rp[0], rp[1]); }
+  const code = (params.get("code")||"").replace(/\D/g,"");
+  if(code.length === 6){
+    const saved = store.get(code);
+    if(saved){ try{ await resume(saved); return; }catch(e){ store.del(code); } }
+    const { data:{ session } } = await sb.auth.getSession();
+    let flag = null; try{ flag = sessionStorage.getItem("qz_signin"); }catch(e){}
+    if(session && flag === code){ // back from exam sign-in
+      const u = session.user, nm = (u.user_metadata && (u.user_metadata.full_name || u.user_metadata.name)) || "";
+      try{ const r = await rpc("qz_join", { p_code: code, p_name: nm });
+        if(!r.need_signin){ ME = { ...r }; store.set(code, ME); return start(); } }catch(e){ return showJoin(e.message); }
+    }
+  }
+  showJoin();
+})();
+})();
+</script>
+<script>window.goatcounter={path:function(p){return "quizpadi"+p}}</script><script data-goatcounter="https://coachay.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
