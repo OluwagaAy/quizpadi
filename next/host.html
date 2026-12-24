@@ -187,10 +187,10 @@ body.live .wrap{max-width:1400px}
 <script type="importmap">{"imports":{"three":"/play/vendor/three.module.min.js","three/addons/":"/play/vendor/jsm/"}}</script>
 <script type="module" src="arena3d.js?v=1"></script>
 </head>
-<body class="work">
+<body class="work desk">
 <header class="top"><div class="in"><a class="brand" href="host#library"><span id="logo"></span><b style="font:inherit;color:#fff">Quiz<span>Padi</span></b><small>Host</small></a>
   <nav class="tabsx" id="nav"><a href="#library" data-v="library">My quizzes</a><a href="#reports" data-v="reports">Reports</a><a href="#learners" data-v="learners">My learners</a></nav>
-  <a href="#" id="tipBtn" class="note" style="color:#9fd8bd;margin-right:12px;white-space:nowrap" title="A quick tip from Padi">💡<span class="lbl"> Tips</span></a><a href="#" id="tourBtn" class="note" style="color:#9fd8bd;margin-right:12px;white-space:nowrap">🧭<span class="lbl"> Tour</span></a><a href="#" id="helpBtn" class="note" style="color:#9fd8bd;margin-right:12px;white-space:nowrap">❓<span class="lbl"> Help</span></a><span id="acct" class="note" style="color:#9fb8ad"></span></div></header>
+  <details class="hmenu" id="hmenu"><summary>Help</summary><div class="lpop"><a href="#" id="tipBtn">💡 Show me a tip</a><a href="#" id="tourBtn">🧭 Take the tour</a><a href="#" id="helpBtn">✉️ Contact us</a></div></details><span id="acct" class="note" style="color:#9fb8ad"></span></div></header>
 <div id="planbar"></div>
 <main class="wrap" id="app"><p class="note">Loading…</p></main>
 <footer class="lfoot"><a href="terms">Terms</a> · <a href="privacy">Privacy</a> · <a href="refunds">Refunds</a> · <a href="mailto:hello@quizpadi.com">hello@quizpadi.com</a></footer>
@@ -236,6 +236,8 @@ function helpDialog(topic, extra){
 }
 document.getElementById("helpBtn").onclick = e => { e.preventDefault(); helpDialog(); };
 document.getElementById("tourBtn").onclick = e => { e.preventDefault(); if(!USER) return toast("Sign in first, then take the tour."); if(location.hash !== "#library" && location.hash !== ""){ window._qzTour = true; location.hash = "#library"; } else hostTour(); };
+
+document.addEventListener("click", e => { const m = $("hmenu"); if(m && m.open && !e.target.closest("#hmenu summary")) m.open = false; });
 
 /* ---------- first-visit guided tour ---------- */
 const TOUR_KEY = "qz_tour_v1";
@@ -290,11 +292,12 @@ function hostTour(){
   const steps = [
     { title:`Welcome to QuizPadi${name ? ", " + esc(name) : ""}! 👋`, text:"I'm Padi. Let me show you around. It takes 30 seconds, and you can skip any time." },
     { el:"#ai", title:"✨ Create with AI", text:"The fastest start: type a topic or paste your notes, and AI writes the questions for you in seconds. You check them and save." },
-    { el:"#nw", title:"+ New quiz", text:"Prefer to write your own? Build a quiz from scratch: multiple choice, checkboxes, fill-in-the-blank, open questions and images." },
-    { el:"#imp", title:"Bring your old quizzes", text:"Coming from Wayground or Excel? Import your spreadsheet and your questions come straight in." },
-    { el:() => document.querySelector('#lib [data-a="race"]') ? document.querySelector('#lib .qcard') : document.querySelector("#lib"), title:"Three ways to play", text:"<b>▶ Play live</b>: a fun game on your screen with a leaderboard. <b>Assign</b>: homework students do in their own time. <b>Exam</b>: timed, with sign-in, so results are saved to each student." },
+    { el:"#newm", title:"＋ New quiz", text:"Prefer to write your own? Start blank and build a quiz from scratch: multiple choice, checkboxes, fill-in-the-blank, open questions and images." },
+    { el:"#newm", title:"Bring your old quizzes", text:"Coming from Wayground or Excel? <b>＋ New quiz</b> also has <b>Import a file</b>. Your questions come straight in." },
+    { el:"#fbar .flh", title:"📁 Folders", text:"Keep one folder for each class or course. Drag a quiz onto a folder to move it." },
+    { el:() => document.querySelector('#lib [data-a="race"]') ? document.querySelector('#lib .qcard') : document.querySelector("#lib"), title:"Three ways to play", text:"<b>▶ Play live</b>: a fun game on your screen with a leaderboard. <b>Assign</b>: homework students do in their own time. <b>Exam</b>: timed, with sign-in. You'll find it in the <b>⋯</b> menu." },
     { el:'#nav [data-v="reports"]', title:"📊 Reports", text:"After every game you see who played, each student's score, and the questions they found hardest. You can download it all to Excel." },
-    { el:"#helpBtn", title:"Stuck? We're here", text:"Tap <b>❓ Help</b> any time to email us. Tap <b>🧭 Tour</b> to see this again." },
+    { el:"#hmenu", title:"Stuck? We're here", text:"Open <b>Help</b> any time to contact us, get a tip or see this tour again." },
     { title:"Ready to try it? 🎉", text:"Students join at <b>" + esc(JOIN_URL) + "</b> with the game code you show them. No app, no account.",
       extra: `<button class="btn big" id="tsample" style="width:100%;margin-top:14px">🎁 Add a demo quiz to play with</button>`,
       onShow: (card, end) => { const b = card.querySelector("#tsample"); if(!b) return; b.onclick = async () => {
@@ -799,11 +802,11 @@ const TIPS = {
     { t:"⚡ Power-ups", d:"Students earn 50/50, Hint, Double points, Freeze and Shield as they answer. Turn on <b>Steal</b> if you're feeling spicy 🌶️.", go:"play" },
     { t:"🏅 The Masters list", d:"At the end of a game, everyone who scored above your mark dances across the screen. Pick 70%, 80% or 90% before you start.", go:"play" },
     { t:"📝 Homework with a deadline", d:"Press <b>Assign</b> to send a quiz as homework. Students use a link or the code, and you set the deadline.", go:"homework" },
-    { t:"🎓 Exam mode", d:"<b>Exam</b> gives one attempt, a time limit and a pass mark. Students must sign in, and tab switches are recorded.", go:"exam" },
+    { t:"🎓 Exam mode", d:"<b>Run as an exam</b> is in the <b>⋯</b> menu. It gives one attempt, a time limit and a pass mark. Students must sign in, and tab switches are recorded.", go:"exam" },
     { t:"✨ Let AI write it", d:"Paste your slides or notes into <b>Create with AI</b> and get a full quiz in seconds. Check it, edit, play.", go:"#ai" },
     { t:"🎉 Start class with an icebreaker", d:"One tap makes a ready poll, word cloud, rating and Q&amp;A. Perfect for the first 5 minutes.", go:"#ice" },
     { t:"📥 Moving from Wayground?", d:"<b>Import</b> takes your Wayground or Excel spreadsheet and brings every question in.", go:"#imp" },
-    { t:"📁 Tidy with folders", d:"Use the 📁 button on any quiz to move it into a folder, like one folder per class or course." },
+    { t:"📁 Tidy with folders", d:"Drag a quiz onto a folder, or use its <b>⋯</b> menu. To move many at once, press <b>Select</b>." },
     { t:"🔀 No copying", d:"In Race, Homework and Exam you can shuffle the question order and the answer options for each student." },
     { t:"⌨️ Students need no app", d:`They just open <b>${typeof JOIN_URL!=="undefined"?esc(JOIN_URL):"the join page"}</b> on their phone and type your game code. No account needed.` },
   ],
@@ -838,7 +841,7 @@ function showTip(view, manual){
       <div class="row" style="gap:12px;align-items:flex-start">${MASCOT_SVG}<div class="grow"><div class="k">💡 Padi's tip <em>${i+1} of ${list.length}</em></div><h4>${tp.t}</h4><p>${tp.d}</p></div></div>
       <div class="pbar"><button class="off">Don't show tips</button><button class="btn sm line" data-n>Next tip</button>${tp.go ? `<button class="btn sm" data-g>Show me</button>` : ""}</div>`;
     el.querySelector(".x").onclick = hideTip;
-    el.querySelector(".off").onclick = () => { try{ localStorage.setItem("qz_tips_off", "1"); }catch(e){} hideTip(); toast("Tips are off. Tap 💡 Tips at the top any time."); };
+    el.querySelector(".off").onclick = () => { try{ localStorage.setItem("qz_tips_off", "1"); }catch(e){} hideTip(); toast("Tips are off. Open Help at the top to see one any time."); };
     el.querySelector("[data-n]").onclick = () => { i = (i + 1) % list.length; save(); draw(); };
     const g = el.querySelector("[data-g]"); if(g) g.onclick = () => { hideTip(); tipGo(tp.go); };
   };
@@ -848,7 +851,7 @@ function showTip(view, manual){
 function tipGo(go){
   if(go.startsWith("#")){ const b = document.querySelector(go); if(b){ b.scrollIntoView({ block:"center" }); b.classList.add("tipflash"); setTimeout(() => b.classList.remove("tipflash"), 1600); b.click(); } return; }
   const btn = document.querySelector(`#lib [data-a="${go === "play" ? "race" : go}"]`) || document.querySelector(`#lib [data-a="race"]`);
-  if(!btn) return toast("Make a quiz first, then try this from its card.");
+  if(!btn) return toast("Make a quiz first, then try this from its row.");
   const card = btn.closest(".qcard") || btn; card.scrollIntoView({ block:"center" }); card.classList.add("tipflash"); setTimeout(() => card.classList.remove("tipflash"), 1800);
 }
 QZ.showTip = showTip;
@@ -949,32 +952,31 @@ function packForm(p, quizzes){
 /* ================= library ================= */
 async function library(){
   document.body.classList.add("libpage");
-  const first = (USER.user_metadata && (USER.user_metadata.full_name || USER.user_metadata.name) || "").split(" ")[0];
-  const hr = new Date().getHours(), hi = hr < 12 ? "Good morning" : hr < 17 ? "Good afternoon" : "Good evening";
-  app.innerHTML = `<div class="libhead"><div><h2>${hi}${first?`, ${esc(first)}`:""} 👋</h2><p class="note" id="libstat">Loading your quizzes…</p></div></div>
-    <div class="starts">
-      <button class="start s-ai" id="ai"><i>✨</i><b>Create with AI</b><span>Type a topic or paste notes. Questions in seconds.</span></button>
-      <button class="start s-ice" id="ice"><i>🎉</i><b>Icebreaker</b><span>Ready-made poll, word cloud, rating and Q&amp;A.</span></button>
-      <button class="start s-imp" id="imp"><i>📥</i><b>Import</b><span>Wayground or Excel spreadsheet.</span></button>
-      <button class="start s-pst" id="pst"><i>📋</i><b>Paste</b><span>Questions from a doc or chat.</span></button>
-      <button class="start s-new" id="nw"><i>✍️</i><b>New quiz</b><span>Start from a blank quiz.</span></button>
-    </div>
-    <div class="libbar"><h2 class="grow">My quizzes</h2><input id="qs" placeholder="🔍 Search your quizzes" style="max-width:280px">
-      <select id="so" style="max-width:170px"><option value="r">Most recent</option><option value="a">A to Z</option><option value="n">Most questions</option></select>
-      <div class="vsw" role="group" aria-label="View"><button data-vw="f" title="Group by folder">📁 Folders</button><button data-vw="l" title="Every quiz in one list">📄 List</button></div></div>
-    <div class="fbar" id="fbar"></div>
-    <input type="file" id="fi" accept=".xlsx,.xls,.csv" class="hide" multiple><div id="lib"><p class="note">Loading…</p></div>`;
+  app.innerHTML = `<div class="lw"><aside class="ls">
+      <button class="btn" id="ai">✨ Create with AI</button>
+      <details class="lmenu" id="newm"><summary class="btn line">＋ New quiz</summary><div class="lpop">
+        <button id="nw"><b>✍️ Blank quiz</b><span>Write the questions yourself</span></button>
+        <button id="pst"><b>📋 Paste questions</b><span>From a document or chat</span></button>
+        <button id="imp"><b>📥 Import a file</b><span>Wayground or Excel</span></button>
+        <button id="ice"><b>🎉 Icebreaker</b><span>Ready-made poll, word cloud and Q&amp;A</span></button></div></details>
+      <nav id="fbar" aria-label="Folders"></nav></aside>
+    <section class="lm"><div class="lbar"><input id="qs" type="search" placeholder="Search your quizzes" aria-label="Search your quizzes">
+        <select id="fsel" aria-label="Folder"></select>
+        <select id="qsort" aria-label="Sort"><option value="r">Most recent</option><option value="a">A to Z</option><option value="n">Most questions</option></select>
+        <button class="btn line" id="selb">Select</button></div>
+      <div class="lhd"><h2 id="lt">My quizzes</h2><span class="note" id="libstat"></span><span class="grow"></span><button class="linkbtn" id="fren" hidden>Rename or remove folder</button></div>
+      <input type="file" id="fi" accept=".xlsx,.xls,.csv" class="hide" multiple><div id="lib"><p class="note">Loading…</p></div></section></div>
+    <div class="selbar" id="selbar" hidden><b id="seln"></b><button class="btn line sm" id="selall">Select all shown</button><span class="grow"></span><button class="btn sm" id="selmv">📁 Move to folder</button><button class="btn line sm" id="selx">Done</button></div>`;
   $("ice").onclick = async () => { const b = $("ice"); b.disabled = true; try{ const id = await createQuiz("🎉 Class icebreaker", ICEBREAKER, "manual"); toast("Icebreaker ready. Edit it or press ▶ Play."); location.hash = "#edit/" + id; }catch(e){ b.disabled = false; } };
   $("nw").onclick = async () => { const id = await createQuiz("Untitled quiz", [], "manual"); location.hash = "#edit/"+id; };
-  $("imp").onclick = () => $("fi").click();
+  $("imp").onclick = () => { $("newm").open = false; $("fi").click(); };
   $("fi").onchange = e => importFiles([...e.target.files]);
-  $("pst").onclick = pasteDialog;
+  $("pst").onclick = () => { $("newm").open = false; pasteDialog(); };
   $("ai").onclick = () => aiDialog(null);
   const { data, error } = await sb.from("qz_quizzes").select("id,title,updated_at,source,folder,owner_email,qz_questions(count)").order("updated_at", { ascending:false });
+  if(!$("lib")) return;   /* the teacher has already moved to another page */
   if(error) return $("lib").innerHTML = `<p class="err">${esc(error.message)}</p>`;
   const nq = z => (z.qz_questions[0]||{}).count || 0;
-  const totQ = data.reduce((a, z) => a + nq(z), 0);
-  $("libstat").innerHTML = data.length ? `You have <b>${data.length}</b> quiz${data.length===1?"":"zes"} with <b>${totQ.toLocaleString()}</b> questions. What are we playing today?` : `Let's make your first quiz. Pick a way to start 👇`;
   const icon = t => { t = t.toLowerCase();
     return /icebreak|🎉/.test(t) ? "🎉" : /cyber|secur|sc-|hack|threat/.test(t) ? "🛡️" : /data|analytic|excel|sql/.test(t) ? "📊" : /ab-|ai-|\bai\b|machine|gpt/.test(t) ? "🤖"
       : /az-|azure|cloud|aws|ms-|microsoft|dp-/.test(t) ? "☁️" : /network|ccna|comptia/.test(t) ? "🌐" : /python|code|program|dev/.test(t) ? "💻" : "📘"; };
@@ -982,27 +984,27 @@ async function library(){
   const hashS = t => { let h = 0; for(const c of t) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
   const ago = d => { const m = (Date.now() - Date.parse(d)) / 6e4; return m < 60 ? "just now" : m < 1440 ? Math.round(m/60) + "h ago" : m < 2880 ? "yesterday" : m < 43200 ? Math.round(m/1440) + " days ago" : new Date(d).toLocaleDateString(); };
   let cur = (() => { try{ return localStorage.getItem("qz_folder") || "*"; }catch(e){ return "*"; } })();
-  const UNS = "__none", REC = "__recent";
-  let view = (() => { try{ return localStorage.getItem("qz_view") || "f"; }catch(e){ return "f"; } })();
+  const UNS = "__none", REC = "__recent", PAGE = 40, sel = new Set(); let shown = PAGE, picking = false;
   const folders = () => [...new Set(data.map(z => z.folder).filter(Boolean))].sort((a, b) => a.localeCompare(b));
-  const card = z => { const g = GR[hashS(z.folder || z.title) % GR.length];
-    return `<div class="qcard" draggable="true" data-q="${z.id}"><div class="qcov" style="background:linear-gradient(135deg,${g[0]},${g[1]})"><span class="qic">${icon(z.title + " " + (z.folder||""))}</span><span class="qn">${nq(z)} Qs</span>${z.folder?`<span class="qsrc">📁 ${esc(z.folder)}</span>`:z.source==="wayground"?`<span class="qsrc">Wayground</span>`:""}</div>
-      <div class="qbody"><h3 title="${esc(z.title)}">${esc(z.title)}</h3><div class="meta">${isShared(z) ? `<span class="pill" title="Shared with you by ${esc(z.owner_email)}">👥 Shared by ${esc(z.owner_email.split("@")[0])}</span> · ` : ""}Updated ${ago(z.updated_at)}</div>
-      <button class="btn qplay" data-a="race" data-id="${z.id}">▶ Play live</button>
-      <div class="qact"><button class="btn sm line" data-a="homework" data-id="${z.id}" title="Homework students do in their own time">📝 Assign</button><button class="btn sm line" data-a="exam" data-id="${z.id}" title="Timed, with sign-in">🎓 Exam</button><button class="btn sm line" data-a="edit" data-id="${z.id}">✏️ Edit</button><button class="btn sm line" data-a="share" data-id="${z.id}" title="Share with a co-trainer" aria-label="Share with a co-trainer">👥</button><button class="btn sm line" data-mv="${z.id}" title="Move to a folder" aria-label="Move to a folder">📁</button>${isShared(z) ? "" : `<button class="btn sm line qdel" data-a="del" data-id="${z.id}" aria-label="Delete">🗑</button>`}</div></div></div>`; };
+  const row = z => { const g = GR[hashS(z.folder || z.title) % GR.length];
+    return `<div class="qrow qcard ${sel.has(z.id)?"on":""}" draggable="true" data-q="${z.id}">${picking ? `<input type="checkbox" data-ck="${z.id}" ${sel.has(z.id)?"checked":""} aria-label="Select ${esc(z.title)}">` : ""}
+      <span class="qi" style="background:${g[0]}26" aria-hidden="true">${icon(z.title + " " + (z.folder||""))}</span>
+      <button class="qt" data-a="edit" data-id="${z.id}" title="Open and edit"><b>${esc(z.title)}</b><span>${nq(z)} question${nq(z)===1?"":"s"}<i> · Edited ${ago(z.updated_at)}</i>${z.folder && cur !== z.folder ? ` · ${esc(z.folder)}` : ""}${isShared(z) ? ` · Shared by ${esc(z.owner_email.split("@")[0])}` : ""}</span></button>
+      <button class="btn sm" data-a="race" data-id="${z.id}">▶ Play<span class="lg2"> live</span></button><button class="btn sm line x1" data-a="homework" data-id="${z.id}">Assign</button><button class="btn sm line x1" data-a="edit" data-id="${z.id}">Edit</button>
+      <button class="btn sm line dots" data-more="${z.id}" aria-label="More actions for ${esc(z.title)}" aria-haspopup="menu">⋯</button></div>`; };
   const setFolder = async (ids, folder) => {
     folder = folder ? folder.trim().slice(0, 40) : null;
     const { error } = await sb.from("qz_quizzes").update({ folder }).in("id", ids);
     if(error) return toast(error.message);
     data.forEach(z => { if(ids.includes(z.id)) z.folder = folder; });
-    toast(folder ? `📁 Moved ${ids.length===1?"it":ids.length+" quizzes"} to ${folder}` : "Removed from the folder"); draw();
+    toast(folder ? `📁 Moved ${ids.length===1?"it":ids.length+" quizzes"} to ${folder}` : "Removed from the folder"); if(picking) pickMode(false); else draw();
   };
-  const moveDialog = id => { const z = data.find(x => x.id === id), fs = folders();
-    modal(`<h3>📁 Move "${esc(z.title)}"</h3><div class="mvlist">${fs.map(f => `<button class="btn line ${f===z.folder?"":""}" data-to="${esc(f)}">📁 ${esc(f)}${f===z.folder?" ✓":""}</button>`).join("")}
-      ${z.folder?`<button class="btn line" data-to="">🚫 No folder</button>`:""}</div>
+  const moveDialog = ids => { const z = ids.length === 1 && data.find(x => x.id === ids[0]), fs = folders();
+    modal(`<h3>📁 Move ${z ? `"${esc(z.title)}"` : ids.length + " quizzes"}</h3><div class="mvlist">${fs.map(f => `<button class="btn line" data-to="${esc(f)}">📁 ${esc(f)}${z && f===z.folder?" ✓":""}</button>`).join("")}
+      ${!z || z.folder?`<button class="btn line" data-to="">🚫 No folder</button>`:""}</div>
       <label style="margin-top:12px">Or a new folder</label><div class="row"><input id="nf" maxlength="40" placeholder="e.g. MAPELEAD Cohort 5" class="grow"><button class="btn" id="nfb">Move</button></div>`);
-    document.querySelectorAll("[data-to]").forEach(b => b.onclick = () => { closeModal(); setFolder([id], b.dataset.to); });
-    $("nfb").onclick = () => { const v = $("nf").value.trim(); if(!v) return $("nf").focus(); closeModal(); setFolder([id], v); };
+    document.querySelectorAll("[data-to]").forEach(b => b.onclick = () => { closeModal(); setFolder(ids, b.dataset.to); });
+    $("nfb").onclick = () => { const v = $("nf").value.trim(); if(!v) return $("nf").focus(); closeModal(); setFolder(ids, v); };
     $("nf").onkeydown = e => { if(e.key === "Enter") $("nfb").click(); }; };
   const newFolder = () => {
     modal(`<h3>📁 New folder</h3><input id="nf" maxlength="40" placeholder="Folder name, e.g. CGEIT" style="margin-top:10px">
@@ -1034,46 +1036,60 @@ async function library(){
     $("rnb").onclick = async () => { const v = $("rn").value.trim(); if(!v) return; const ids = data.filter(z => z.folder === f).map(z => z.id); closeModal(); cur = v; await setFolder(ids, v); };
     $("rmf").onclick = async () => { const ids = data.filter(z => z.folder === f).map(z => z.id); closeModal(); cur = "*"; await setFolder(ids, null); };
   };
+  /* the ⋯ menu: one small list, opened next to the button that was pressed */
+  const shut = () => { const m = $("qmenu"); if(m){ const b = m._b; m.remove(); if(b) b.setAttribute("aria-expanded", "false"); return b; } };
+  const more = b => { const was = $("qmenu") && $("qmenu")._b === b; shut(); if(was) return; const z = data.find(x => x.id === b.dataset.more), m = document.createElement("div");
+    m.id = "qmenu"; m.className = "lpop qmenu"; m.setAttribute("role", "menu"); m._b = b; b.setAttribute("aria-expanded", "true");
+    m.innerHTML = [["homework","📝 Assign as homework"],["exam","🎓 Run as an exam"],["edit","✏️ Edit"],["mv","📁 Move to a folder"],["share","👥 Share with a co-trainer"]].concat(isShared(z) ? [] : [["del","🗑 Delete"]]).map(([a, t]) => `<button role="menuitem" data-m="${a}" class="${a==="del"?"qdel":""}">${t}</button>`).join("");
+    document.body.appendChild(m); const r = b.getBoundingClientRect(), h = m.offsetHeight;
+    m.style.left = Math.max(8, Math.min(innerWidth - m.offsetWidth - 8, r.right - m.offsetWidth)) + "px"; m.style.top = (r.bottom + h + 10 > innerHeight ? Math.max(8, r.top - h - 6) : r.bottom + 6) + "px";
+    m.querySelectorAll("[data-m]").forEach(x => x.onclick = () => { shut(); x.dataset.m === "mv" ? moveDialog([z.id]) : libAction(x.dataset.m, z.id, z); }); m.firstElementChild.focus({ preventScroll:true }); };
+  const away = e => { if($("qmenu") && !e.target.closest("#qmenu,[data-more]")) shut(); const n = $("newm"); if(n && n.open && !e.target.closest("#newm")) n.open = false; };
+  const keyd = e => { if(e.key === "Escape"){ const b = shut(); if(b) b.focus(); if($("newm")) $("newm").open = false; }
+    const m = $("qmenu"); if(m && (e.key === "ArrowDown" || e.key === "ArrowUp")){ e.preventDefault(); const l = [...m.children], k = l.indexOf(document.activeElement); l[(k + (e.key === "ArrowDown" ? 1 : l.length - 1)) % l.length].focus(); }
+    if(e.key === "/" && $("qs") && !/INPUT|TEXTAREA|SELECT/.test((e.target||{}).tagName) && !$("qzModal")){ e.preventDefault(); $("qs").focus(); } };
+  document.addEventListener("click", away); document.addEventListener("keydown", keyd); addEventListener("scroll", shut, { passive:true });
+  cleanup = () => { shut(); document.removeEventListener("click", away); document.removeEventListener("keydown", keyd); removeEventListener("scroll", shut); };
+  const pickMode = on => { picking = on; sel.clear(); $("selbar").hidden = !on; $("selb").textContent = on ? "Cancel" : "Select"; draw(); };
+  const count = () => { $("seln").textContent = sel.size ? `${sel.size} selected` : "Tick the quizzes to move"; $("selmv").disabled = !sel.size; };
+  let rows = [];
+  const open = f => { cur = f; shown = PAGE; $("qs").value = ""; draw(); if(scrollY > 200) scrollTo({ top:0 }); };
   const draw = () => {
-    const f = $("qs").value.trim().toLowerCase(), so = $("so").value, fs = folders();
+    const f = $("qs").value.trim().toLowerCase(), so = $("qsort").value, fs = folders();
     if(cur !== "*" && cur !== UNS && cur !== REC && !fs.includes(cur)) cur = "*";
-    document.querySelectorAll("[data-vw]").forEach(b => b.classList.toggle("on", b.dataset.vw === view));
     try{ localStorage.setItem("qz_folder", cur); }catch(e){}
     const cnt = k => data.filter(z => k === UNS ? !z.folder : z.folder === k).length, uns = cnt(UNS);
-    $("fbar").innerHTML = `<button class="fchip ${cur==="*"?"on":""}" data-fd="*">🗂 All <i>${data.length}</i></button><button class="fchip ${cur===REC?"on":""}" data-fd="${REC}">🕒 Recent</button>`
-      + fs.map(k => `<button class="fchip ${cur===k?"on":""}" data-fd="${esc(k)}" title="Double-click to rename">📁 ${esc(k)} <i>${cnt(k)}</i></button>`).join("")
-      + (fs.length && uns ? `<button class="fchip ${cur===UNS?"on":""}" data-fd="${UNS}">📄 Not in a folder <i>${uns}</i></button>` : "")
-      + `<button class="fchip add" id="nfd">+ New folder</button>${uns && data.length > 3 ? `<button class="fchip auto" id="aso">✨ Auto-sort</button>` : ""}`;
-    let rows = data.filter(z => !f || z.title.toLowerCase().includes(f) || (z.folder||"").toLowerCase().includes(f));
-    if(cur === UNS) rows = rows.filter(z => !z.folder); else if(cur === REC) rows = rows.slice(0, 24); else if(cur !== "*") rows = rows.filter(z => z.folder === cur);
+    const items = [["*","🗂","All quizzes",data.length],[REC,"🕒","Recent",""]], fl = fs.map(k => [k,"📁",k,cnt(k)]).concat(fs.length && uns ? [[UNS,"📄","Not in a folder",uns]] : []);
+    const li = x => `<button class="fli ${!f && cur===x[0]?"on":""}" data-fd="${esc(x[0])}" ${!f && cur===x[0]?'aria-current="true"':""}><span>${x[1]}</span><b>${esc(x[2])}</b><i>${x[3]}</i></button>`;
+    $("fbar").innerHTML = items.map(li).join("") + `<div class="flh"><span>Folders</span><button class="linkbtn" id="nfd">＋ New</button></div>` + (fl.map(li).join("") || `<p class="note">Put quizzes into folders, like one for each class.</p>`)
+      + (uns && data.length > 3 ? `<button class="linkbtn aso" id="aso">✨ Sort my quizzes into folders</button>` : "");
+    $("fsel").innerHTML = items.concat(fl).map(x => `<option value="${esc(x[0])}" ${cur===x[0]?"selected":""}>${x[1]} ${esc(x[2])}${x[3] === "" ? "" : ` (${x[3]})`}</option>`).join("");
+    /* search always looks in every folder, so nothing seems to be missing */
+    rows = data.filter(z => f ? (z.title + " " + (z.folder||"")).toLowerCase().includes(f) : cur === "*" || cur === REC || (cur === UNS ? !z.folder : z.folder === cur));
+    if(!f && cur === REC) rows = rows.slice(0, 20);
     if(so === "a") rows = rows.slice().sort((a, b) => a.title.localeCompare(b.title));
     if(so === "n") rows = rows.slice().sort((a, b) => nq(b) - nq(a));
-    const grid = list => `<div class="libgrid">${list.map(card).join("")}</div>`;
-    if(!rows.length) $("lib").innerHTML = `<div class="card"><p>${f ? "No quiz matches that search." : cur !== "*" ? "This folder is empty." : "No quizzes yet. Pick one of the ways to start above. ✨ Create with AI is the fastest."}</p></div>`;
-    else if(cur === "*" && fs.length && !f && view === "f"){
-      const loose = rows.filter(z => !z.folder), recent = data.slice(0, 4);
-      $("lib").innerHTML = `<section class="fsec"><div class="fsec-h"><span>🕒 Recently made or edited</span><button class="linkbtn" data-fd2="${REC}">See more →</button></div>${grid(recent)}</section>
-        <div class="fsec-h" style="margin-top:6px"><span>📁 Folders</span><i>${fs.length}</i></div><div class="fgrid">${fs.map(k => { const list = data.filter(z => z.folder === k), g = GR[hashS(k) % GR.length];
-          return `<button class="ftile" data-open="${esc(k)}" data-fd="${esc(k)}" style="--g1:${g[0]};--g2:${g[1]}"><span class="ft-ic">${icon(k + " " + list.map(z=>z.title).join(" "))}</span>
-            <b>📁 ${esc(k)}</b><span class="ft-n">${list.length} quiz${list.length===1?"":"zes"} · ${list.reduce((a,z)=>a+nq(z),0)} questions</span>
-            <small>${list.slice(0,3).map(z=>esc(z.title)).join(" · ")}${list.length>3?" …":""}</small></button>`; }).join("")}</div>`
-        + (loose.length ? `<section class="fsec"><div class="fsec-h"><span>📄 Not in a folder</span><i>${loose.length}</i></div>${grid(loose)}</section>` : "");
-    } else $("lib").innerHTML = grid(rows);
-    $("lib").querySelectorAll("button[data-a]").forEach(b => b.onclick = () => libAction(b.dataset.a, b.dataset.id, data.find(z=>z.id===b.dataset.id)));
-    $("lib").querySelectorAll("[data-mv]").forEach(b => b.onclick = () => moveDialog(b.dataset.mv));
-    $("lib").querySelectorAll("[data-open]").forEach(b => b.onclick = () => { cur = b.dataset.open; draw(); window.scrollTo({ top: $("fbar").offsetTop - 80, behavior: "smooth" }); });
-    document.querySelectorAll("#fbar [data-fd], #lib .ftile").forEach(b => {
-      b.onclick = () => { cur = b.dataset.fd; draw(); window.scrollTo({ top: $("fbar").offsetTop - 80, behavior: "smooth" }); };
-      if(b.dataset.fd !== "*" && b.dataset.fd !== UNS) b.ondblclick = () => renameFolder(b.dataset.fd);
+    const own = !f && cur !== "*" && cur !== UNS && cur !== REC;
+    $("lt").textContent = f ? "Search results" : cur === "*" ? "All quizzes" : cur === REC ? "Recent" : cur === UNS ? "Not in a folder" : cur; $("fren").hidden = !own;
+    $("libstat").textContent = data.length ? `${rows.length} quiz${rows.length===1?"":"zes"}${f ? " in all folders" : ""}, ${rows.reduce((a, z) => a + nq(z), 0).toLocaleString()} questions` : "";
+    $("lib").innerHTML = !data.length ? `<div class="lempty">${MASCOT_SVG}<h3>Let's make your first quiz</h3><p>Type a topic or paste your notes, and AI writes the questions. You check them and press Play.</p><div class="row"><button class="btn big" data-go="ai">✨ Create with AI</button><button class="btn big line" data-go="nw">Start from blank</button><button class="btn big line" data-go="imp">Import a file</button></div></div>`
+      : !rows.length ? `<div class="lempty"><h3>${f ? "No quiz matches that search" : "This folder is empty"}</h3><p>${f ? "Try a shorter word, or check the spelling." : "Drag a quiz here, or use its ⋯ menu to move it."}</p></div>`
+      : `<div class="qlist">${rows.slice(0, shown).map(row).join("")}</div>${rows.length > shown ? `<button class="btn line lmore" id="lmore">Show ${Math.min(PAGE, rows.length - shown)} more (${rows.length - shown} left)</button>` : ""}`;
+    const L = $("lib");
+    L.querySelectorAll("[data-go]").forEach(b => b.onclick = () => $(b.dataset.go).click());
+    L.querySelectorAll("button[data-a]").forEach(b => b.onclick = () => { if(picking && b.classList.contains("qt")) return b.parentElement.querySelector("[data-ck]").click(); libAction(b.dataset.a, b.dataset.id, data.find(z=>z.id===b.dataset.id)); });
+    L.querySelectorAll("[data-more]").forEach(b => b.onclick = () => more(b));
+    L.querySelectorAll("[data-ck]").forEach(c => c.onchange = () => { c.checked ? sel.add(c.dataset.ck) : sel.delete(c.dataset.ck); c.closest(".qrow").classList.toggle("on", c.checked); count(); });
+    if($("lmore")) $("lmore").onclick = () => { shown += PAGE; draw(); };
+    $("fbar").querySelectorAll("[data-fd]").forEach(b => { b.onclick = () => open(b.dataset.fd); if(b.dataset.fd === "*" || b.dataset.fd === REC) return;
       b.ondragover = e => { e.preventDefault(); b.classList.add("drop"); }; b.ondragleave = () => b.classList.remove("drop");
-      b.ondrop = e => { e.preventDefault(); b.classList.remove("drop"); const id = e.dataTransfer.getData("text/qz"); if(!id) return;
-        const t = b.dataset.fd; if(t === "*") return; setFolder([id], t === UNS ? null : t); }; });
-    $("lib").querySelectorAll(".qcard[draggable]").forEach(c => { c.ondragstart = e => { e.dataTransfer.setData("text/qz", c.dataset.q); document.body.classList.add("dragging"); }; c.ondragend = () => document.body.classList.remove("dragging"); });
-    $("lib").querySelectorAll("[data-fd2]").forEach(b => b.onclick = () => { cur = b.dataset.fd2; draw(); });
-    $("nfd").onclick = newFolder; if($("aso")) $("aso").onclick = autoSort;
+      b.ondrop = e => { e.preventDefault(); b.classList.remove("drop"); const id = e.dataTransfer.getData("text/qz"); if(!id) return; setFolder(sel.has(id) ? [...sel] : [id], b.dataset.fd === UNS ? null : b.dataset.fd); }; });
+    L.querySelectorAll(".qrow").forEach(c => { c.ondragstart = e => { e.dataTransfer.setData("text/qz", c.dataset.q); document.body.classList.add("dragging"); }; c.ondragend = () => document.body.classList.remove("dragging"); });
+    $("nfd").onclick = newFolder; if($("aso")) $("aso").onclick = autoSort; if(picking) count();
   };
-  document.querySelectorAll("[data-vw]").forEach(b => b.onclick = () => { view = b.dataset.vw; try{ localStorage.setItem("qz_view", view); }catch(e){} if(view === "l") cur = "*"; draw(); });
-  draw(); $("qs").oninput = draw; $("so").onchange = draw;
+  draw(); $("qs").placeholder = data.length ? `Search all ${data.length} quizzes` : "Search your quizzes";
+  $("qs").oninput = () => { shown = PAGE; draw(); }; $("qsort").onchange = draw; $("fsel").onchange = e => open(e.target.value); $("fren").onclick = () => renameFolder(cur);
+  $("selb").onclick = () => pickMode(!picking); $("selx").onclick = () => pickMode(false); $("selmv").onclick = () => sel.size && moveDialog([...sel]); $("selall").onclick = () => { rows.slice(0, shown).forEach(z => sel.add(z.id)); draw(); };
   let seen = true; try{ seen = !!localStorage.getItem(TOUR_KEY); }catch(e){}
   if(window._qzTour || !seen){ window._qzTour = false; setTimeout(() => { if(location.hash === "#library" || location.hash === "") hostTour(); }, 500); }
 }
@@ -1907,12 +1923,14 @@ async function board(sid){
 
 /* ================= reports ================= */
 async function reports(){
-  app.innerHTML = `<h2 style="margin-bottom:14px">Reports</h2><div id="rl" class="card" style="padding:0;overflow:auto"><p class="note" style="padding:16px">Loading…</p></div>`;
+  app.innerHTML = `<div class="lbar rbar"><h2 class="grow">Reports</h2><input id="rq" type="search" placeholder="Search reports" aria-label="Search reports"><select id="rt" aria-label="Type"><option value="">All types</option><option>Live</option><option>Homework</option><option>Exam</option></select></div><div id="rl" class="card" style="padding:0;overflow:auto"><p class="note" style="padding:16px">Loading…</p></div>`;
   const { data, error } = await sb.from("qz_sessions").select("id,title,mode,code,status,created_at,settings,qz_players(count)").order("created_at", { ascending:false }).limit(300);
   if(error) return $("rl").innerHTML = `<p class="err" style="padding:16px">${esc(error.message)}</p>`;
   $("rl").innerHTML = data.length ? `<table class="t"><tr><th>Quiz</th><th>Type</th><th>Date</th><th>Players</th><th>Status</th></tr>${data.map(s=>`<tr class="click" data-id="${s.id}"><td><b>${esc(s.title)}</b>${s.settings&&s.settings.notes?`<div class="note">${esc(s.settings.notes)}</div>`:""}</td><td>${{live:"Live (teacher-paced)",race:"Live (self-paced)",homework:"Homework",exam:"Exam"}[s.mode]}</td><td>${new Date(s.created_at).toLocaleString([], {dateStyle:"medium",timeStyle:"short"})}</td><td>${s.qz_players[0].count}</td><td>${s.status==="ended"?`<span class="pill grey">Closed</span>`:`<span class="pill">Open · ${s.code}</span>`}</td></tr>`).join("")}</table>`
     : `<p style="padding:16px">No sessions yet. Play or assign a quiz and its results show up here.</p>`;
   $("rl").querySelectorAll("tr[data-id]").forEach(r => r.onclick = () => location.hash = "#report/"+r.dataset.id);
+  const filt = () => { const q = $("rq").value.trim().toLowerCase(), t = $("rt").value; $("rl").querySelectorAll("tr[data-id]").forEach(r => r.hidden = !(r.cells[0].textContent.toLowerCase().includes(q) && r.cells[1].textContent.startsWith(t))); };
+  $("rq").oninput = filt; $("rt").onchange = filt;
 }
 
 let RPT = { timer:null, chan:null, code:null };
