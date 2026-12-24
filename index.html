@@ -45,6 +45,7 @@ body{background:var(--ink);color:#fff;min-height:100vh}
 .avbox #jav{transition:transform .3s cubic-bezier(.3,1.6,.5,1)}.avbox #jav.pop{transform:scale(1.25) rotate(-8deg)}
 .jlinks{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
 .jlinks a{display:flex;gap:10px;align-items:center;background:#ffffff10;border:1px solid #ffffff1f;border-radius:16px;padding:12px;color:#e3efe9;text-decoration:none;text-align:left;font-size:14px;transition:background .2s}
+.jlinks .gamecard{grid-column:1/-1;display:block;position:relative;padding:0;overflow:hidden;aspect-ratio:5/2;border-color:#19c37d88}.jlinks .gamecard img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.jlinks .gamecard span{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:3px;padding:14px 46% 14px 18px;color:#fff;background:linear-gradient(90deg,#06130fe8,#06130f99 50%,#06130f00 75%);line-height:1.35}.jlinks .gamecard b{font:800 22px/1.1 Sora}.jlinks .gamecard em{font-style:normal;font-weight:700;color:#4fe3a4}
 .jlinks a:hover{background:#ffffff1c}.jlinks a b{display:block;color:#fff}.jlinks a i{font-style:normal;font-size:24px}
 .confetti{position:fixed;width:9px;height:14px;border-radius:2px;pointer-events:none;z-index:99;animation:cf 1.1s cubic-bezier(.2,.7,.4,1) forwards}
 @keyframes cf{to{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:0}}
@@ -104,7 +105,7 @@ body{background:var(--ink);color:#fff;min-height:100vh}
   <p>QuizPadi is a live quiz game platform for classes, trainings and schools. Students join from any phone with a game code. They don't need an app or an account.</p>
   <p><b>For trainers and teachers:</b> you can turn a topic or your notes into a live game in 2 minutes with the AI quiz maker. QuizPadi also runs homework, timed exams and polls, and it gives you a report for every game. You get 2 free live games to start.</p>
   <p><b>For learners:</b> there are free practice questions for CompTIA Security+, ISC2 CC, AZ-900 and AZ-104, with every answer explained.</p>
-  <div class="alinks"><a href="free">Try free practice</a><a href="trainers">For trainers</a></div>
+  <div class="alinks"><a href="play/">Play Padi Patrol</a><a href="free">Try free practice</a><a href="trainers">For trainers</a></div>
 </section>
 <footer class="lfoot"><a href="terms">Terms</a> · <a href="privacy">Privacy</a> · <a href="refunds">Refunds</a> · <a href="mailto:hello@quizpadi.com">hello@quizpadi.com</a></footer>
 
@@ -144,7 +145,7 @@ function showJoin(err){
       <button class="btn big" style="width:100%;margin-top:16px" id="jb">Let's go! 🚀</button>
       <div class="err" id="je">${esc(err||"")}</div>
     </form>
-    <div class="jlinks"><a href="practice"><i>📚</i><span><b>Practice for exams</b>Certification questions with explanations</span></a>
+    <div class="jlinks">${code ? "" : `<a class="gamecard" href="play/"><img src="img/padi-patrol.webp" alt="" width="880" height="352"><span><b>Padi Patrol</b>Save the city from hackers in our free 3D game<em>Play now</em></span></a>`}<a href="practice"><i>📚</i><span><b>Practice for exams</b>Certification questions with explanations</span></a>
       <a href="trainers"><i>🧑‍🏫</i><span><b>Teacher or trainer?</b>See QuizPadi and try it free</span></a></div>
     <p class="foot">No account needed to join a game.</p></div>`;
   $(code ? "jn" : "jc").focus();
