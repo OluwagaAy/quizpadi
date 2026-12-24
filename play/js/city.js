@@ -60,24 +60,21 @@ export const SITES = [
 ];
 
 // ---------- collision ----------
-let K = null; // the breakable building being laid down
 const cells = new Map(), key = (x, z) => Math.floor(x / 62) + ',' + Math.floor(z / 62);
 function solid(x, z, w, d, h) {
-  const b = { x0: x - w / 2, x1: x + w / 2, z0: z - d / 2, z1: z + d / 2, h, off: false, k: K }; if (K) K.sol.push(b);
+  const b = { x0: x - w / 2, x1: x + w / 2, z0: z - d / 2, z1: z + d / 2, h };
   for (let i = Math.floor((b.x0 - 3) / 62); i <= Math.floor((b.x1 + 3) / 62); i++) for (let j = Math.floor((b.z0 - 3) / 62); j <= Math.floor((b.z1 + 3) / 62); j++) {
     const k = i + ',' + j; if (!cells.has(k)) cells.set(k, []); cells.get(k).push(b);
   }
 }
-export function heightAt(x, z, pad = 2) { let h = 0; for (const b of cells.get(key(x, z)) || []) if (!b.off && x > b.x0 - pad && x < b.x1 + pad && z > b.z0 - pad && z < b.z1 + pad && b.h > h) h = b.h; return h; }
-export const FEET = 2.15;
-export const solidAt = (x, y, z) => { for (const b of cells.get(key(x, z)) || []) if (!b.off && y < b.h && x > b.x0 - .3 && x < b.x1 + .3 && z > b.z0 - .3 && z < b.z1 + .3) return b; return null; };
-export function collide(p, r = 1.4, top = FEET) {
-  let hit = null;
+export function heightAt(x, z, pad = 2) { let h = 0; for (const b of cells.get(key(x, z)) || []) if (x > b.x0 - pad && x < b.x1 + pad && z > b.z0 - pad && z < b.z1 + pad && b.h > h) h = b.h; return h; }
+export function collide(p, r = 1.4) {
+  let hit = false;
   for (const b of cells.get(key(p.x, p.z)) || []) {
-    if (b.off || p.y >= b.h + top || p.x < b.x0 - r || p.x > b.x1 + r || p.z < b.z0 - r || p.z > b.z1 + r) continue;
-    const d = [p.x - (b.x0 - r), b.x1 + r - p.x, p.z - (b.z0 - r), b.z1 + r - p.z, b.h + top - p.y], m = Math.min(...d), i = d.indexOf(m);
+    if (p.y > b.h + r || p.x < b.x0 - r || p.x > b.x1 + r || p.z < b.z0 - r || p.z > b.z1 + r) continue;
+    const d = [p.x - (b.x0 - r), b.x1 + r - p.x, p.z - (b.z0 - r), b.z1 + r - p.z, b.h + r - p.y], m = Math.min(...d), i = d.indexOf(m);
     if (i === 0) p.x -= m; else if (i === 1) p.x += m; else if (i === 2) p.z -= m; else if (i === 3) p.z += m; else p.y += m;
-    hit = b;
+    hit = true;
   }
   return hit;
 }
@@ -135,51 +132,47 @@ export function buildCity(scene, small) {
   }
 
   // buildings
-  const blds = [], B = [], roofs = [], tips = [], tall = [], reserved = new Set(SITES.map(s => s.x + ',' + s.z));
-  const add = (x, z, w, d, y0, h, sd, st) => { K.inst.push(B.length); K.h = Math.max(K.h, y0 + h); B.push([x, y0, z, w, h, d, sd, st]); };
-  const start = (x, z, w, d) => { K = { x, z, w, d, h: 0, inst: [], sol: [], roof: [], ads: [], tip: -1, hurt: 0, down: 0, state: 'up', t: 0 }; blds.push(K); };
+  const B = [], roofs = [], tips = [], tall = [], reserved = new Set(SITES.map(s => s.x + ',' + s.z));
+  const add = (x, z, w, d, y0, h, sd, st) => B.push([x, y0, z, w, h, d, sd, st]);
   const clutter = (x, z, w, d, h) => {
-    if (rnd() < .75) K.roof.push(roofs.length), roofs.push(box(w * .3, 2.6, d * .3, x + rr(-.2, .2) * w, h + 1.3, z + rr(-.2, .2) * d, '#4b4a4c'));
-    if (rnd() < .5) K.roof.push(roofs.length), roofs.push(cyl(1.3, 1.3, 2.4, x + rr(-.35, .35) * w, h + 1.2, z + rr(-.35, .35) * d, '#20262b'));
+    if (rnd() < .75) roofs.push(box(w * .3, 2.6, d * .3, x + rr(-.2, .2) * w, h + 1.3, z + rr(-.2, .2) * d, '#4b4a4c'));
+    if (rnd() < .5) roofs.push(cyl(1.3, 1.3, 2.4, x + rr(-.35, .35) * w, h + 1.2, z + rr(-.35, .35) * d, '#20262b'));
   };
   for (const s of [-1, 1]) for (let j = 0; j < 7; j++) for (let i = 0; i < 19; i++) {
     const x = bx(i), z = bz(s, j); if (reserved.has(x + ',' + z)) continue;
     const c = s > 0 ? Math.exp(-((x - 60) ** 2 / 42000 + (z - 270) ** 2 / 17000)) : .34 * Math.exp(-((x - 60) ** 2 / 90000 + (z + 300) ** 2 / 40000));
     if (rnd() < .07) continue; // a small park
     if (c > .3 && rnd() < .62) {
-      const h = 40 + c * 118 * rr(.6, 1.12), w = rr(25, 37), d = rr(25, 37), sd = rnd(), st = rnd(); start(x, z, w, d);
+      const h = 40 + c * 118 * rr(.6, 1.12), w = rr(25, 37), d = rr(25, 37), sd = rnd(), st = rnd();
       if (rnd() < .5) { const h1 = h * rr(.45, .7); add(x, z, w, d, 0, h1, sd, st); add(x, z, w * .72, d * .72, h1, h - h1, sd, st); solid(x, z, w, d, h1); solid(x, z, w * .72, d * .72, h); clutter(x, z, w * .7, d * .7, h); }
       else { add(x, z, w, d, 0, h, sd, st); solid(x, z, w, d, h); clutter(x, z, w, d, h); add(x, z, w + 3, d + 3, 0, 7, sd, .99); solid(x, z, w + 3, d + 3, 7); }
-      if (h > 95) { K.roof.push(roofs.length); K.tip = tips.length / 3; roofs.push(cyl(.25, .6, 20, x, h + 10, z, '#8a8f92')); tips.push(x, h + 20.5, z); }
-      if (h > 60) tall.push({ x, z, w, d, h, k: K });
+      if (h > 95) { roofs.push(cyl(.25, .6, 20, x, h + 10, z, '#8a8f92')); tips.push(x, h + 20.5, z); }
+      if (h > 60) tall.push({ x, z, w, d, h });
     } else for (const ox of [-11.7, 11.7]) for (const oz of [-11.7, 11.7]) {
       if (rnd() < .06) continue;
-      const w = rr(15, 21), d = rr(15, 21), h = (9 + rnd() * 17 + c * 62 * rnd()), sd = rnd(); start(x + ox, z + oz, w, d); add(x + ox, z + oz, w, d, 0, h, sd, rnd()); solid(x + ox, z + oz, w, d, h); clutter(x + ox, z + oz, w, d, h);
+      const w = rr(15, 21), d = rr(15, 21), h = (9 + rnd() * 17 + c * 62 * rnd()), sd = rnd(); add(x + ox, z + oz, w, d, 0, h, sd, rnd()); solid(x + ox, z + oz, w, d, h); clutter(x + ox, z + oz, w, d, h);
     }
   }
-  K = null;
   const bg = BOX.clone().translate(0, .5, 0), im = new THREE.InstancedMesh(bg, mat(
-    `attribute vec2 aS,aD;varying vec3 wp,vN,vL;flat varying vec2 vS,vD;varying float vH;void main(){vS=aS;vD=aD;vN=normal;vec4 w=instanceMatrix*vec4(position,1.);wp=w.xyz;vL=vec3(position.x*length(instanceMatrix[0].xyz),w.y,position.z*length(instanceMatrix[2].xyz));vH=position.y;gl_Position=projectionMatrix*viewMatrix*w;}`,
-    `varying vec3 wp,vN,vL;flat varying vec2 vS,vD;varying float vH;
+    `attribute vec2 aS;varying vec3 wp,vN,vL;varying vec2 vS;varying float vH;void main(){vS=aS;vN=normal;vec4 w=instanceMatrix*vec4(position,1.);wp=w.xyz;vL=vec3(position.x*length(instanceMatrix[0].xyz),w.y,position.z*length(instanceMatrix[2].xyz));vH=position.y;gl_Position=projectionMatrix*viewMatrix*w;}`,
+    `varying vec3 wp,vN,vL;varying vec2 vS;varying float vH;
      vec3 pal(float s){vec3 a=vec3(.40,.35,.30),b=vec3(.13,.24,.29),c=vec3(.60,.57,.52),d=vec3(.34,.15,.10),e=vec3(.10,.26,.25);return s<.25?a:s<.5?b:s<.7?c:s<.84?d:e;}
      void main(){vec3 n=normalize(vN);vec3 base=pal(vS.x);float glass=step(vS.y,.5);if(glass>.5)base=mix(base,vec3(.05,.15,.18),.72);
      vec3 v=normalize(wp-cameraPosition);float dif=max(dot(n,normalize(vec3(uSun.x,.38,uSun.z))),0.);
      vec3 c=base*(cUp*.55+cMid*.16+vec3(.03))*(.45+.55*smoothstep(-4.,42.,wp.y))+base*cHor*dif*1.35;
      if(n.y>.5){c*=.62;}
-     else{float u=abs(n.x)>.5?vL.z:vL.x;vec2 sz=vS.y<.5?vec2(2.2,3.5):vS.y<.78?vec2(3.1,3.5):vec2(4.6,3.7);if(vS.y>.985)sz=vec2(5.2,7.);vec2 q=vec2(u,wp.y+vD.x)/sz;vec2 id=floor(q),f=fract(q);
+     else{float u=abs(n.x)>.5?vL.z:vL.x;vec2 sz=vS.y<.5?vec2(2.2,3.5):vS.y<.78?vec2(3.1,3.5):vec2(4.6,3.7);if(vS.y>.985)sz=vec2(5.2,7.);vec2 q=vec2(u,wp.y)/sz;vec2 id=floor(q),f=fract(q);
       vec2 w=fwidth(q);vec2 lo=glass>.5?vec2(.07,.12):vec2(.2,.24),hi=glass>.5?vec2(.93,.86):vec2(.8,.8);
       vec2 mm=smoothstep(lo-w,lo+w,f)*(1.-smoothstep(hi-w,hi+w,f));float far=smoothstep(.35,1.1,max(w.x,w.y));float win=mix(mm.x*mm.y,(hi.x-lo.x)*(hi.y-lo.y),far);
-      float side=floor(n.x*3.+n.z*7.+.5);float r=h1(id+floor(vS.x*911.)+side);float lit=mix(step(mix(.56,.86,fract(vS.x*7.3)),r),.26,far*.85);
+      float side=n.x*3.+n.z*7.;float r=h1(id+floor(vS.x*911.)+side);float lit=mix(step(mix(.56,.86,fract(vS.x*7.3)),r),.26,far*.85);
       vec3 lc=mix(vec3(1.,.42,.10),vec3(1.,.70,.34),h1(id*1.7+vS.x));lc=mix(lc,vec3(.45,.95,.95),step(.9,h1(id+vS.y*77.)));
       float d=distance(wp.xz,uAtk.xz),inf=smoothstep(uAtk.w,uAtk.w-9.,d);float fl=step(.45,h1(id+floor(uTime*5.+r*9.)));lc=mix(lc,vec3(1.7,.1,.17)*(.35+fl),inf);lit=max(lit,inf*fl*.8);
       vec3 rf=sky(reflect(v,n));vec3 dark=mix(vec3(.012,.02,.025),rf*.8,glass>.5?.6+.4*pow(1.-abs(dot(v,n)),3.):.2);
-      c=mix(c,mix(dark,lc*(.35+.95*h1(id*3.1+vS.x)),lit),win);c+=vec3(1.,.6,.3)*exp(-wp.y*.16)*.16;
-      if(vD.y>.001){float k=ns(vec2(u,wp.y+vD.x)*.33+vS.x*40.);c*=1.-vD.y*.6*step(.52,k);c+=vec3(1.5,.42,.08)*smoothstep(.045,0.,abs(k-.52))*vD.y;}}
+      c=mix(c,mix(dark,lc*(.35+.95*h1(id*3.1+vS.x)),lit),win);c+=vec3(1.,.6,.3)*exp(-wp.y*.16)*.16;}
      gl_FragColor=vec4(haze(atk(c,wp),wp),1.);${END}}`), B.length);
   const aS = new Float32Array(B.length * 2);
   B.forEach((b, i) => { im.setMatrixAt(i, M(b[0], b[1], b[2], b[3], b[4], b[5])); aS.set([b[6], b[7]], i * 2); });
   bg.setAttribute('aS', new THREE.InstancedBufferAttribute(aS, 2)); im.frustumCulled = false; root.add(im);
-  const aD = new THREE.InstancedBufferAttribute(new Float32Array(B.length * 2), 2); aD.setUsage(THREE.DynamicDrawUsage); bg.setAttribute('aD', aD);
 
   // plain-coloured props share one hazy lit material
   const prop = (o = {}) => mat(
@@ -191,8 +184,7 @@ export function buildCity(scene, small) {
     `varying vec3 wp,vN,vC;void main(){vec3 n=normalize(vN);float p=max(max(vC.r,vC.g),vC.b);vec3 c;if(p>1.05)c=vC;else{float d=max(dot(n,normalize(vec3(uSun.x,.4,uSun.z))),0.);c=vC*(cUp*.75+cMid*.25+vec3(.05))*(.65+.35*n.y)+vC*cHor*d*1.1;}
      gl_FragColor=vec4(haze(atk(c,wp),wp),1.);${END}}`, { opt: { side: THREE.DoubleSide, ...o } });
   const pm = prop();
-  const starts = []; let nv = 0; for (const p of roofs) { starts.push([nv, p.attributes.position.count]); nv += p.attributes.position.count; }
-  const roofM = new THREE.Mesh(merge(roofs), pm), roofP = roofM.geometry.attributes.position, roofY = roofP.array.slice(); roofM.frustumCulled = false; root.add(roofM);
+  root.add(new THREE.Mesh(merge(roofs), pm));
 
   landmarks(root, pm);
   bridge(root, pm, tips);
@@ -210,19 +202,10 @@ export function buildCity(scene, small) {
 
   // billboards facing the lagoon
   const ads = [[['Think before', 'you click'], '#19c37d', '#06130f'], [['Update your apps', 'today'], '#ffc53d', '#06130f'], [['QuizPadi', 'quizpadi.com'], '#06130f', '#ffffff'], [['Never share', 'your code'], '#ff6b57', '#ffffff'], [['Two-step sign-in:', 'turn it on'], '#ffffff', '#0a3d2c'], [['Back up', 'your files'], '#0d6e63', '#ffffff']];
-  const boards = []; tall.sort((a, b) => a.z - b.z).slice(0, 12).forEach((t, i) => {
+  tall.sort((a, b) => a.z - b.z).slice(0, 12).forEach((t, i) => {
     const [l, bgc, ink] = ads[i % ads.length], m = new THREE.Mesh(new THREE.PlaneGeometry(24, 12), signMat(sign(l, bgc, ink))); const z = t.z - t.d / 2 - .6;
-    m.position.set(t.x, Math.max(20, t.h * .72), z); m.rotation.y = Math.PI; root.add(m); t.k.ads.push([m, m.position.y]); boards.push(m);
+    m.position.set(t.x, Math.max(20, t.h * .72), z); m.rotation.y = Math.PI; root.add(m);
   });
-  const setBoard = (i, l, bgc, ink) => { const m = boards[i % boards.length]; if (!m) return; m.material.map?.dispose(); m.material.map = sign(l, bgc, ink); m.material.needsUpdate = true; };
-  // f: 0 standing, 1 gone. Sinks and leans the building, with its roof bits, sign and light.
-  const m1 = new THREE.Matrix4(), tipP = tg.attributes.position, tipY = tipP.array.slice();
-  function setB(k, f, ax = 0, az = 0) {
-    const drop = f * (k.h + 9); for (const i of k.inst) { const b = B[i]; im.setMatrixAt(i, m1.copy(M(k.x, -drop, k.z, 1, 1, 1, ax * f, 0, az * f)).multiply(M(b[0] - k.x, b[1], b[2] - k.z, b[3], b[4], b[5]))); aD.setXY(i, drop, k.hurt); }
-    im.instanceMatrix.needsUpdate = aD.needsUpdate = true; const gone = f > .02;
-    for (const i of k.roof) for (let v = starts[i][0], e = v + starts[i][1]; v < e; v++) roofP.array[v * 3 + 1] = roofY[v * 3 + 1] - (gone ? drop + 40 * Math.min(1, f * 1.5) : 0);
-    if (k.roof.length && f !== k.f) roofP.needsUpdate = true; for (const [m, y] of k.ads) { m.position.y = y - drop; m.visible = f < .9; } if (k.tip >= 0) { tipP.array[k.tip * 3 + 1] = tipY[k.tip * 3 + 1] - drop * 1.2; tipP.needsUpdate = true; } k.f = f;
-  }
 
   // traffic: yellow danfo buses and cars
   const danfo = merge([box(2.5, 1.9, 6, 0, 1.55, 0, '#f6b81a'), box(2.56, .7, 5.2, 0, 1.95, 0, '#14181a'), box(2.58, .16, 6.02, 0, 1.25, 0, '#111111'), box(2.58, .16, 6.02, 0, .95, 0, '#111111'), box(2, .3, .1, 0, .95, -3.05, '#fff1c9', 3), box(2.2, .25, .1, 0, 1, 3.05, '#ff2a1a', 2.4), box(2.6, .7, 1, 0, .4, -1.9, '#0c0c0c'), box(2.6, .7, 1, 0, .4, 1.9, '#0c0c0c')]);
@@ -241,7 +224,7 @@ export function buildCity(scene, small) {
 
   const o = new THREE.Object3D();
   return {
-    root, dome, pm, blds, setB, setBoard, solidCount: B.length,
+    root, dome, pm, solidCount: B.length,
     update(dt, cam) {
       U.uTime.value += dt; dome.position.copy(cam.position);
       let a = 0, b = 0;

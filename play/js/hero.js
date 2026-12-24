@@ -45,22 +45,21 @@ export function makeHero(scene) {
   // cape
   const W = 8, H = 14, cg = new THREE.PlaneGeometry(1, 1, W, H), cape = new THREE.Mesh(cg, new THREE.MeshStandardMaterial({ map: adire(), side: THREE.DoubleSide, roughness: .75 })); body.add(cape); cape.frustumCulled = false;
   add(body, new THREE.TorusGeometry(.36, .1, 10, 28), gold, 0, .56, .04, Math.PI / 2, 0, 0, [1.25, 1, 1]);
-  let t = 0, blink = 2, lean = 0, punch = 0, bank = 0, wk = 0, step = 0;
+  let t = 0, blink = 2, lean = 0, punch = 0;
   return {
     root, body, head, muzzle: new THREE.Vector3(),
-    fire() { punch = 1; }, walk: -1, spin: 0, barrel: 0, dive: 0, // set by the game each frame; walk is -1 in the air
+    fire() { punch = 1; },
     // speed 0..1.6, turn -1..1, lift -1..1
     update(dt, speed, turn, lift, calm) {
       t += dt; const k = 1 - Math.exp(-dt * 6), sp = Math.min(speed, 1.6);
-      const w = this.walk; wk += ((w >= 0 ? 1 : 0) - wk) * k * 1.4; step += dt * (4 + Math.max(0, w) * 9); const st = Math.sin(step) * Math.min(1, Math.max(0, w) * 1.6) * wk;
-      lean += ((w >= 0 ? Math.min(.28, w * .26) : sp > .12 ? Math.min(1.32, .35 + sp * 1.1) : 0) - lean) * k; body.rotation.x = -lean + (sp > .2 ? lift * .35 : 0);
-      bank += (-turn * Math.min(1, .35 + sp) * (w >= 0 ? .12 : .75) - bank) * k; roll.rotation.z = bank + this.barrel; roll.rotation.y = this.spin; roll.rotation.x = this.dive * .5; head.rotation.x = lean * .78; head.rotation.y = -turn * .3;
-      body.position.y = Math.sin(t * 2.1) * .09 * (1 - Math.min(1, sp)) * (1 - wk) + Math.abs(st) * .16; punch = Math.max(0, punch - dt * 4);
-      const f = Math.min(1, sp * 1.2) * (1 - wk), sw = Math.sin(t * 2.1) * .08;
+      lean += ((sp > .12 ? Math.min(1.32, .35 + sp * 1.1) : 0) - lean) * k; body.rotation.x = -lean + (sp > .2 ? lift * .35 : 0);
+      roll.rotation.z += (-turn * Math.min(1, .35 + sp) * .75 - roll.rotation.z) * k; head.rotation.x = lean * .78; head.rotation.y = -turn * .3;
+      body.position.y = Math.sin(t * 2.1) * .09 * (1 - Math.min(1, sp)); punch = Math.max(0, punch - dt * 4);
+      const f = Math.min(1, sp * 1.2), sw = Math.sin(t * 2.1) * .08;
       const to = (g, x, z) => { g.rotation.x += (x - g.rotation.x) * k * 1.6; g.rotation.z += (z - g.rotation.z) * k * 1.6; };
-      const arm = Math.max(punch, sp > 1.1 ? 1 : 0); to(aR, arm * 2.9 + (1 - arm) * (f * -.25 + sw - st * .8), (1 - arm) * (.32 - f * .14)); to(aL, f * -.25 - sw + st * .8, -.32 + f * .14);
-      to(fR, (1 - arm) * (.5 - f * .4), 0); to(fL, .5 - f * .4, 0); to(lL, (.12 - f * .1 + sw) * (1 - wk) + st * .85, -.05); to(lR, (-.1 + f * .1 - sw) * (1 - wk) - st * .85, .05); to(sL, (-.35 + f * .3) * (1 - wk) - Math.max(0, -st) * 1.1, 0); to(sR, (-.12 + f * .1) * (1 - wk) - Math.max(0, st) * 1.1, 0);
-      jets.forEach((j, i) => j.scale.set(1 - wk * .96, (.45 + sp * 1.7 + Math.random() * .25 + Math.max(0, lift) * .5) * (1 - wk) + .02, 1 - wk * .96));
+      const arm = Math.max(punch, sp > 1.1 ? 1 : 0); to(aR, arm * 2.9 + (1 - arm) * (f * -.25 + sw), (1 - arm) * (.32 - f * .14)); to(aL, f * -.25 - sw, -.32 + f * .14);
+      to(fR, (1 - arm) * (.5 - f * .4), 0); to(fL, .5 - f * .4, 0); to(lL, .12 - f * .1 + sw, -.05); to(lR, -.1 + f * .1 - sw, .05); to(sL, -.35 + f * .3, 0); to(sR, -.12 + f * .1, 0);
+      jets.forEach((j, i) => j.scale.set(1, .45 + sp * 1.7 + Math.random() * .25 + Math.max(0, lift) * .5, 1));
       blink -= dt; const e = blink < .1 ? .15 : 1.35; if (blink < 0) blink = 1.5 + Math.random() * 3.5; eyes.forEach(q => q.scale.y = e);
       const p = cg.attributes.position, amp = calm ? .3 : 1;
       for (let j = 0, n = 0; j <= H; j++) for (let i = 0; i <= W; i++, n++) {
