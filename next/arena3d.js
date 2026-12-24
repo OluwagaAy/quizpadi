@@ -11,6 +11,24 @@ const S = (r, w = 18, h = 14) => new THREE.SphereGeometry(r, w, h), C = (r, l) =
 
 export function supported() { try { const c = document.createElement('canvas'), g = c.getContext('webgl2'); if (!g) return false; g.getExtension('WEBGL_lose_context')?.loseContext(); return true; } catch { return false; } }
 
+// a student as a toy robot with their own cartoon face; shared by the lobby battle and the sky race
+export function robots(scene, ui, toy, alive) {
+  const QZ = window.QZ;
+  const armG = mergeGeometries([paint(C(.13, .34), '#0f2a21', M(0, -.26, 0)), paint(S(.21), '#ffffff', M(0, -.6, 0))]), legG = mergeGeometries([paint(C(.15, .24), '#0f2a21', M(0, -.2, 0)), paint(S(.24), '#ffffff', M(0, -.5, .07, 1, .72, 1.35))]);
+  function face(svg, mat) { const im = new Image(); im.onload = () => { if (!alive()) return; const c = document.createElement('canvas'); c.width = c.height = 256; c.getContext('2d').drawImage(im, 0, 0, 256, 256); const x = new THREE.CanvasTexture(c); x.colorSpace = THREE.SRGBColorSpace; x.anisotropy = 4; mat.map = x; mat.opacity = 1; mat.needsUpdate = true; }; const s = svg.replace(/<svg([^>]*)>/, (m, a) => '<svg xmlns="http://www.w3.org/2000/svg"' + a.replace(/ (xmlns|width|height)="[^"]*"/g, '') + ' width="256" height="256">'); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s); }
+  function bot(name) {
+    const svg = QZ.avatar(name, 256), col = (svg.match(/<(?:ellipse|rect|path)[^>]*fill="(#[0-9a-f]{6})" stroke="#10201a" stroke-width="3"[^>]*\/>(?!.*stroke-width="3"[^>]*rx="33)/i) || [])[1] || '#4dabf7';
+    const main = (svg.match(/rx="33" ry="31" fill="(#[0-9a-f]{6})"/i) || svg.match(/<rect x="18"[^>]*fill="(#[0-9a-f]{6})"/i) || svg.match(/M18 56[^>]*fill="(#[0-9a-f]{6})"/i) || [0, col])[1];
+    const g = new THREE.Group(), body = new THREE.Group(); g.add(body); scene.add(g);
+    const torso = new THREE.Mesh(mergeGeometries([paint(C(.42, .36), main, M(0, 1.02, 0, 1.08, 1, .85)), paint(S(.4), '#0f2a21', M(0, .68, 0, 1, .55, .85)), paint(new THREE.TorusGeometry(.4, .06, 8, 26), '#ffc53d', M(0, 1.42, 0, 1, .9, 1, Math.PI / 2)), paint(S(.13), '#dffff1', M(0, 1.12, .35, 1, 1, .5)), paint(S(.72, 26, 20), main, M(0, 2.02, -.06, 1, .94, .8))]), toy); torso.castShadow = true;
+    const fm = new THREE.MeshStandardMaterial({ transparent: true, opacity: 0, roughness: .5, alphaTest: .02 }), fc = new THREE.Mesh(new THREE.PlaneGeometry(2.26, 2.26), fm); fc.position.set(0, 2.17, .54); face(svg, fm);
+    const limb = (geo, x, y) => { const m = new THREE.Mesh(geo, toy); m.position.set(x, y, 0); m.castShadow = true; body.add(m); return m; };
+    const p = { g, body, aL: limb(armG, -.56, 1.32), aR: limb(armG, .56, 1.32), lL: limb(legG, -.22, .62), lR: limb(legG, .22, .62), fm, name, pos: V(), home: V(), to: null, yaw: 0, wantYaw: 0, act: '', at: 0, ph: Math.random() * 6, y: 0, vy: 0, spin: 0, sc: 1, kb: V() };
+    body.add(torso, fc); p.tag = document.createElement('span'); p.tag.className = 'pet-name a3-n'; p.tag.textContent = name; ui.append(p.tag); return p;
+  }
+  return { bot, armG, legG };
+}
+
 export function create(stage, opts = {}) {
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, QZ = window.QZ;
   stage.classList.add('arena3d'); const cv = document.createElement('canvas'), ui = document.createElement('div'); ui.className = 'a3-ui'; stage.append(cv, ui);
@@ -30,18 +48,7 @@ export function create(stage, opts = {}) {
 
   // ---- students ----
   const pets = new Map(), jobs = []; let wide = 14, t = 0, alive = true, timer = null, lastReal = 0, starM = null, focus = null, shake = 0, size = 1;
-  const armG = mergeGeometries([paint(C(.13, .34), '#0f2a21', M(0, -.26, 0)), paint(S(.21), '#ffffff', M(0, -.6, 0))]), legG = mergeGeometries([paint(C(.15, .24), '#0f2a21', M(0, -.2, 0)), paint(S(.24), '#ffffff', M(0, -.5, .07, 1, .72, 1.35))]);
-  function face(svg, mat) { const im = new Image(); im.onload = () => { if (!alive) return; const c = document.createElement('canvas'); c.width = c.height = 256; c.getContext('2d').drawImage(im, 0, 0, 256, 256); const x = new THREE.CanvasTexture(c); x.colorSpace = THREE.SRGBColorSpace; x.anisotropy = 4; mat.map = x; mat.opacity = 1; mat.needsUpdate = true; }; const s = svg.replace(/<svg([^>]*)>/, (m, a) => '<svg xmlns="http://www.w3.org/2000/svg"' + a.replace(/ (xmlns|width|height)="[^"]*"/g, '') + ' width="256" height="256">'); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s); }
-  function bot(name) {
-    const svg = QZ.avatar(name, 256), col = (svg.match(/<(?:ellipse|rect|path)[^>]*fill="(#[0-9a-f]{6})" stroke="#10201a" stroke-width="3"[^>]*\/>(?!.*stroke-width="3"[^>]*rx="33)/i) || [])[1] || '#4dabf7';
-    const main = (svg.match(/rx="33" ry="31" fill="(#[0-9a-f]{6})"/i) || svg.match(/<rect x="18"[^>]*fill="(#[0-9a-f]{6})"/i) || svg.match(/M18 56[^>]*fill="(#[0-9a-f]{6})"/i) || [0, col])[1];
-    const g = new THREE.Group(), body = new THREE.Group(); g.add(body); scene.add(g);
-    const torso = new THREE.Mesh(mergeGeometries([paint(C(.42, .36), main, M(0, 1.02, 0, 1.08, 1, .85)), paint(S(.4), '#0f2a21', M(0, .68, 0, 1, .55, .85)), paint(new THREE.TorusGeometry(.4, .06, 8, 26), '#ffc53d', M(0, 1.42, 0, 1, .9, 1, Math.PI / 2)), paint(S(.13), '#dffff1', M(0, 1.12, .35, 1, 1, .5)), paint(S(.72, 26, 20), main, M(0, 2.02, -.06, 1, .94, .8))]), toy); torso.castShadow = true;
-    const fm = new THREE.MeshStandardMaterial({ transparent: true, opacity: 0, roughness: .5, alphaTest: .02 }), fc = new THREE.Mesh(new THREE.PlaneGeometry(2.26, 2.26), fm); fc.position.set(0, 2.17, .54); face(svg, fm);
-    const limb = (geo, x, y) => { const m = new THREE.Mesh(geo, toy); m.position.set(x, y, 0); m.castShadow = true; body.add(m); return m; };
-    const p = { g, body, aL: limb(armG, -.56, 1.32), aR: limb(armG, .56, 1.32), lL: limb(legG, -.22, .62), lR: limb(legG, .22, .62), fm, name, pos: V(rr(-W / 2, W / 2), 0, D / 2 + 5), home: V(), to: null, yaw: 0, wantYaw: 0, act: '', at: 0, ph: Math.random() * 6, y: 0, vy: 0, spin: 0, sc: 1, kb: V() };
-    body.add(torso, fc); p.tag = document.createElement('span'); p.tag.className = 'pet-name a3-n'; p.tag.textContent = name; ui.append(p.tag); return p;
-  }
+  const { bot, armG, legG } = robots(scene, ui, toy, () => alive);
   function kill(p) { scene.remove(p.g); p.g.traverse(o => o.isMesh && o.geometry !== armG && o.geometry !== legG && o.geometry.dispose()); p.fm.map?.dispose(); p.fm.dispose(); p.tag.remove(); p.bub?.remove(); }
   const say = (p, s) => { p.bub?.remove(); const b = p.bub = document.createElement('div'); b.className = 'pet-say a3-s'; b.textContent = s; ui.append(b); put(p.g.position, b, 3.25 * size); clearTimeout(p.bt); p.bt = setTimeout(() => { b.remove(); if (p.bub === b) p.bub = null; }, 1900); };
   const act = (p, a) => { p.act = a; p.at = 0; if (a === 'jump' || a === 'flip') p.vy = 9; };
@@ -114,5 +121,5 @@ export function create(stage, opts = {}) {
   const api = { sync, stop() { if (!alive) return; alive = false; cancelAnimationFrame(raf); clearInterval(timer); jobs.forEach(clearTimeout); starGone(); for (const p of pets.values()) { clearTimeout(p.ht); clearTimeout(p.bt); kill(p); } pets.clear(); base.geometry.dispose(); ren.dispose(); ren.forceContextLoss(); cv.remove(); ui.remove(); stage.classList.remove('arena3d'); }, count: () => pets.size, has: id => pets.has(id), fight, resolve, star, starTo, starGone, board, _frame: frame };
   if (opts.manual) return api; raf = requestAnimationFrame(n => { last = n; loop(n); }); return api;
 }
-window.QZArena = { create, supported };
+window.QZArena = { create, supported, race: (...x) => import('./race3d.js?v=1').then(m => m.createRace(...x)) };
 window.dispatchEvent(new Event('qzarena'));

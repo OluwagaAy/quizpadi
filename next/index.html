@@ -132,7 +132,7 @@ const lastName = () => { try{ return localStorage.getItem("qz_name")||""; }catch
 
 /* ---------------- join ---------------- */
 function showJoin(err){
-  stopLive();
+  stopLive(); $("who").textContent = "";
   { const ab = $("about"); if(ab) ab.hidden = false; }
   const code = (params.get("code")||"").replace(/\D/g,"").slice(0,6);
   app.innerHTML = `<div class="jbg" id="jbg"></div><div class="join">
@@ -172,7 +172,9 @@ async function join(code, name){
   try{
     if(code.length !== 6) throw new Error("The code has 6 digits.");
     const saved = store.get(code);
-    if(saved){ try{ await resume(saved); return; }catch(e){ store.del(code); } }
+    /* someone else is using this phone after the first person left: let them join as themselves */
+    const other = saved && saved.left && name.toLowerCase() !== String(saved.name || "").toLowerCase();
+    if(saved && !other){ try{ await resume(saved); return; }catch(e){ store.del(code); } }
     try{ localStorage.setItem("qz_name", name); }catch(e){}
     const r = await rpc("qz_join", { p_code: code, p_name: name });
     if(r.need_signin) return showSignin(code, r);
@@ -209,10 +211,20 @@ async function showSignin(code, info){
     $("mm").className = error ? "err" : "ok"; $("mm").textContent = error ? QZ.friendly(error) : "Check your inbox (and spam) for the sign-in link, then open it on this device."; };
 }
 
+/* Leaving keeps their place: the same code and name bring them back with their points. */
+function leaveGame(){
+  const own = ME.mode === "live" || ME.mode === "race";
+  modal(`<h3>Leave this ${ME.mode === "exam" ? "exam" : ME.mode === "homework" ? "homework" : "game"}?</h3><p style="margin-top:8px">${own ? `Your points are safe. To come back, type code <b>${esc(ME.code)}</b> with the same name.` : ME.mode === "exam" ? `The answers you have given are saved, but <b>the clock keeps running</b>. To come back, use code <b>${esc(ME.code)}</b>.` : `Your answers are saved. To carry on later, use code <b>${esc(ME.code)}</b>.`}</p>
+    <div class="row" style="margin-top:18px"><button class="btn line grow" id="lvn">Stay</button><button class="btn red grow" id="lvy">Leave</button></div>`);
+  $("lvn").onclick = closeModal; $("lvn").focus();
+  $("lvy").onclick = () => { store.set(ME.code, { ...ME, left: true }); stopLive(); location.href = location.pathname; };
+}
+
 /* ---------------- router ---------------- */
 function start(){
   { const ab = $("about"); if(ab) ab.hidden = true; }
-  $("who").textContent = ME.name ? ME.name : "";
+  $("who").innerHTML = `<span>${esc(ME.name || "")}</span><button id="leave" type="button">Leave</button>`; $("leave").onclick = leaveGame;
+  if(ME.left){ delete ME.left; store.set(ME.code, ME); }
   if(ME.trial && !document.getElementById("trialTag")) document.body.insertAdjacentHTML("beforeend", `<div id="trialTag" style="position:fixed;left:50%;transform:translateX(-50%);bottom:8px;z-index:60;background:#ffffffe6;color:#10201a;font:600 12px Inter,system-ui,sans-serif;padding:5px 12px;border-radius:99px;box-shadow:0 4px 14px #0004">Free trial · QuizPadi · <a href="/next/host" style="color:#0b6b43">Host your own</a></div>`);
   if(ME.mode === "live") startLive(); else if(ME.mode === "race") startRace(); else startPaper();
 }
@@ -951,7 +963,7 @@ function review(q, i){
   const code = (params.get("code")||"").replace(/\D/g,"");
   if(code.length === 6){
     const saved = store.get(code);
-    if(saved){ try{ await resume(saved); return; }catch(e){ store.del(code); } }
+    if(saved && !saved.left){ try{ await resume(saved); return; }catch(e){ store.del(code); } }
     const { data:{ session } } = await sb.auth.getSession();
     let flag = null; try{ flag = sessionStorage.getItem("qz_signin"); }catch(e){}
     if(session && flag === code){ // back from exam sign-in
