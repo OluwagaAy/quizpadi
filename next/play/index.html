@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
+<head><meta name="robots" content="noindex">
 <meta charset="utf-8">
 <script>if(location.protocol==="http:"&&/quizpadi\.com$/.test(location.hostname))location.replace("https://"+location.host+location.pathname+location.search+location.hash);</script>
 <title>Padi Patrol: a free 3D cybersecurity game | QuizPadi</title>
-<meta name="robots" content="noindex,nofollow">
+<link rel="canonical" href="https://quizpadi.com/play/">
 <link rel="icon" href="/icons/favicon.svg" type="image/svg+xml"><link rel="icon" href="/icons/favicon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="/icons/apple-180.png">
 <meta property="og:type" content="website"><meta property="og:url" content="https://quizpadi.com/play/">
 <meta property="og:title" content="Padi Patrol: can you save the city?">
@@ -13,8 +13,8 @@
 <meta name="description" content="Fly over the city, stop cyber attacks and answer questions to win. A free 3D game by QuizPadi.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#06130f">
-<link rel="stylesheet" href="game.css">
-<script type="importmap">{"imports":{"three":"/play/vendor/three.module.min.js","three/addons/":"/play/vendor/jsm/"}}</script>
+<link rel="stylesheet" href="a1/game.css">
+<link rel="preload" href="fonts/gabarito.woff2" as="font" type="font/woff2" crossorigin><script type="module" src="a1/game.js"></script>
 </head>
 <body class="menu">
 <canvas id="view" aria-label="3D view of the city"></canvas>
@@ -35,13 +35,14 @@
   <div id="duel" hidden><p id="duelt"></p><button id="duelb" class="main">Accept the challenge</button></div>
   <div class="modes">
     <button data-go="patrol" class="main" disabled><b>Patrol</b><span>Stop five attacks, then the boss</span><em id="b-patrol"></em></button>
-    <button data-go="rush" disabled><b>2-minute rush</b><span>Score as much as you can</span><em id="b-rush"></em></button>
+    <button data-go="rush" disabled><b>2-minute rush</b><span>Score high, then challenge a friend</span><em id="b-rush"></em></button>
     <button data-go="daily" disabled><b>Daily challenge</b><span>Same questions for everyone today</span><em id="b-daily"></em></button>
     <button data-go="survive" disabled><b>Survival</b><span>Three lives, endless waves</span><em id="b-survive"></em></button>
     <button data-go="soc" disabled><b>Security desk</b><span>Read logs, make the calls</span><em id="b-soc"></em></button>
     <button data-go="open" disabled><b>Open city</b><span>Explore, help and smash</span><em id="b-open"></em></button>
     <button id="how"><b>How to play</b><span>Controls and powers</span></button>
   </div>
+  <p id="top3" hidden></p>
 </main>
 
 <section id="hud" aria-live="off">
@@ -68,6 +69,6 @@
 <section id="desk" aria-label="Security desk" hidden></section>
 
 <section id="panel" role="dialog" aria-modal="true" aria-labelledby="ph" hidden><div class="card"><h2 id="ph"></h2><div id="pb"></div><div class="go" id="pa"></div></div></section>
-<script type="module" src="js/main.js"></script>
+
 </body>
 </html>
