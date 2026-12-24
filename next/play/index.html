@@ -27,13 +27,21 @@
 <main id="menu">
   <a class="brand" href="/" aria-label="QuizPadi home"><svg width="34" height="34" aria-hidden="true"><use href="#padi"/></svg><b>Quiz<i>Padi</i></b></a>
   <h1>Padi Patrol</h1>
-  <p class="lead">Hackers are attacking the city. Stop them on patrol, or explore the open city: fly, walk, fight bots, smash buildings and help people.</p>
+  <p class="lead">Hackers are attacking the city. Fly in, fight the bots, give people good advice and beat your friends' scores.</p>
   <fieldset><legend>Question level</legend>
     <label><input type="radio" name="lvl" value="rookie" checked><span><b>Everyday safety</b>New to cybersecurity</span></label>
     <label><input type="radio" name="lvl" value="pro"><span><b>Exam level</b>Security+ style</span></label>
   </fieldset>
-  <div class="go"><button id="play" class="main" disabled>Start patrol</button><button id="free" disabled>Open city</button><button id="how">How to play</button></div>
-  <p id="best"></p>
+  <div id="duel" hidden><p id="duelt"></p><button id="duelb" class="main">Accept the challenge</button></div>
+  <div class="modes">
+    <button data-go="patrol" class="main" disabled><b>Patrol</b><span>Stop five attacks, then the boss</span><em id="b-patrol"></em></button>
+    <button data-go="rush" disabled><b>2-minute rush</b><span>Score as much as you can</span><em id="b-rush"></em></button>
+    <button data-go="daily" disabled><b>Daily challenge</b><span>Same questions for everyone today</span><em id="b-daily"></em></button>
+    <button data-go="survive" disabled><b>Survival</b><span>Three lives, endless waves</span><em id="b-survive"></em></button>
+    <button data-go="soc" disabled><b>Security desk</b><span>Read logs, make the calls</span><em id="b-soc"></em></button>
+    <button data-go="open" disabled><b>Open city</b><span>Explore, help and smash</span><em id="b-open"></em></button>
+    <button id="how"><b>How to play</b><span>Controls and powers</span></button>
+  </div>
 </main>
 
 <section id="hud" aria-live="off">
@@ -44,17 +52,20 @@
   <div id="mark"><i></i><span></span></div>
   <div id="aim"></div><div id="cross"></div>
   <button id="talk" hidden><kbd>E</kbd> <span id="talkt"></span></button><p id="say" hidden></p>
+  <div id="pows"><span data-m="wall"><kbd>1</kbd>Firewall</span><span data-m="freeze"><kbd>2</kbd>Freeze</span><span data-m="hole"><kbd>3</kbd>Black hole</span><span data-m="drones"><kbd>4</kbd>Drones</span></div>
   <div id="moves"><span data-m="dash"><kbd>Q</kbd>Dash</span><span data-m="spin"><kbd>R</kbd>Spin</span><span data-m="slam"><kbd>X</kbd>Slam</span><span data-m="power"><kbd>Z</kbd>Power</span></div>
   <button id="guide">Take me there <kbd>G</kbd></button>
   <p id="toast" role="status"></p>
   <p id="keys">Mouse to aim &nbsp;<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move &nbsp;Click to shoot &nbsp;Right click for power &nbsp;<kbd>Space</kbd><kbd>C</kbd> up, down &nbsp;<kbd>Shift</kbd> boost</p>
 </section>
-<section id="touch"><div id="stick"><i></i></div><div id="btns"><button data-k="up">Up</button><button data-k="boost">Boost</button><button data-k="dash">Dash</button><button data-k="down">Down</button><button data-k="slam">Slam</button><button data-k="spin">Spin</button><button data-k="power">Power</button><button data-k="fire" class="main">Blast</button></div></section>
+<section id="touch"><div id="stick"><i></i></div><div id="pbtns"><button data-k="wall">Wall</button><button data-k="freeze">Freeze</button><button data-k="hole">Hole</button><button data-k="drones">Drones</button></div><div id="btns"><button data-k="up">Up</button><button data-k="boost">Boost</button><button data-k="dash">Dash</button><button data-k="down">Down</button><button data-k="slam">Slam</button><button data-k="spin">Spin</button><button data-k="power">Power</button><button data-k="fire" class="main">Blast</button></div></section>
 
 <section id="quiz" role="dialog" aria-modal="true" aria-labelledby="qt" hidden>
   <div class="card"><header><span id="qk"></span><span id="qn"></span></header><div id="qtime"><i></i></div>
-    <h2 id="qt"></h2><div id="opts"></div><div id="fb" role="status"></div><button id="next" class="main" hidden>Continue</button></div>
+    <h2 id="qt"></h2><div id="opts"></div><div id="fb" role="status"></div><div class="qf"><button id="post" hidden>Post this question</button><button id="next" class="main" hidden>Continue</button></div></div>
 </section>
+
+<section id="desk" aria-label="Security desk" hidden></section>
 
 <section id="panel" role="dialog" aria-modal="true" aria-labelledby="ph" hidden><div class="card"><h2 id="ph"></h2><div id="pb"></div><div class="go" id="pa"></div></div></section>
 <script type="module" src="js/main.js"></script>

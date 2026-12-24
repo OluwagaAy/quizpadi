@@ -210,10 +210,11 @@ export function buildCity(scene, small) {
 
   // billboards facing the lagoon
   const ads = [[['Think before', 'you click'], '#19c37d', '#06130f'], [['Update your apps', 'today'], '#ffc53d', '#06130f'], [['QuizPadi', 'quizpadi.com'], '#06130f', '#ffffff'], [['Never share', 'your code'], '#ff6b57', '#ffffff'], [['Two-step sign-in:', 'turn it on'], '#ffffff', '#0a3d2c'], [['Back up', 'your files'], '#0d6e63', '#ffffff']];
-  tall.sort((a, b) => a.z - b.z).slice(0, 12).forEach((t, i) => {
+  const boards = []; tall.sort((a, b) => a.z - b.z).slice(0, 12).forEach((t, i) => {
     const [l, bgc, ink] = ads[i % ads.length], m = new THREE.Mesh(new THREE.PlaneGeometry(24, 12), signMat(sign(l, bgc, ink))); const z = t.z - t.d / 2 - .6;
-    m.position.set(t.x, Math.max(20, t.h * .72), z); m.rotation.y = Math.PI; root.add(m); t.k.ads.push([m, m.position.y]);
+    m.position.set(t.x, Math.max(20, t.h * .72), z); m.rotation.y = Math.PI; root.add(m); t.k.ads.push([m, m.position.y]); boards.push(m);
   });
+  const setBoard = (i, l, bgc, ink) => { const m = boards[i % boards.length]; if (!m) return; m.material.map?.dispose(); m.material.map = sign(l, bgc, ink); m.material.needsUpdate = true; };
   // f: 0 standing, 1 gone. Sinks and leans the building, with its roof bits, sign and light.
   const m1 = new THREE.Matrix4(), tipP = tg.attributes.position, tipY = tipP.array.slice();
   function setB(k, f, ax = 0, az = 0) {
@@ -240,7 +241,7 @@ export function buildCity(scene, small) {
 
   const o = new THREE.Object3D();
   return {
-    root, dome, pm, blds, setB, solidCount: B.length,
+    root, dome, pm, blds, setB, setBoard, solidCount: B.length,
     update(dt, cam) {
       U.uTime.value += dt; dome.position.copy(cam.position);
       let a = 0, b = 0;
