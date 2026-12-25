@@ -13,7 +13,7 @@
 <meta name="description" content="Fly over the city, stop cyber attacks and answer questions to win. A free 3D game by QuizPadi.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#06130f">
-<link rel="stylesheet" href="a4/game.css">
+<link rel="stylesheet" href="a5/game.css">
 <link rel="preload" href="fonts/gabarito.woff2" as="font" type="font/woff2" crossorigin>
 </head>
 <body class="menu">
@@ -37,7 +37,7 @@
   if (inside) { document.documentElement.classList.add('inside'); return; }
   if (!phone || wide() || window.top !== window) return; // inside someone else's page it stays as it is
   var f = null, P = window.padi = { wait: true, turned: false };
-  var pre = document.createElement('link'); pre.rel = 'modulepreload'; pre.href = 'a4/game.js'; document.head.appendChild(pre);
+  var pre = document.createElement('link'); pre.rel = 'modulepreload'; pre.href = 'a5/game.js'; document.head.appendChild(pre);
   $('turn').hidden = false; document.body.classList.add('gate');
   function fit() {
     if (!f) return; var w = innerWidth, h = innerHeight; P.turned = h > w;
@@ -48,11 +48,13 @@
     f.src = location.pathname + (location.search ? location.search + '&' : '?') + 'in=1'; document.body.appendChild(f); $('turn').hidden = true; fit(); f.onload = function () { f.contentWindow.focus(); };
   }
   $('tgo').onclick = function () {
-    try { var r = document.documentElement.requestFullscreen && document.documentElement.requestFullscreen({ navigationUI: 'hide' }); if (r) r.then(function () { return screen.orientation.lock('landscape'); }).catch(function () {}); } catch (e) {}
+    // no full screen here: Chrome covers the buttons with its own notice. It is a choice in Pause instead
     go();
   };
-  $('tup').onclick = function () { if (f) return; P.wait = false; $('turn').hidden = true; document.body.classList.remove('gate'); import(new URL('a4/game.js', location.href).href); };
+  $('tup').onclick = function () { if (f) return; P.wait = false; $('turn').hidden = true; document.body.classList.remove('gate'); import(new URL('a5/game.js', location.href).href); };
   addEventListener('resize', function () { if (f) fit(); else if (P.wait && wide()) go(); }); if (window.visualViewport) visualViewport.addEventListener('resize', function () { if ($('nm').hidden) fit(); });
+  var el = document.documentElement; P.canFull = !!el.requestFullscreen; P.isFull = function () { return !!document.fullscreenElement; };
+  P.full = function () { try { if (document.fullscreenElement) return document.exitFullscreen(); el.requestFullscreen({ navigationUI: 'hide' }).then(function () { return screen.orientation.lock('landscape'); }).catch(function () {}); } catch (e) {} };
   // typing is easier upright, so the nickname box opens on this outer page
   P.name = function (v) { return new Promise(function (ok) { $('nm').hidden = false; $('nmi').value = v || ''; $('nmi').focus(); $('nmo').onclick = function () { $('nmi').blur(); $('nm').hidden = true; setTimeout(fit, 300); ok($('nmi').value.trim()); }; }); };
 })();
@@ -105,6 +107,6 @@
 <section id="desk" aria-label="Security desk" hidden></section>
 
 <section id="panel" role="dialog" aria-modal="true" aria-labelledby="ph" hidden><div class="card"><h2 id="ph"></h2><div id="pb"></div><div class="go" id="pa"></div></div></section>
-<script type="module">window.padi?.wait || import("./a4/game.js")</script>
+<script type="module">window.padi?.wait || import("./a5/game.js")</script>
 </body>
 </html>
