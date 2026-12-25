@@ -13,19 +13,55 @@
 <meta name="description" content="Fly over the city, stop cyber attacks and answer questions to win. A free 3D game by QuizPadi.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#06130f">
-<link rel="stylesheet" href="a3/game.css">
-<link rel="preload" href="fonts/gabarito.woff2" as="font" type="font/woff2" crossorigin><script type="module" src="a3/game.js"></script>
+<link rel="stylesheet" href="a4/game.css">
+<link rel="preload" href="fonts/gabarito.woff2" as="font" type="font/woff2" crossorigin>
 </head>
 <body class="menu">
 <canvas id="view" aria-label="3D view of the city"></canvas>
 <div id="speed" aria-hidden="true"></div>
 <div id="hurt" aria-hidden="true"></div>
 
+<section id="turn" hidden>
+  <div class="tb"><svg width="34" height="34" aria-hidden="true"><use href="#padi"/></svg><b>Padi Patrol</b></div>
+  <div class="ph" aria-hidden="true"><i></i></div>
+  <h2>Turn your phone sideways</h2>
+  <p>You get more space to play. Your rotation lock can stay on.</p>
+  <button id="tgo" class="main">Play sideways</button><button id="tup">Keep it upright</button>
+</section>
+<section id="nm" hidden><label for="nmi">Your nickname</label><input id="nmi" maxlength="16" autocomplete="off"><button id="nmo" class="main">Done</button></section>
+<script>
+// On phones the game runs sideways: it turns itself, so it works in TikTok, on iPhone and with rotation lock on.
+(function () {
+  var $ = function (i) { return document.getElementById(i); }, wide = function () { return innerWidth > innerHeight; }, inside = /[?&]in=1/.test(location.search);
+  var phone = matchMedia('(pointer:coarse)').matches && Math.min(innerWidth, innerHeight) < 600;
+  if (inside) { document.documentElement.classList.add('inside'); return; }
+  if (!phone || wide() || window.top !== window) return; // inside someone else's page it stays as it is
+  var f = null, P = window.padi = { wait: true, turned: false };
+  var pre = document.createElement('link'); pre.rel = 'modulepreload'; pre.href = 'a4/game.js'; document.head.appendChild(pre);
+  $('turn').hidden = false; document.body.classList.add('gate');
+  function fit() {
+    if (!f) return; var w = innerWidth, h = innerHeight; P.turned = h > w;
+    f.style.cssText = P.turned ? 'width:' + h + 'px;height:' + w + 'px;transform:translateX(' + w + 'px) rotate(90deg)' : 'width:' + w + 'px;height:' + h + 'px';
+  }
+  function go() {
+    if (f) return; f = document.createElement('iframe'); f.id = 'side'; f.title = 'Padi Patrol'; f.allow = 'fullscreen; web-share; clipboard-write; autoplay';
+    f.src = location.pathname + (location.search ? location.search + '&' : '?') + 'in=1'; document.body.appendChild(f); $('turn').hidden = true; fit(); f.onload = function () { f.contentWindow.focus(); };
+  }
+  $('tgo').onclick = function () {
+    try { var r = document.documentElement.requestFullscreen && document.documentElement.requestFullscreen({ navigationUI: 'hide' }); if (r) r.then(function () { return screen.orientation.lock('landscape'); }).catch(function () {}); } catch (e) {}
+    go();
+  };
+  $('tup').onclick = function () { if (f) return; P.wait = false; $('turn').hidden = true; document.body.classList.remove('gate'); import(new URL('a4/game.js', location.href).href); };
+  addEventListener('resize', function () { if (f) fit(); else if (P.wait && wide()) go(); }); if (window.visualViewport) visualViewport.addEventListener('resize', function () { if ($('nm').hidden) fit(); });
+  // typing is easier upright, so the nickname box opens on this outer page
+  P.name = function (v) { return new Promise(function (ok) { $('nm').hidden = false; $('nmi').value = v || ''; $('nmi').focus(); $('nmo').onclick = function () { $('nmi').blur(); $('nm').hidden = true; setTimeout(fit, 300); ok($('nmi').value.trim()); }; }); };
+})();
+</script>
 <div id="load"><svg viewBox="0 0 100 100" width="76" aria-hidden="true"><use href="#padi"/></svg><p id="loadt">Building the city…</p></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="padi" viewBox="0 0 100 100"><circle cx="46" cy="46" r="30" fill="none" stroke="#fff" stroke-width="11"/><circle cx="37" cy="40" r="4.8" fill="#19c37d"/><circle cx="55" cy="40" r="4.8" fill="#19c37d"/><path d="M36 54Q46 64 56 54L82 82" fill="none" stroke="#19c37d" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round"/></symbol></svg>
 
 <main id="menu">
-  <a class="brand" href="/" aria-label="QuizPadi home"><svg width="34" height="34" aria-hidden="true"><use href="#padi"/></svg><b>Quiz<i>Padi</i></b></a>
+  <a class="brand" href="/" target="_top" aria-label="QuizPadi home"><svg width="34" height="34" aria-hidden="true"><use href="#padi"/></svg><b>Quiz<i>Padi</i></b></a>
   <h1>Padi Patrol</h1>
   <p class="lead">Hackers are attacking the city. Fly in, fight the bots, give people good advice and beat your friends' scores.</p>
   <fieldset><legend>Question level</legend>
@@ -69,6 +105,6 @@
 <section id="desk" aria-label="Security desk" hidden></section>
 
 <section id="panel" role="dialog" aria-modal="true" aria-labelledby="ph" hidden><div class="card"><h2 id="ph"></h2><div id="pb"></div><div class="go" id="pa"></div></div></section>
-
+<script type="module">window.padi?.wait || import("./a4/game.js")</script>
 </body>
 </html>
