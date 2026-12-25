@@ -13,8 +13,8 @@
 <meta name="description" content="Fly over the city, stop cyber attacks and answer questions to win. A free 3D game by QuizPadi.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#06130f">
-<link rel="stylesheet" href="a2/game.css">
-<link rel="preload" href="fonts/gabarito.woff2" as="font" type="font/woff2" crossorigin><script type="module" src="a2/game.js"></script>
+<link rel="stylesheet" href="a3/game.css">
+<link rel="preload" href="fonts/gabarito.woff2" as="font" type="font/woff2" crossorigin><script type="module" src="a3/game.js"></script>
 </head>
 <body class="menu">
 <canvas id="view" aria-label="3D view of the city"></canvas>
@@ -54,10 +54,10 @@
   <div id="aim"></div><div id="cross"></div>
   <button id="talk" hidden><kbd>E</kbd> <span id="talkt"></span></button><p id="say" hidden></p>
   <div id="pows"><span data-m="wall"><kbd>1</kbd>Firewall</span><span data-m="freeze"><kbd>2</kbd>Freeze</span><span data-m="hole"><kbd>3</kbd>Black hole</span><span data-m="drones"><kbd>4</kbd>Drones</span></div>
-  <div id="moves"><span data-m="dash"><kbd>Q</kbd>Dash</span><span data-m="spin"><kbd>R</kbd>Spin</span><span data-m="slam"><kbd>X</kbd>Slam</span><span data-m="power"><kbd>Z</kbd>Power</span></div>
+  <div id="moves"><span data-m="dash"><kbd>Q</kbd>Dash</span><span data-m="spin"><kbd>R</kbd>Spin</span><span data-m="slam"><kbd>X</kbd>Slam</span><span data-m="power"><i class="rm"></i>Power</span></div>
   <button id="guide">Take me there <kbd>G</kbd></button>
   <p id="toast" role="status"></p>
-  <p id="keys">Mouse to aim &nbsp;<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move &nbsp;Click to shoot &nbsp;Right click for power &nbsp;<kbd>Space</kbd><kbd>C</kbd> up, down &nbsp;<kbd>Shift</kbd> boost</p>
+  <p id="keys">Mouse to aim &nbsp;<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move &nbsp;<i class="lm"></i><b class="lc">Left click</b> shoot &nbsp;<i class="rm"></i><b class="rc">Right click</b> power shot &nbsp;<kbd>Space</kbd><kbd>C</kbd> up, down &nbsp;<kbd>Shift</kbd> boost</p>
 </section>
 <section id="touch"><div id="stick"><i></i></div><div id="pbtns"><button data-k="wall">Wall</button><button data-k="freeze">Freeze</button><button data-k="hole">Hole</button><button data-k="drones">Drones</button></div><div id="btns"><button data-k="up">Up</button><button data-k="boost">Boost</button><button data-k="dash">Dash</button><button data-k="down">Down</button><button data-k="slam">Slam</button><button data-k="spin">Spin</button><button data-k="power">Power</button><button data-k="fire" class="main">Blast</button></div></section>
 
