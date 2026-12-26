@@ -322,26 +322,27 @@ async function loadTR(){
   if(TR.admin && !nav.querySelector('[data-v="admin"]')) nav.insertAdjacentHTML("beforeend", `<a href="#admin" data-v="admin">Admin</a><a href="#packs" data-v="packs">Packs</a>`);
   planBar();
 }
+/* the January 2027 offer: pr.offer is "soon" before 1 January, "open" in January, then empty */
+function offerLine(pr){
+  return pr.offer === "soon" ? "From 1 January you get 20 free quizzes or exams. Join by 31 January and keep this price for as long as you keep paying."
+    : pr.offer === "open" ? "Run 20 quizzes or exams free until 31 January. After that, keep this price for as long as you keep paying."
+    : pr.founder ? "You joined early, so you keep this price for as long as you keep paying." : "";
+}
 function dealCard(pr, cta){
-  const deal = pr.deal;
   return `<div style="background:linear-gradient(135deg,#06130f,#0f3b2a);color:#fff;border-radius:18px;padding:22px 22px 20px;position:relative;overflow:hidden">
-    ${deal?`<div style="display:inline-block;background:#ffd43b;color:#10201a;font-weight:800;font-size:12px;letter-spacing:.08em;padding:4px 10px;border-radius:99px">🎄 ${esc(pr.deal_name.toUpperCase())}</div>`:""}
+    ${pr.founder?`<div style="display:inline-block;background:#ffd43b;color:#10201a;font-weight:800;font-size:13px;padding:4px 10px;border-radius:99px">🎁 Founding trainer price</div>`:""}
     <div style="font:800 22px Sora;margin-top:10px">QuizPadi for trainers</div>
     <div style="display:flex;align-items:baseline;gap:12px;margin-top:10px;flex-wrap:wrap">
-      ${deal?`<span style="font-size:20px;color:#9fb8ad;text-decoration:line-through">${naira(pr.regular)}</span>`:""}
-      <span style="font:800 40px Sora;color:#19c37d">${naira(pr.amount)}</span><span style="color:#cfe3da">/ month</span>
-      <span style="color:#9fb8ad;font-size:13px">(about $${Number(pr.usd).toFixed(Number(pr.usd)%1?2:0)})</span></div>
-    ${deal?`<p style="color:#ffd43b;margin-top:6px;font-weight:600">Save ${naira(pr.regular - pr.amount)} a month. Offer ends 31 December. Renewals from 1 January are ${naira(pr.regular)}/month.</p>`:""}
+      <span style="font:800 40px Sora;color:#19c37d">${naira(pr.amount)}</span><span style="color:#cfe3da">/ month</span></div>
+    ${offerLine(pr)?`<p style="color:#ffd43b;margin-top:6px;font-weight:600">${offerLine(pr)}</p>`:""}
     ${pr.yearly?`<div style="margin-top:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:10px 14px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap">
       <b style="color:#fff">Or pay yearly:</b>
-      ${deal?`<span style="color:#9fb8ad;text-decoration:line-through">${naira(pr.yearly_regular)}</span>`:""}
       <span style="font:800 22px Sora;color:#19c37d">${naira(pr.yearly)}</span><span style="color:#cfe3da">/ year</span>
-      <span style="background:#ffd43b;color:#10201a;font-weight:800;font-size:11px;padding:2px 8px;border-radius:99px">2 MONTHS FREE</span>
-      <span style="color:#9fb8ad;font-size:13px">(about $${pr.usd_yearly})</span></div>`:""}
+      <span style="background:#ffd43b;color:#10201a;font-weight:800;font-size:11px;padding:2px 8px;border-radius:99px">2 MONTHS FREE</span></div>`:""}
     <ul style="margin:14px 0 0;padding-left:18px;color:#e3efe9;line-height:1.7">
       <li>Unlimited live games, homework and exams</li><li>Self-paced leaderboards, sounds, avatars and emoji reactions</li>
       <li>Exam mode with sign-in, timer, projector view and anti-cheat</li><li>✨ Write questions with AI from a topic or your notes</li><li>Reports by most-missed question, Excel export, result links for students</li>
-      <li>Free trial: ${pr.trial_sessions} sessions, up to ${pr.trial_players} students each</li></ul>
+      <li>Free to try: ${pr.trial_sessions} quizzes or exams, up to ${pr.trial_players} students each</li></ul>
     ${cta||""}</div>`;
 }
 /* ---------- schools & businesses ---------- */
@@ -474,7 +475,7 @@ function signIn(){
       <div class="row" style="gap:12px"><svg class="mascot mini" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="26" fill="#06130f"/><g transform="translate(4 4) scale(.92)"><circle cx="48" cy="48" r="28" fill="none" stroke="#fff" stroke-width="10"/><g class="eyes"><g class="lids"><circle cx="39" cy="42" r="4.5" fill="#19c37d"/><circle cx="57" cy="42" r="4.5" fill="#19c37d"/></g></g><path class="tail" d="M38 56 Q48 65 58 56 L82 82" fill="none" stroke="#19c37d" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g></svg><h2>Welcome 👋</h2></div><p class="note" style="font-size:15px;margin:6px 0 24px">Sign in to create and host your quizzes. New here? Your free trial starts right after you sign in.</p>
       <button class="sso" id="gIn">${g}Continue with Google</button>
       <button class="sso" id="msIn">${ms}Continue with Microsoft</button>
-      <div class="au-deal" id="dealbox"><span style="font-size:24px">🎄</span><span class="t"><b>2 free quiz sessions</b> to try it out. No card needed.</span></div>
+      <div class="au-deal" id="dealbox"><span style="font-size:24px">🎁</span><span class="t"><b>Start free.</b> No card needed.</span></div>
       <button class="btn line" id="team1" style="width:100%;margin-top:12px">🏫 Buying for a school or business? See team pricing</button>
       <div class="au-or">Students</div>
       <p class="note" style="font-size:14px">Students don't need an account. They join at <a href="index.html"><b>${JOIN_URL}</b></a> with the game code you share.</p>
@@ -483,7 +484,7 @@ function signIn(){
       <p class="note" style="font-size:12px;margin-top:22px">By continuing you agree to our <a href="terms" target="_blank">Terms</a> and <a href="privacy" target="_blank">Privacy Policy</a>, and to keep your students' data safe. Need help? <a href="#" id="hp2">Contact us</a>.</p>
     </div></div>`;
   funAuth();
-  rpc("qz_price").then(pr => { $("dealbox").innerHTML = `<span style="font-size:24px">🎄</span><span class="t"><b>${pr.deal ? esc(pr.deal_name) + ":" : "Plans from"}</b> ${pr.deal?`<s>${naira(pr.regular)}</s> `:""}<b>${naira(pr.amount)}/month</b> or ${naira(pr.yearly)}/year after your <b>${pr.trial_sessions} free sessions</b>. No card needed to start.</span>`; }).catch(()=>{});
+  rpc("qz_price").then(pr => { $("dealbox").innerHTML = `<span style="font-size:24px">🎁</span><span class="t">${pr.offer === "soon" ? `<b>20 free quizzes or exams in January</b> (2 before then), then <b>${naira(pr.amount)}/month</b>.` : `<b>${pr.trial_sessions} free quizzes or exams</b>${pr.offer === "open" ? " until 31 January" : ""}, then <b>${naira(pr.amount)}/month</b>.`} No card needed to start.</span>`; }).catch(()=>{});
   const back = location.origin + location.pathname;
   $("team1").onclick = () => teamDialog();
   $("hp2").onclick = e => { e.preventDefault(); helpDialog("Sign-in problem"); };
@@ -503,12 +504,12 @@ function welcome(){
   const pr = TR.price, nm = (USER.user_metadata && (USER.user_metadata.full_name || USER.user_metadata.name)) || "";
   app.innerHTML = `<div style="max-width:620px;margin:4vh auto"><h2 style="margin-bottom:6px">Welcome${nm?`, ${esc(nm.split(" ")[0])}`:""} 👋</h2>
     <p class="note" style="margin-bottom:16px">Run Wayground-style quizzes, homework and exams for your students, with live leaderboards and reports.</p>
-    ${dealCard(pr, `<div class="row" style="margin-top:18px;gap:10px;flex-wrap:wrap"><button class="btn big" id="trial">Start my free trial</button><button class="btn big line" id="buy" style="background:transparent;color:#fff">Subscribe · from ${naira(pr.amount)}</button></div>`)}
-    <p class="note" style="margin-top:12px">One free trial per trainer. No card needed for the trial.</p><div class="err" id="werr"></div></div>`;
+    ${dealCard(pr, `<div class="row" style="margin-top:18px;gap:10px;flex-wrap:wrap"><button class="btn big" id="trial">Start free</button><button class="btn big line" id="buy" style="background:transparent;color:#fff">Subscribe · from ${naira(pr.amount)}</button></div>`)}
+    <p class="note" style="margin-top:12px">One free start per trainer. No card needed.</p><div class="err" id="werr"></div></div>`;
   $("trial").onclick = async () => { $("trial").disabled = true;
     try{ TR = await rpc("qz_trainer_signup", { p_device: deviceId(), p_name: nm }); $("nav").classList.remove("hide"); await loadTR();
-      if(TR.trial_left === 0) toast("This device has already used a free trial. Subscribe to start hosting.");
-      else toast("Your free trial has started 🎉"); location.hash = TR.trial_left === 0 ? "#billing" : "#library"; window.addEventListener("hashchange", route); route(); }
+      if(TR.trial_left === 0) toast("This device has already used its free quizzes. Subscribe to start hosting.");
+      else toast("You can start hosting 🎉"); location.hash = TR.trial_left === 0 ? "#billing" : "#library"; window.addEventListener("hashchange", route); route(); }
     catch(e){ $("werr").textContent = e.message; $("trial").disabled = false; } };
   $("buy").onclick = async () => { try{ await rpc("qz_trainer_signup", { p_device: deviceId(), p_name: nm }); }catch(e){} $("nav").classList.remove("hide"); await loadTR(); location.hash = "#billing"; window.addEventListener("hashchange", route); route(); };
 }
@@ -517,8 +518,8 @@ function planBar(){
   const pr = TR.price, bar = (bg, html) => `<div style="background:${bg};color:#10201a;padding:9px 16px;font-size:14px;text-align:center">${html}</div>`;
   const btn = t => ` <a href="#billing" class="btn sm" style="margin-left:8px;padding:4px 12px">${t}</a>`;
   const daysLeft = TR.paid_until ? Math.ceil((Date.parse(TR.paid_until) - Date.now()) / 864e5) : 0;
-  el.innerHTML = TR.state === "trial" ? bar("#fff6e3", `🎁 Free trial: <b>${TR.trial_left} of ${pr.trial_sessions}</b> sessions left (up to ${pr.trial_players} students each).${pr.deal?` December Bonus Deal: <b>${naira(pr.amount)}</b>/month <s>${naira(pr.regular)}</s>`:""}${btn("Subscribe")}`)
-    : TR.state === "trial_over" ? bar("#fde8e8", `Your free trial is over. You can still edit your quizzes; subscribe to host again.${btn("Subscribe · "+naira(pr.amount))}`)
+  el.innerHTML = TR.state === "trial" ? bar("#fff6e3", `🎁 Free: <b>${TR.trial_left} of ${pr.trial_sessions}</b> quizzes or exams left${pr.offer === "open" ? " until 31 January" : ""} (up to ${pr.trial_players} students each).${pr.offer === "soon" ? " From 1 January your free total goes up to 20." : ""}${btn("Subscribe · "+naira(pr.amount))}`)
+    : TR.state === "trial_over" ? bar("#fde8e8", `You have used your free quizzes. ${pr.offer === "soon" ? "From 1 January your free total goes up to 20, or subscribe to host now." : "You can still edit them; subscribe to host again."}${btn("Subscribe · "+naira(pr.amount))}`)
     : TR.state === "expired" ? bar("#fde8e8", `Your plan ended on ${fmtDate(TR.paid_until)}. Renew to keep hosting.${btn("Renew · "+naira(pr.amount))}`)
     : TR.state === "blocked" ? bar("#fde8e8", `Your trainer account is paused. Please contact QuizPadi support.`)
     : TR.state === "paid" && daysLeft <= 5 ? bar("#fff6e3", `Your plan ends in ${daysLeft} day(s), on ${fmtDate(TR.paid_until)}.${btn("Renew")}`) : "";
@@ -550,9 +551,9 @@ async function billing(){
   const free = TR.staff || TR.status === "free", daysLeft = TR.paid_until ? Math.max(0, Math.ceil((Date.parse(TR.paid_until) - Date.now()) / 864e5)) : 0;
   const st = free ? { e:"🎓", t:"Free access", d:"Your MAPELEAD account has everything unlocked. No payment needed.", c:"#e6f7ef" }
     : TR.state === "paid" ? { e:"✅", t:`Active · ${daysLeft} day${daysLeft===1?"":"s"} left`, d:`Your plan runs until ${fmtDate(TR.paid_until)}. Paying again adds time on top.`, c:"#e6f7ef" }
-    : TR.state === "trial" ? { e:"🎁", t:`Free trial · ${TR.trial_left} of ${pr.trial_sessions} sessions left`, d:`Up to ${pr.trial_players} students per session. Subscribe any time to unlock everything.`, c:"#fff6e3" }
+    : TR.state === "trial" ? { e:"🎁", t:`Free · ${TR.trial_left} of ${pr.trial_sessions} quizzes or exams left`, d:`Up to ${pr.trial_players} students each. ${pr.offer === "soon" ? "From 1 January your free total goes up to 20. " : pr.offer === "open" ? "Use them by 31 January. " : ""}Subscribe any time to unlock everything.`, c:"#fff6e3" }
     : TR.state === "blocked" ? { e:"⏸️", t:"Account paused", d:"Please contact QuizPadi support.", c:"#fde8e8" }
-    : { e:"⌛", t: TR.state === "expired" ? `Plan ended ${fmtDate(TR.paid_until)}` : "Free trial used", d:"Your quizzes and reports are safe. Pick a plan to host again.", c:"#fde8e8" };
+    : { e:"⌛", t: TR.state === "expired" ? `Plan ended ${fmtDate(TR.paid_until)}` : "Free quizzes used", d:`Your quizzes and reports are safe. ${pr.offer === "soon" ? "From 1 January your free total goes up to 20, or pick a plan to host now." : "Pick a plan to host again."}`, c:"#fde8e8" };
   const perMonthY = Math.round(pr.yearly / 12), saveY = pr.amount * 12 - pr.yearly;
   const feat = [["⚡","Live games","Leaderboards, sounds, avatars and emoji reactions"],["📝","Exams","Sign-in, one timer, anti-cheat and a projector view"],
     ["✨","AI question writer","A full quiz from a topic or your notes in seconds"],["🏠","Homework","Self-paced quizzes with a deadline"],
@@ -578,20 +579,18 @@ async function billing(){
   </style>
   <div class="row" style="margin-bottom:14px"><h2 class="grow">My plan</h2></div>
   <div class="card" style="background:${st.c};border:0;display:flex;gap:14px;align-items:center;padding:16px 18px"><span style="font-size:34px">${st.e}</span><div><b style="font:800 19px Sora">${st.t}</b><div class="note" style="color:#3d5249">${st.d}</div></div></div>
-  ${pr.deal ? `<div class="pl-hero" style="margin-top:16px">
+  ${offerLine(pr) && !free ? `<div class="pl-hero" style="margin-top:16px">
     <svg class="mascot" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="26" fill="#0b1f19" stroke="#ffffff22"/><g transform="translate(4 4) scale(.92)"><circle cx="48" cy="48" r="28" fill="none" stroke="#fff" stroke-width="10"/><g class="eyes"><g class="lids"><circle cx="39" cy="42" r="4.5" fill="#19c37d"/><circle cx="57" cy="42" r="4.5" fill="#19c37d"/></g></g><path class="tail" d="M38 56 Q48 65 58 56 L82 82" fill="none" stroke="#19c37d" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
-    <div class="grow"><span style="background:#ffd43b;color:#10201a;font:800 12px Inter;letter-spacing:.08em;padding:4px 10px;border-radius:99px">🎄 ${esc(pr.deal_name.toUpperCase())}</span>
-      <div style="font:800 22px Sora;margin-top:8px">Two thirds off, until 31 December</div><div style="color:#cfe3da;font-size:14px">Lock in ${naira(pr.amount)}/month or ${naira(pr.yearly)}/year before the price goes back to ${naira(pr.regular)}/month.</div></div>
-    <div class="pl-clock" id="clk">${["days","hrs","mins","secs"].map(u=>`<div><b data-u="${u}">--</b><span>${u}</span></div>`).join("")}</div></div>` : ""}
+    <div class="grow"><div style="font:800 22px Sora">Founding trainer price: ${naira(pr.amount)} a month</div><div style="color:#cfe3da;font-size:15px;margin-top:4px">${offerLine(pr)}</div></div></div>` : ""}
   <div class="pl-grid">
     <div class="pl-card"><span class="ic">📅</span><h3>Monthly</h3>
-      <div class="pl-price">${pr.deal?`<s>${naira(pr.regular)}</s>`:""}<b>${naira(pr.amount)}</b><span class="note">/ month</span></div>
+      <div class="pl-price"><b>${naira(pr.amount)}</b><span class="note">/ month</span></div>
       <p class="note">Pay as you go. Great for a single class or term.</p>
       <button class="btn big line" id="pay">${TR.state === "paid" ? "Add a month" : "Pay monthly"}</button></div>
-    <div class="pl-card best"><span class="tag">⭐ BEST VALUE · 2 MONTHS FREE</span><span class="ic">🚀</span><h3>Yearly</h3>
-      <div class="pl-price">${pr.deal?`<s>${naira(pr.yearly_regular || pr.regular*10)}</s>`:""}<b>${naira(pr.yearly)}</b><span class="note">/ year</span></div>
+    ${pr.yearly ? `<div class="pl-card best"><span class="tag">⭐ BEST VALUE · 2 MONTHS FREE</span><span class="ic">🚀</span><h3>Yearly</h3>
+      <div class="pl-price"><b>${naira(pr.yearly)}</b><span class="note">/ year</span></div>
       <p class="note">That's about <b>${naira(perMonthY)}/month</b>. You save ${naira(saveY)}.</p>
-      <button class="btn big" id="payY">${TR.state === "paid" ? "Add a year" : "Pay yearly"}</button></div>
+      <button class="btn big" id="payY">${TR.state === "paid" ? "Add a year" : "Pay yearly"}</button></div>` : ""}
     <div class="pl-card"><span class="ic">🏫</span><h3>Schools & businesses</h3>
       <div class="pl-price"><b>${naira(40000)}</b><span class="note">/ teacher / year</span></div>
       <p class="note">One invoice for your whole team (5+ teachers). Pay by transfer; we set everyone up.</p>
@@ -609,12 +608,7 @@ async function billing(){
   </div>`;
   $("team2").onclick = () => teamDialog();
   $("bhelp").onclick = () => helpDialog("Payment or plan question");
-  $("pay").onclick = () => pay("month"); $("payY").onclick = () => pay("year");
-  if(pr.deal){ const end = Date.parse(pr.deal_ends || "2026-12-31T23:59:59+01:00");
-    const tick = () => { const c = $("clk"); if(!c) return; let t = Math.max(0, Math.floor((end - Date.now())/1000));
-      const v = { days: Math.floor(t/86400), hrs: Math.floor(t%86400/3600), mins: Math.floor(t%3600/60), secs: t%60 };
-      c.querySelectorAll("b").forEach(b => b.textContent = String(v[b.dataset.u]).padStart(2,"0")); };
-    tick(); const iv = setInterval(tick, 1000); cleanup = () => clearInterval(iv); }
+  $("pay").onclick = () => pay("month"); if($("payY")) $("payY").onclick = () => pay("year");
 }
 
 /* ================= admin ================= */
@@ -627,7 +621,7 @@ async function admin(){
   const pill = t => t.staff || t.status==="free" ? `<span class="pill">Free</span>` : t.status==="blocked" ? `<span class="pill bad">Blocked</span>`
     : t.paid_until && Date.parse(t.paid_until) > Date.now() ? `<span class="pill">Paid · ${fmtDate(t.paid_until)}</span>`
     : t.paid_until ? `<span class="pill bad">Expired ${fmtDate(t.paid_until)}</span>` : `<span class="pill warn">Trial ${t.trial_used}/${pr.trial_sessions}</span>`;
-  app.innerHTML = `<div class="row" style="margin-bottom:14px"><h2 class="grow">Admin</h2><span class="note">${pr.deal?`${esc(pr.deal_name)} live: ${naira(pr.amount)} (was ${naira(pr.regular)})`:`Price ${naira(pr.amount)}/month`}</span></div>
+  app.innerHTML = `<div class="row" style="margin-bottom:14px"><h2 class="grow">Admin</h2><span class="note">Price for new trainers: ${naira(pr.amount)}/month, ${pr.trial_sessions} free</span></div>
     <div class="stat"><div class="card"><b>${T.trainers}</b>trainers</div><div class="card"><b>${T.paying}</b>paying now</div><div class="card"><b>${T.trials}</b>on trial</div>
       <div class="card"><b>${naira(T.revenue_month)}</b>this month</div><div class="card"><b>${naira(T.revenue_all)}</b>all time</div><div class="card"><b>${T.sessions_week}</b>sessions this week</div></div>
     <div class="card" style="margin-top:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#fff8e6;border-color:#f3dfa8">
@@ -1420,7 +1414,7 @@ function startDialog(quizId, mode, title){
       else { location.hash = "#report/"+ses.id; setTimeout(()=>shareBox(ses), 300); }
     }catch(e){
       if(/trial is over|subscription has ended|Start your free trial/i.test(e.message)){ closeModal(); await loadTR();
-        modal(`<h3>${esc(e.message)}</h3><p style="margin-top:8px">${TR&&TR.price&&TR.price.deal?`December Bonus Deal: <b>${naira(TR.price.amount)}</b>/month (was ${naira(TR.price.regular)}). `:""}Your quizzes are saved and ready.</p><button class="btn big" id="pw" style="width:100%;margin-top:14px">Subscribe now</button>`);
+        modal(`<h3>${esc(e.message)}</h3><p style="margin-top:8px">Your quizzes are saved and ready.${TR&&TR.price?` ${TR.price.offer==="soon"&&TR.state!=="expired"?"From 1 January your free total goes up to 20. ":""}Unlimited hosting is <b>${naira(TR.price.amount)}</b> a month.`:""}</p><button class="btn big" id="pw" style="width:100%;margin-top:14px">Subscribe now</button>`);
         $("pw").onclick = () => { closeModal(); location.hash = "#billing"; }; return; }
       toast(e.message); $("go").disabled = false; }
     if(TR && !TR.staff) loadTR();

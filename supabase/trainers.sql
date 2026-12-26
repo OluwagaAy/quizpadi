@@ -45,7 +45,7 @@ create policy qz_tr_read on public.qz_trainers for select to authenticated using
 drop policy if exists qz_pay_read on public.qz_payments;
 create policy qz_pay_read on public.qz_payments for select to authenticated using (email = public.qz_me() or public.qz_is_admin());
 
--- Price list. The December Bonus Deal runs until 31 Dec 2026 (Lagos time); every payment buys 30 days at the price of the day.
+-- Price list. REPLACED by january_offer.sql (26 Dec 2026): run that file after this one.
 create or replace function public.qz_price() returns jsonb language sql stable as $$
   select jsonb_build_object(
     'amount', case when now() < '2027-01-01 00:00:00+01' then 5000 else 15000 end,

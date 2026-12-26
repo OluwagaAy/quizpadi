@@ -105,11 +105,13 @@ Deno.serve(async (req) => {
 
   if (action === "init") {
     const yearly = body?.period === "year";
-    const { data: price } = await db.rpc("qz_price");
+    const { data: price } = await db.rpc("qz_price_for", { e: email });
+    if (!price) return json(req, { error: "Could not read the price. Please try again." }, 502);
+    if (yearly && !price.yearly) return json(req, { error: "Your price is monthly only. Please pick the monthly plan." }, 400);
     const naira = Number(yearly ? price.yearly : price.amount);
     const days = yearly ? Number(price.yearly_days) : Number(price.days);
     const kobo = Math.round(naira * 100);
-    const label = `${yearly ? "Yearly" : "Monthly"}${price.deal ? " · December Bonus Deal" : ""}`;
+    const label = `${yearly ? "Yearly" : "Monthly"}${price.founder ? " · Founding trainer price" : ""}`;
     const r = await paystack("/transaction/initialize", { method: "POST", body: JSON.stringify({
       email, amount: kobo, currency: "NGN", callback_url: backTo(req),
       metadata: { purpose: PURPOSE, email, expected: kobo, days, period: yearly ? "year" : "month", plan: label, test,
