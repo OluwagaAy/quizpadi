@@ -97,7 +97,8 @@ body{background:var(--ink);color:#fff;min-height:100vh}
 .about .alinks{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.about .alinks a{background:#ffffff10;border:1px solid #ffffff1f;border-radius:99px;padding:8px 14px;color:#9fd8bd;text-decoration:none;font-weight:600}
 .about .alinks a:hover{background:#ffffff1c}
 </style>
-<link rel="stylesheet" href="world.css?v=1">
+<link rel="stylesheet" href="world.css?v=2">
+<script type="importmap">{"imports":{"three":"/play/vendor/three.module.min.js","three/addons/":"/play/vendor/jsm/"}}</script>
 </head>
 <body class="play">
 <header class="top"><div class="in"><a class="brand" href="/next/" aria-label="QuizPadi home"><span id="logo"></span><b style="font:inherit;color:#fff">Quiz<span>Padi</span></b></a><span id="who" class="note" style="color:#9fb8ad"></span></div></header>
@@ -158,6 +159,8 @@ function showJoin(err){
   const t2 = setInterval(() => { const s = $("say"); if(!s) return; li = (li+1) % lines.length; s.textContent = lines[li]; s.style.animation = "none"; void s.offsetWidth; s.style.animation = ""; }, 3500);
   const stopFx = () => { clearInterval(t1); clearInterval(t2); };
   window.addEventListener("hashchange", stopFx, { once:true });
+  /* big screens get Padi live in 3D, with a cape that flaps; phones keep the light picture */
+  if(!reduce && innerWidth >= 900 && !(navigator.connection && navigator.connection.saveData)) import("./padi3d.js?v=1").then(m => m.mount($("padi"))).catch(() => {});
   $("padi").onclick = () => { const m = $("padi"); m.classList.remove("happy"); void m.getBoundingClientRect(); m.classList.add("happy"); $("say").textContent = ["Hehe 😄","Yay! 🎉","Boop! 👆"][Math.floor(Math.random()*3)]; };
   let tav; $("jn").oninput = () => { const a = $("jav"); a.innerHTML = QZ.avatar($("jn").value.trim()||"?",52); a.classList.add("pop"); clearTimeout(tav); tav = setTimeout(() => a.classList.remove("pop"), 250); };
   const party = el => { const r = el.getBoundingClientRect(); for(let i=0;i<30;i++){ const c = document.createElement("i"); c.className = "confetti";
