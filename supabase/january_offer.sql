@@ -1,3 +1,4 @@
+-- REPLACED by free_for_now.sql (27 Dec 2026): run that file after this one.
 -- January 2027 offer. One rule for the site, the trial limit and the checkout.
 --   January 2027: 20 free quizzes or exams (runs, not saved quizzes). Any other time: 2.
 --   Joined before 1 Feb 2027: 2,000 naira a month, kept while they keep paying (30 days' grace after a plan ends).

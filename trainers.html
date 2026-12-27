@@ -259,7 +259,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:8px 18px}footer a{color:#fff;text-dec
   <div class="giant" aria-hidden="true">QuizPadi</div>
   <div class="wrap">
     <div class="htext">
-      <span class="deal" data-after="hide">🎁 20 free in January<span class="long">, then ₦2,000 a month</span></span>
+      <span class="deal" data-after="hide">🎁 <span data-jan="Unlimited free games" data-after="">Unlimited free games from 1 January</span></span>
       <h1>Quiz games your class will beg for.</h1>
       <p class="lead">Live quizzes, homework and exams for trainers, teachers and schools. Students join on any phone with a code. No app, no account.</p>
       <div class="cta"><a class="btn" href="/host">Start free</a><a class="btn white" href="#features">See it in action</a></div>
@@ -350,11 +350,11 @@ footer nav{display:flex;flex-wrap:wrap;gap:8px 18px}footer a{color:#fff;text-dec
 </div></section>
 
 <section id="pricing" class="pricing"><div class="wrap">
-  <div class="head"><h2>Simple, in naira.</h2><p data-after="Start free, then pick the plan that fits. Plans never renew by themselves.">Join by 31 January and keep ₦2,000 a month for as long as you keep paying.</p></div>
+  <div class="head"><h2>Simple, in naira.</h2><p data-after="Start free, then pick the plan that fits. Plans never renew by themselves.">Hosting is free for now. Pay only if you need bigger classes or the AI quiz maker.</p></div>
   <div class="prices">
-    <div class="plan rv u"><h3><span data-after="Free to try">Free in January</span></h3><div class="amt">₦0</div><div class="alt">No card needed</div>
-      <ul class="ticks"><li><span data-after="2 live games, homework or exams">20 live games, homework or exams, from 1 to 31 January</span></li><li>Up to 30 players each</li><li>Every game feature and all the fun extras</li><li data-after="hide">Can't wait? You can run 2 before January</li></ul><a class="btn white" href="/host">Start free</a></div>
-    <div class="plan hot rv z"><span class="flag" data-after="hide">Founding trainer price</span><h3>Trainer</h3><div class="amt"><span data-after="₦15,000">₦2,000</span><small> /month</small></div><div class="alt"><span data-after="For one trainer, or ₦150,000 a year">For one trainer. From 1 February, new trainers pay ₦15,000 a month.</span></div>
+    <div class="plan rv u"><h3><span data-jan="Free for now" data-after="Free to try">Free from 1 January</span></h3><div class="amt">₦0</div><div class="alt">No card needed</div>
+      <ul class="ticks"><li><span data-after="2 live games, homework or exams">Unlimited live games, homework and exams</span></li><li>Up to 30 players each</li><li>Every game feature and all the fun extras</li></ul><a class="btn white" href="/host">Start free</a></div>
+    <div class="plan hot rv z"><span class="flag" data-after="hide">Bigger classes</span><h3>Trainer</h3><div class="amt"><span data-after="₦15,000">₦2,000</span><small> /month</small></div><div class="alt"><span data-after="For one trainer, or ₦150,000 a year">For one trainer. Join while hosting is free and you keep this price.</span></div>
       <ul class="ticks"><li>Unlimited games, homework and exams</li><li>No cap on players or saved quizzes</li><li>AI quiz maker and imports</li><li>All fun extras and live activities</li></ul><a class="btn" href="/host">Get started</a></div>
     <div class="plan rv u"><h3>Schools and teams</h3><div class="amt">₦4,000<small> /teacher/month</small></div><div class="alt">₦40,000 per teacher a year, minimum 5 teachers</div>
       <ul class="ticks"><li>One invoice for all your teachers</li><li>Pay by bank transfer or card</li><li>We set up every account for you</li></ul><a class="btn white" href="/host#billing">Ask for a team plan</a></div>
@@ -371,7 +371,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:8px 18px}footer a{color:#fff;text-dec
     <details class="rv u"><summary>Can I turn the games off for serious tests?</summary><p>Yes. Every game has a Fun extras switch, with a one-tap Serious mode. Homework and exams never show the playful features.</p></details>
     <details class="rv u"><summary>Is it only for tech classes?</summary><p>No. Any subject works: secondary school lessons, staff trainings, onboarding, workshops and events.</p></details>
     <details class="rv u"><summary>How do I pay?</summary><p>By card or bank transfer through Paystack. Schools and teams can pay on one invoice. Outside Nigeria? Write to hello@quizpadi.com and we will help you pay.</p></details>
-    <details class="rv u" data-after="hide"><summary>What happens after January?</summary><p>Join by 31 January and you pay ₦2,000 a month for as long as you keep paying. If your plan ends, you have 30 days to renew at that price. If you haven't paid yet, start by 2 March to get it. Free quizzes you haven't used end on 31 January, but everything you made stays saved. Trainers who join from 1 February pay ₦15,000 a month or ₦150,000 a year.</p></details>
+    <details class="rv u" data-after="hide"><summary>How long is it free?</summary><p>There is no fixed end date yet. When free hosting ends, we will say so on this site, and everything you made stays saved. If you joined while it was free, you can then host for ₦2,000 a month, as long as you start within 30 days and keep paying.</p></details>
   </div>
 </div></section>
 
@@ -385,8 +385,11 @@ footer nav{display:flex;flex-wrap:wrap;gap:8px 18px}footer a{color:#fff;text-dec
 <footer><div class="wrap"><span>© 2026 QuizPadi</span><nav aria-label="Footer"><a href="/">Join a game</a><a href="/practice">Practice packs</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/refunds">Refunds</a><a href="mailto:hello@quizpadi.com">hello@quizpadi.com</a></nav></div></footer>
 <div class="mbar"><a class="btn" href="/host">Start free</a></div>
 <script>
-// The January offer closes by itself on 1 February 2027 (Lagos time)
-if(Date.now() >= Date.parse("2027-02-01T00:00:00+01:00")) document.querySelectorAll("[data-after]").forEach(function(e){ var t = e.getAttribute("data-after"); if(t === "hide") e.style.display = "none"; else e.textContent = t; });
+// Wording follows the real setting: free until the admin stops it
+(function(){ function swap(k){ document.querySelectorAll("["+k+"]").forEach(function(e){ var t = e.getAttribute(k); if(t === "hide") e.style.display = "none"; else e.textContent = t; }); }
+  if(Date.now() >= Date.parse("2027-01-01T00:00:00+01:00")) swap("data-jan");
+  fetch("https://fxxnqdrmankpogtuiuqe.supabase.co/rest/v1/rpc/qz_price", { method:"POST", headers:{ apikey:"sb_publishable_gQV1yRqkXvhnqIzQOS8srQ_vHF7bGYS", "Content-Type":"application/json" }, body:"{}" })
+    .then(function(r){ return r.json(); }).then(function(p){ if(p && p.free === false) swap("data-after"); }).catch(function(){}); })();
 </script>
 <script>
 (function(){
