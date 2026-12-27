@@ -10,7 +10,7 @@ export function mount(el) {
   try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'low-power' }); } catch (e) { return; }
   el.dataset.live = '1';
   canvas.className = 'padi3d'; canvas.setAttribute('aria-hidden', 'true');
-  canvas.style.cssText = 'position:absolute;left:0;top:0;pointer-events:none;z-index:1;opacity:0;transition:opacity .5s';
+  canvas.style.cssText = 'position:fixed;left:0;top:0;pointer-events:none;z-index:1;opacity:0;transition:opacity .5s';
   document.body.appendChild(canvas);
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05; renderer.outputColorSpace = THREE.SRGBColorSpace;
 
@@ -47,7 +47,7 @@ export function mount(el) {
   let raf = 0, last = performance.now(), shown = false, box = { w: 0, h: 0 };
   function place() {
     const r = el.getBoundingClientRect(), w = Math.round(r.width * 1.9), h = Math.round(r.height * 1.16);
-    canvas.style.transform = `translate(${Math.round(r.left + scrollX - (w - r.width) / 2)}px,${Math.round(r.top + scrollY - (h - r.height) * .35)}px)`;
+    canvas.style.transform = `translate(${Math.round(r.left - (w - r.width) / 2)}px,${Math.round(r.top - (h - r.height) * .35)}px)`;
     if (w !== box.w || h !== box.h) { box = { w, h }; renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); renderer.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); }
     return r.bottom > 0 && r.top < innerHeight;
   }

@@ -11,7 +11,7 @@
 <meta property="og:title" content="QuizPadi">
 <meta property="og:description" content="Enter your code and play.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#06130f">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -96,8 +96,10 @@ body{background:var(--ink);color:#fff;min-height:100vh}
 .about .alinks{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.about .alinks a{background:#ffffff10;border:1px solid #ffffff1f;border-radius:99px;padding:8px 14px;color:#9fd8bd;text-decoration:none;font-weight:600}
 .about .alinks a:hover{background:#ffffff1c}
 </style>
+<link rel="stylesheet" href="world.css?v=2">
+<script type="importmap">{"imports":{"three":"/play/vendor/three.module.min.js","three/addons/":"/play/vendor/jsm/"}}</script>
 </head>
-<body>
+<body class="play">
 <header class="top"><div class="in"><a class="brand" href="/" aria-label="QuizPadi home"><span id="logo"></span><b style="font:inherit;color:#fff">Quiz<span>Padi</span></b></a><span id="who" class="note" style="color:#9fb8ad"></span></div></header>
 <main class="stage" id="app"></main>
 <section class="about" id="about" aria-labelledby="aboutH">
@@ -105,7 +107,7 @@ body{background:var(--ink);color:#fff;min-height:100vh}
   <p>QuizPadi is a live quiz game platform for classes, trainings and schools. Students join from any phone with a game code. They don't need an app or an account.</p>
   <p><b>For trainers and teachers:</b> you can turn a topic or your notes into a live game in 2 minutes with the AI quiz maker. QuizPadi also runs homework, timed exams and polls, and it gives you a report for every game. You get 2 free live games to start.</p>
   <p><b>For learners:</b> there are free practice questions for CompTIA Security+, ISC2 CC, AZ-900 and AZ-104, with every answer explained.</p>
-  <div class="alinks"><a href="play/">Play Padi Patrol</a><a href="free">Try free practice</a><a href="trainers">For trainers</a></div>
+  <div class="alinks"><a href="/play/">Play Padi Patrol</a><a href="free">Try free practice</a><a href="trainers">For trainers</a></div>
 </section>
 <footer class="lfoot"><a href="terms">Terms</a> · <a href="privacy">Privacy</a> · <a href="refunds">Refunds</a> · <a href="mailto:hello@quizpadi.com">hello@quizpadi.com</a></footer>
 
@@ -130,7 +132,7 @@ const lastName = () => { try{ return localStorage.getItem("qz_name")||""; }catch
 
 /* ---------------- join ---------------- */
 function showJoin(err){
-  stopLive();
+  stopLive(); $("who").textContent = "";
   { const ab = $("about"); if(ab) ab.hidden = false; }
   const code = (params.get("code")||"").replace(/\D/g,"").slice(0,6);
   app.innerHTML = `<div class="jbg" id="jbg"></div><div class="join">
@@ -145,7 +147,7 @@ function showJoin(err){
       <button class="btn big" style="width:100%;margin-top:16px" id="jb">Let's go! 🚀</button>
       <div class="err" id="je">${esc(err||"")}</div>
     </form>
-    <div class="jlinks">${code ? "" : `<a class="gamecard" href="play/"><img src="img/padi-patrol.webp" alt="" width="880" height="352"><span><b>Padi Patrol</b>Save the city from hackers in our free 3D game<em>Play now</em></span></a>`}<a href="practice"><i>📚</i><span><b>Practice for exams</b>Certification questions with explanations</span></a>
+    <div class="jlinks">${code ? "" : `<a class="gamecard" href="/play/"><img src="img/padi-patrol.webp" alt="" width="880" height="352"><span><b>Padi Patrol</b>Save the city from hackers in our free 3D game<em>Play now</em></span></a>`}<a href="practice"><i>📚</i><span><b>Practice for exams</b>Certification questions with explanations</span></a>
       <a href="trainers"><i>🧑‍🏫</i><span><b>Teacher or trainer?</b>See QuizPadi and try it free</span></a></div>
     <p class="foot">No account needed to join a game.</p></div>`;
   $(code ? "jn" : "jc").focus();
@@ -156,6 +158,8 @@ function showJoin(err){
   const t2 = setInterval(() => { const s = $("say"); if(!s) return; li = (li+1) % lines.length; s.textContent = lines[li]; s.style.animation = "none"; void s.offsetWidth; s.style.animation = ""; }, 3500);
   const stopFx = () => { clearInterval(t1); clearInterval(t2); };
   window.addEventListener("hashchange", stopFx, { once:true });
+  /* big screens get Padi live in 3D, with a cape that flaps; phones keep the light picture */
+  if(!reduce && innerWidth >= 900 && !(navigator.connection && navigator.connection.saveData)) import("./padi3d.js?v=1").then(m => m.mount($("padi"))).catch(() => {});
   $("padi").onclick = () => { const m = $("padi"); m.classList.remove("happy"); void m.getBoundingClientRect(); m.classList.add("happy"); $("say").textContent = ["Hehe 😄","Yay! 🎉","Boop! 👆"][Math.floor(Math.random()*3)]; };
   let tav; $("jn").oninput = () => { const a = $("jav"); a.innerHTML = QZ.avatar($("jn").value.trim()||"?",52); a.classList.add("pop"); clearTimeout(tav); tav = setTimeout(() => a.classList.remove("pop"), 250); };
   const party = el => { const r = el.getBoundingClientRect(); for(let i=0;i<30;i++){ const c = document.createElement("i"); c.className = "confetti";
@@ -170,7 +174,9 @@ async function join(code, name){
   try{
     if(code.length !== 6) throw new Error("The code has 6 digits.");
     const saved = store.get(code);
-    if(saved){ try{ await resume(saved); return; }catch(e){ store.del(code); } }
+    /* someone else is using this phone after the first person left: let them join as themselves */
+    const other = saved && saved.left && name.toLowerCase() !== String(saved.name || "").toLowerCase();
+    if(saved && !other){ try{ await resume(saved); return; }catch(e){ store.del(code); } }
     try{ localStorage.setItem("qz_name", name); }catch(e){}
     const r = await rpc("qz_join", { p_code: code, p_name: name });
     if(r.need_signin) return showSignin(code, r);
@@ -207,10 +213,20 @@ async function showSignin(code, info){
     $("mm").className = error ? "err" : "ok"; $("mm").textContent = error ? QZ.friendly(error) : "Check your inbox (and spam) for the sign-in link, then open it on this device."; };
 }
 
+/* Leaving keeps their place: the same code and name bring them back with their points. */
+function leaveGame(){
+  const own = ME.mode === "live" || ME.mode === "race";
+  modal(`<h3>Leave this ${ME.mode === "exam" ? "exam" : ME.mode === "homework" ? "homework" : "game"}?</h3><p style="margin-top:8px">${own ? `Your points are safe. To come back, type code <b>${esc(ME.code)}</b> with the same name.` : ME.mode === "exam" ? `The answers you have given are saved, but <b>the clock keeps running</b>. To come back, use code <b>${esc(ME.code)}</b>.` : `Your answers are saved. To carry on later, use code <b>${esc(ME.code)}</b>.`}</p>
+    <div class="row" style="margin-top:18px"><button class="btn line grow" id="lvn">Stay</button><button class="btn red grow" id="lvy">Leave</button></div>`);
+  $("lvn").onclick = closeModal; $("lvn").focus();
+  $("lvy").onclick = () => { store.set(ME.code, { ...ME, left: true }); stopLive(); location.href = location.pathname; };
+}
+
 /* ---------------- router ---------------- */
 function start(){
   { const ab = $("about"); if(ab) ab.hidden = true; }
-  $("who").textContent = ME.name ? ME.name : "";
+  $("who").innerHTML = `<span>${esc(ME.name || "")}</span><button id="leave" type="button">Leave</button>`; $("leave").onclick = leaveGame;
+  if(ME.left){ delete ME.left; store.set(ME.code, ME); }
   if(ME.trial && !document.getElementById("trialTag")) document.body.insertAdjacentHTML("beforeend", `<div id="trialTag" style="position:fixed;left:50%;transform:translateX(-50%);bottom:8px;z-index:60;background:#ffffffe6;color:#10201a;font:600 12px Inter,system-ui,sans-serif;padding:5px 12px;border-radius:99px;box-shadow:0 4px 14px #0004">Free trial · QuizPadi · <a href="/host" style="color:#0b6b43">Host your own</a></div>`);
   if(ME.mode === "live") startLive(); else if(ME.mode === "race") startRace(); else startPaper();
 }
@@ -949,7 +965,7 @@ function review(q, i){
   const code = (params.get("code")||"").replace(/\D/g,"");
   if(code.length === 6){
     const saved = store.get(code);
-    if(saved){ try{ await resume(saved); return; }catch(e){ store.del(code); } }
+    if(saved && !saved.left){ try{ await resume(saved); return; }catch(e){ store.del(code); } }
     const { data:{ session } } = await sb.auth.getSession();
     let flag = null; try{ flag = sessionStorage.getItem("qz_signin"); }catch(e){}
     if(session && flag === code){ // back from exam sign-in

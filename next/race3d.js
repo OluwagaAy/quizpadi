@@ -2,8 +2,8 @@
    Right answers also fire at the class boss. Used on the teacher's big screen. */
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { makeFx } from './play/js/fx.js';
-import { makeBoss } from './play/js/foes.js';
+import { makeFx } from '/play/js/fx.js';
+import { makeBoss } from '/play/js/foes.js';
 import { robots } from './arena3d.js?v=2';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), rr = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const M = (x, y, z, sx = 1, sy = 1, sz = 1, rx = 0, ry = 0, rz = 0) => new THREE.Matrix4().compose(V(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), V(sx, sy, sz));
