@@ -334,3 +334,108 @@ language sql stable security definer set search_path = public as $$
 
 grant execute on function public.qa_challenge(text), public.qa_set_name(text,text,boolean) to authenticated;
 grant execute on function public.qa_leaderboard(text), public.qa_class_board(text) to anon, authenticated;
+
+-- Certificate of participation (Coach AY, 1 Jan 2027: students on the free
+-- list get a participation certificate as well as the free final exam).
+-- An admin issues them; each learner types the name to print once; anyone can
+-- check the code on v.html, the same page that checks exam certificates.
+create table if not exists public.qz_academy_participation (
+  id         text primary key,
+  email      text not null,
+  course_id  text not null,
+  programme  text not null,
+  held_on    date not null,
+  name       text,
+  issued_at  timestamptz not null default now(),
+  unique (email, course_id)
+);
+alter table public.qz_academy_participation enable row level security;
+drop policy if exists qa_part_read on public.qz_academy_participation;
+create policy qa_part_read on public.qz_academy_participation for select
+  using (email = public.qz_me() or public.qz_is_admin());
+
+create or replace function public.qa_new_pcode()
+returns text language plpgsql volatile security definer set search_path = public as $$
+declare k text;
+begin
+  loop
+    k := public.qz_card_code();
+    exit when not exists (select 1 from qz_cards where id = k)
+          and not exists (select 1 from qz_academy_participation where id = k);
+  end loop;
+  return k;
+end $$;
+
+create or replace function public.qa_issue_participation(emails text[], c text,
+  programme text default 'December 2026 Cybersecurity Mentorship Class', held date default '2026-12-22')
+returns int language plpgsql security definer set search_path = public as $$
+declare e text; n int := 0;
+begin
+  if not public.qz_is_admin() then raise exception 'NOT_ALLOWED'; end if;
+  for e in select distinct lower(trim(x)) from unnest(emails) x where trim(x) like '%@%' loop
+    if not exists (select 1 from qz_academy_participation p where p.email = e and p.course_id = c) then
+      insert into qz_academy_participation(id, email, course_id, programme, held_on)
+        values (public.qa_new_pcode(), e, c, programme, held);
+      n := n + 1;
+    end if;
+  end loop;
+  return n;
+end $$;
+
+create or replace function public.qa_my_participation(c text)
+returns jsonb language sql stable security definer set search_path = public as $$
+  select jsonb_build_object('id', id, 'name', name, 'programme', programme, 'held_on', held_on, 'issued_at', issued_at)
+    from qz_academy_participation where email = public.qz_me() and course_id = c and public.qz_me() <> '' $$;
+
+-- The learner sets the printed name once; after that only an admin can change it.
+create or replace function public.qa_set_participation_name(c text, nm text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare v text := btrim(regexp_replace(coalesce(nm, ''), '\s+', ' ', 'g'));
+begin
+  if public.qz_me() = '' then raise exception 'SIGN_IN'; end if;
+  if length(v) < 3 or length(v) > 60 then raise exception 'BAD_NAME'; end if;
+  update qz_academy_participation set name = v
+   where email = public.qz_me() and course_id = c and name is null;
+  if not found then
+    if exists (select 1 from qz_academy_participation where email = public.qz_me() and course_id = c)
+      then raise exception 'NAME_LOCKED'; else raise exception 'NOT_ISSUED'; end if;
+  end if;
+  return public.qa_my_participation(c);
+end $$;
+
+create or replace function public.qa_fix_participation_name(e text, c text, nm text)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if not public.qz_is_admin() then raise exception 'NOT_ALLOWED'; end if;
+  update qz_academy_participation set name = nullif(btrim(regexp_replace(coalesce(nm, ''), '\s+', ' ', 'g')), '')
+   where email = lower(trim(e)) and course_id = c;
+end $$;
+
+create or replace function public.qa_participation_list(c text)
+returns table(email text, id text, name text, issued_at timestamptz)
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not public.qz_is_admin() then raise exception 'NOT_ALLOWED'; end if;
+  return query select p.email, p.id, p.name, p.issued_at from qz_academy_participation p where p.course_id = c order by p.email;
+end $$;
+
+create or replace function public.qa_revoke_participation(e text, c text)
+returns boolean language plpgsql security definer set search_path = public as $$
+begin
+  if not public.qz_is_admin() then raise exception 'NOT_ALLOWED'; end if;
+  delete from qz_academy_participation where email = lower(trim(e)) and course_id = c;
+  return found;
+end $$;
+
+-- Public check by code (no email shown in full, nothing before the name is set).
+create or replace function public.qa_participation_get(p_id text)
+returns jsonb language sql stable security definer set search_path = public as $$
+  select jsonb_build_object('id', id, 'name', name, 'programme', programme, 'held_on', held_on, 'issued_at', issued_at,
+    'email', regexp_replace(email, '^(.).*(@.*)$', '\1•••\2'))
+    from qz_academy_participation where id = upper(trim(p_id)) and name is not null $$;
+
+revoke all on function public.qa_new_pcode() from public, anon, authenticated;
+grant execute on function public.qa_issue_participation(text[],text,text,date), public.qa_my_participation(text),
+  public.qa_set_participation_name(text,text), public.qa_fix_participation_name(text,text,text),
+  public.qa_participation_list(text), public.qa_revoke_participation(text,text) to authenticated;
+grant execute on function public.qa_participation_get(text) to anon, authenticated;

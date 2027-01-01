@@ -97,6 +97,7 @@ input{font:16px Inter;padding:10px 12px;border-radius:10px;border:2px solid var(
 table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}th{font-size:13px;color:var(--mute)}
 .mini{height:6px;background:var(--line);border-radius:99px;overflow:hidden;margin-bottom:4px;width:110px}.mini div{height:100%;background:var(--em)}
 footer{text-align:center;font-size:13px;color:var(--mute);padding:10px 12px 30px}
+@media print{body.printpart *{visibility:hidden}body.printpart #pc,body.printpart #pc *{visibility:visible}body.printpart #pc{position:absolute;left:0;top:0;width:100%;margin:0}.noprint{display:none}}
 @media(max-width:860px){.hgrid,.two{grid-template-columns:minmax(0,1fr)}.hero{padding:26px 0 30px}}
 @media(max-width:600px){.facts,.cf{grid-template-columns:minmax(0,1fr)}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute);font-size:13px}.stack td:empty{display:none}.tabs a{padding:8px 9px;font-size:14px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
@@ -367,7 +368,7 @@ const fresh=()=>({done:{},checks:{},test:{used:0,best:null,passed:false},extra:0
 let S=fresh();
 try{const r=JSON.parse(localStorage.getItem(KEY)||"null");if(r)S=Object.assign(fresh(),r)}catch(e){}
 const LIVE=!!window.QZ,CID="cyber-foundation",PACK_SLUG="academy-cyber-foundation";
-let USER=null,PACK=null,FREE=false,SYNC=null,chain=Promise.resolve();
+let USER=null,PACK=null,FREE=false,PART=null,SYNC=null,chain=Promise.resolve();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(LIVE&&USER&&SYNC)push()};
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const M=COURSE.modules;
@@ -650,9 +651,18 @@ function exam(){
 }
 function code(){const a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let s="";for(let i=0;i<8;i++)s+=a[Math.floor(Math.random()*a.length)];return s}
 
+function partPreview(){
+  const p={id:"PQ7X3M2K",name:S.pname||"",programme:"December 2026 Cybersecurity Mentorship Class",held_on:"2026-12-22",issued_at:"2027-01-02"};
+  return `<h2 style="margin:26px 0 6px">Certificate of participation</h2><p class="mute">Preview: students who finished Coach AY's December class see this here once they sign in. They type their name once, then download it.</p>${partCert(p,!p.name)}`;
+}
+function bindPart(){
+  const n=$("#pn");if(n)n.textContent=S.pname||"Your name here";
+  const b=$("#psv");if(b)b.onclick=()=>{const v=$("#pnm").value.trim().replace(/\s+/g," ");if(v.length<3){$("#pnm").placeholder="Type your full name first";$("#pnm").focus();return}S.pname=v;save();cert()};
+  const pr=$("#pprint");if(pr)pr.onclick=()=>{document.body.classList.add("printpart");window.print();setTimeout(()=>document.body.classList.remove("printpart"),500)};
+}
 function cert(){
   if(LIVE)return liveCert();
-  if(!S.cert){app.innerHTML=`<div class="wrap narrow"><a class="back" href="#course">← Course</a><h1 class="h1s">Certificate</h1><div class="card"><p>Pass the final exam to get your certificate.</p><a class="btn" href="#exam">Go to the final exam</a></div>${verifyBox()}</div>`;bindVerify();return}
+  if(!S.cert){app.innerHTML=`<div class="wrap narrow"><a class="back" href="#course">← Course</a><h1 class="h1s">Certificate</h1><div class="card"><p>Pass the final exam to get your certificate.</p><a class="btn" href="#exam">Go to the final exam</a></div>${partPreview()}${verifyBox()}</div>`;bindVerify();bindPart();return}
   const c=S.cert;
   app.innerHTML=`<div class="wrap narrow"><a class="back" href="#course">← Course</a>
    <div class="certc"><div class="cin">
@@ -663,10 +673,23 @@ function cert(){
     <div class="cf"><div><span>Date</span><b>${esc(c.date)}</b></div><div><span>Trainer</span><b>Coach AY</b></div><div><span>Check code</span><b>${esc(c.code)}</b></div></div>
     <p class="cv">Anyone can check this certificate at quizpadi.com/academy with the code above.</p></div></div>
    <div class="card"><label for="nm"><b>Name on certificate</b></label><div class="row"><input id="nm" class="grow" maxlength="60" placeholder="Your full name" value="${esc(c.name||"")}"><button class="btn" id="sv">Save name</button></div><p class="mute small">In the live version students download a PDF and share it on LinkedIn.</p></div>
-   ${verifyBox()}</div>`;
-  $("#cn").textContent=c.name||"Your name here";
+   ${partPreview()}${verifyBox()}</div>`;
+  $("#cn").textContent=c.name||"Your name here";bindPart();
   $("#sv").onclick=()=>{c.name=$("#nm").value.trim();save();$("#cn").textContent=c.name||"Your name here"};
   bindVerify();
+}
+const niceDate=d=>{try{return new Date(d+(String(d).length===10?"T12:00:00":"")).toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"})}catch(e){return d}};
+/* Certificate of participation: for students who finished Coach AY's class (issued by the admin). */
+function partCert(p,editable){
+  return `<div class="certc" id="pc"><div class="cin">
+    <div class="cl">${LOGO}<span>QuizPadi Academy</span></div>
+    <p class="cs">Certificate of participation</p>
+    <p class="cn" id="pn"></p>
+    <p>took part in the <b>${esc(p.programme)}</b> with Coach AY, completed the class and its final Demo Day on <b>${esc(niceDate(p.held_on))}</b>.</p>
+    <div class="cf"><div><span>Issued</span><b>${esc(niceDate(String(p.issued_at).slice(0,10)))}</b></div><div><span>Trainer</span><b>Coach AY</b></div><div><span>Check code</span><b>${esc(p.id)}</b></div></div>
+    <p class="cv">Anyone can check this certificate at quizpadi.com/v.html with the code above.</p></div></div>
+    ${editable?`<div class="card noprint"><label for="pnm"><b>Your name on this certificate</b></label><p class="mute small">Type it exactly as you want it printed. You can only set it once, so check the spelling.</p><div class="row"><input id="pnm" class="grow" maxlength="60" placeholder="Your full name"><button class="btn" id="psv">Save name</button></div></div>`
+      :`<div class="row noprint" style="margin-bottom:16px"><button class="btn" id="pprint">Download or print</button><a class="btn line" href="v.html?c=${encodeURIComponent(p.id)}">Check it online</a></div>`}`;
 }
 const verifyBox=()=>`<div class="card"><h3>Check a certificate</h3><div class="row"><input id="vc" class="grow" maxlength="8" placeholder="8-character code" autocapitalize="characters"><button class="btn line" id="vb">Check</button></div><p id="vr" class="mute"></p></div>`;
 function bindVerify(){$("#vb").onclick=()=>{const v=$("#vc").value.trim().toUpperCase(),r=$("#vr");if(S.cert&&v===S.cert.code){r.textContent=`Valid. ${S.cert.name||"This student"} passed ${COURSE.title} (${COURSE.level}) on ${S.cert.date} with ${S.cert.score}%.`;r.className="okt"}else if(v==="QPA7K2M9"){r.textContent="Valid. Chiamaka O. passed Cybersecurity Foundation (Foundation) with 82%. (sample)";r.className="okt"}else{r.textContent="No certificate found with that code.";r.className="badt"}}}
@@ -743,6 +766,7 @@ async function liveBoot(){
     for(const n in r.checks){const a=chk(n),b=r.checks[n];if(!a||(b.ok&&!a.ok)||b.s>a.s)S.checks[n]=b}
     S.test={used:r.test_used,best:r.test_best,passed:r.test_passed};S.extra=r.test_extra;
     FREE=await QZ.rpc("qa_is_free",{c:CID}).catch(()=>false);
+    PART=await QZ.rpc("qa_my_participation",{c:CID}).catch(()=>null);
     save();await chSync(true);
   }catch(e){QZ.toast("Couldn't load your saved progress: "+e.message)}
   route();
@@ -763,10 +787,20 @@ function liveExam(){
   const b=$("#lsi");if(b)b.onclick=()=>signIn("Sign in to take the final exam.");
 }
 function liveCert(){
-  app.innerHTML=`<div class="wrap narrow"><a class="back" href="#course">← Course</a><h1 class="h1s">Certificate</h1><div class="card">
-    <p>When you pass the final exam, your certificate is issued on QuizPadi with your name, score and a check code anyone can verify.</p>
+  const part=PART?`<h2 style="margin:6px 0 6px">Certificate of participation</h2><p class="mute">For finishing Coach AY's December class. Your final exam certificate below is separate.</p>${partCert(PART,!PART.name)}`:"";
+  app.innerHTML=`<div class="wrap narrow"><a class="back" href="#course">← Course</a><h1 class="h1s">Certificates</h1>${part}<div class="card">
+    <h3>Final exam certificate</h3><p>When you pass the final exam, your certificate is issued on QuizPadi with your name, score and a check code anyone can verify.</p>
     ${PACK&&USER?`<a class="btn" href="${examLink()}">Open the exam page</a>`:`<a class="btn" href="#exam">Go to the final exam</a>`}</div></div>`;
+  if(!PART)return;
+  $("#pn").textContent=PART.name||"Your name here";
+  const b=$("#psv");if(b)b.onclick=async()=>{const v=$("#pnm").value.trim().replace(/\s+/g," ");if(v.length<3){QZ.toast("Type your full name");return}
+    if(!confirmName(v))return;b.disabled=true;
+    try{PART=await QZ.rpc("qa_set_participation_name",{c:CID,nm:v});QZ.toast("Name saved");liveCert()}
+    catch(e){b.disabled=false;QZ.toast(/NAME_LOCKED/.test(e.message)?"Your name is already set. Ask Coach AY if it needs a change.":/BAD_NAME/.test(e.message)?"Please type your full name (3 to 60 letters).":e.message)}};
+  const pr=$("#pprint");if(pr)pr.onclick=()=>{document.body.classList.add("printpart");window.print();setTimeout(()=>document.body.classList.remove("printpart"),500)};
 }
+/* The name can only be set once, so ask before saving. */
+function confirmName(v){return window.confirm?window.confirm(`Print "${v}" on your certificate? You can't change it yourself after this.`):true}
 async function liveTrainer(){
   if(!USER){app.innerHTML=`<div class="wrap narrow"><p class="kick">Trainer view</p><h1 class="h1s">Your Foundation students</h1><div class="card"><p>Sign in with your trainer account to see your learners.</p><button class="btn" id="lsi">Sign in</button></div></div>`;$("#lsi").onclick=()=>signIn();return}
   app.innerHTML=`<div class="wrap"><p class="kick">Trainer view</p><h1 class="h1s">Your Foundation students</h1><div class="card"><p class="mute">Loading…</p></div></div>`;
@@ -783,15 +817,19 @@ async function liveTrainer(){
 /* Admin only: who gets the final exam free (students who finished the December class). */
 async function freeBox(){
   let list;try{list=await QZ.rpc("qa_free_list",{c:CID})||[]}catch(e){return}
+  let parts=[];try{parts=await QZ.rpc("qa_participation_list",{c:CID})||[]}catch(e){}
+  const pm={};parts.forEach(p=>pm[p.email]=p);const noCert=list.filter(r=>!pm[r.email]).map(r=>r.email);
   let box=$("#freebox");if(!box){box=document.createElement("div");box.id="freebox";box.className="card";const w=app.querySelector(".wrap");if(!w)return;w.appendChild(box)}
   box.innerHTML=`<h3>Free final exam list <span class="mute small">(only you see this)</span></h3>
     <p class="mute small">Students who attended the December class to the end. Each gets the exam free with ${RULES.examTries} attempts; everyone else pays ₦${RULES.examPrice.toLocaleString("en-NG")}.</p>
     <textarea id="fe" rows="3" style="width:100%" placeholder="Paste emails, one per line or separated by commas"></textarea>
     <button class="btn sm" id="fa" style="margin-top:8px">Add to free list</button>
-    <p class="mute small" style="margin-top:10px">${list.length} on the list</p>
-    ${list.length?`<table class="stack"><thead><tr><th>Email</th><th>Started course</th><th>Exam tries left</th><th></th></tr></thead><tbody>${list.map(r=>`<tr><td>${esc(r.email)}</td><td>${r.signed_up?"Yes":"Not yet"}</td><td>${r.tries_left==null?"-":r.tries_left}</td><td><button class="btn sm line" data-rm="${esc(r.email)}">Remove</button></td></tr>`).join("")}</tbody></table>`:""}`;
+    <p class="mute small" style="margin-top:10px">${list.length} on the list · ${list.length-noCert.length} with a participation certificate</p>
+    ${noCert.length?`<button class="btn sm line" id="pall">Give a participation certificate to the ${noCert.length} without one</button>`:""}
+    ${list.length?`<table class="stack"><thead><tr><th>Email</th><th>Started course</th><th>Exam tries left</th><th>Participation certificate</th><th></th></tr></thead><tbody>${list.map(r=>`<tr><td>${esc(r.email)}</td><td>${r.signed_up?"Yes":"Not yet"}</td><td>${r.tries_left==null?"-":r.tries_left}</td><td>${pm[r.email]?`${esc(pm[r.email].id)} · ${pm[r.email].name?esc(pm[r.email].name):"name not set yet"}`:"Not given"}</td><td><button class="btn sm line" data-rm="${esc(r.email)}">Remove</button></td></tr>`).join("")}</tbody></table>`:""}`;
   $("#fa").onclick=async()=>{const em=$("#fe").value.split(/[\s,;]+/).filter(x=>x.includes("@"));if(!em.length){QZ.toast("Paste at least one email");return}
     try{const n=await QZ.rpc("qa_add_free",{emails:em,c:CID});QZ.toast(n+" added");freeBox()}catch(e){QZ.toast(e.message)}};
+  const pa=$("#pall");if(pa)pa.onclick=async()=>{pa.disabled=true;try{const n=await QZ.rpc("qa_issue_participation",{emails:noCert,c:CID});QZ.toast(n+" certificates given");freeBox()}catch(e){pa.disabled=false;QZ.toast(e.message)}};
   box.querySelectorAll("[data-rm]").forEach(b=>b.onclick=async()=>{b.disabled=true;try{const r=await QZ.rpc("qa_remove_free",{e:b.dataset.rm,c:CID});
     QZ.toast(r==="REMOVED_KEPT_STARTED_EXAM"?"Removed. They already started the exam, so that exam stays open.":"Removed");freeBox()}catch(e){b.disabled=false;QZ.toast(e.message)}});
 }

@@ -42,6 +42,12 @@ async function check(id){
   id = String(id || "").trim().toUpperCase(); if(!id){ $("out").innerHTML = `<p style="color:#cfe3da">Enter the ID printed at the bottom of the certificate.</p>`; return; }
   $("c").value = id; $("out").innerHTML = `<p style="color:#9fb8ad">Checking ${esc(id)}…</p>`;
   let c = null; try{ c = await rpc("qz_card_get", { p_id: id }); }catch(e){}
+  if(!c){ let pc = null; try{ pc = await rpc("qa_participation_get", { p_id: id }); }catch(e){}
+    if(pc){ $("out").innerHTML = `<div class="vcard" style="--c1:#19c37d;--c2:#0f7a4f;--ink:#04140d"><span class="ok">✓ Genuine QuizPadi Academy certificate</span>
+    <h1 style="margin-top:16px">${esc(pc.name)}</h1><p style="color:#cfe3da;margin-top:6px">took part in and completed the</p><p style="font:800 20px Sora;margin-top:4px">${esc(pc.programme)}</p>
+    <span class="lv">CERTIFICATE OF PARTICIPATION</span>
+    <dl><dt>Class ended</dt><dd>${new Date(pc.held_on + "T12:00:00").toLocaleDateString([], { day:"numeric", month:"long", year:"numeric" })}</dd><dt>Trainer</dt><dd>Coach AY</dd><dt>Issued</dt><dd>${new Date(pc.issued_at).toLocaleDateString([], { day:"numeric", month:"long", year:"numeric" })}</dd><dt>Account</dt><dd>${esc(pc.email)}</dd><dt>ID</dt><dd>${esc(pc.id)}</dd></dl></div>
+    <p style="margin-top:16px;text-align:center"><a href="academy.html">See QuizPadi Academy →</a></p>`; return; } }
   if(!c){ $("out").innerHTML = `<div class="vcard" style="--c1:#f0465a"><span class="ok bad">✕ Not found</span><h1>We can't find certificate ${esc(id)}</h1><p style="color:#cfe3da;margin-top:8px">Check the ID and try again. If someone showed you this certificate, it may not be genuine.</p></div>`; return; }
   const m = MEDAL[c.level] || MEDAL[1], track = String(c.ladder_title || c.pack || "").replace(/ \(Free Practice\)/, "");
   $("out").innerHTML = `<div class="vcard" style="--c1:${m.c1};--c2:${m.c2};--ink:${m.ink}"><span class="ok">✓ Genuine QuizPadi certificate</span>
